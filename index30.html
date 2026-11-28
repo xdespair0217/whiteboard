@@ -217,6 +217,29 @@
   .task-meta-line { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
   .task-title { font-size: 0.94rem; font-weight: 700; }
   .task-item.done .task-title { color: var(--muted); text-decoration: line-through; }
+  .task-item.archived {
+    opacity: 0.45;
+    filter: grayscale(80%);
+    border-style: dashed;
+    background: var(--bg);
+  }
+  .task-item.archived:hover {
+    opacity: 0.85;
+  }
+  .task-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+  .task-actions .btn-sm {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-family: inherit;
+    line-height: 1.3;
+    padding: 4px 8px;
+  }
   .status-chip {
     font-size: 0.76rem; padding: 5px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none;
   }
@@ -253,6 +276,79 @@
   .pdi-card {
     background: var(--card-inner); border: 1px solid var(--border); border-radius: 14px;
     padding: 15px; display: flex; flex-direction: column; gap: 10px;
+    transition: opacity 0.2s, filter 0.2s;
+  }
+  .pdi-card.archived {
+    opacity: 0.45;
+    filter: grayscale(85%);
+    border-style: dashed;
+    background: var(--bg);
+  }
+  .pdi-card.archived:hover {
+    opacity: 0.85;
+  }
+  .pdi-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .pdi-card-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .pdi-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+  .pdi-actions .btn-sm {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-family: inherit;
+    line-height: 1.3;
+    padding: 4px 8px;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .filter-chip {
+    background: var(--card-inner);
+    color: var(--muted);
+    border: 1px solid var(--border-light);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .filter-chip:hover {
+    color: var(--text);
+    border-color: #4b5563;
+  }
+  .filter-chip.active {
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+  .filter-chip.active-amber {
+    background: var(--amber-bg);
+    color: #fbbf24;
+    border-color: var(--amber);
+  }
+  .filter-chip.active-purple {
+    background: var(--purple-bg);
+    color: #c084fc;
+    border-color: var(--purple);
   }
   .defect-tags { display: flex; flex-wrap: wrap; gap: 5px; }
   .defect-tag {
@@ -533,6 +629,14 @@
           </div>
         </div>
 
+        <div class="filter-bar" id="taskFilterBar">
+          <span style="font-size:0.76rem; color:var(--muted); margin-right:2px;">快捷篩選：</span>
+          <button type="button" class="filter-chip active" data-filter="all" onclick="setTaskFilter('all')">全部顯示</button>
+          <button type="button" class="filter-chip" data-filter="weekly" onclick="setTaskFilter('weekly')">每週任務</button>
+          <button type="button" class="filter-chip" data-filter="procurement_node" onclick="setTaskFilter('procurement_node')">採購節點</button>
+          <button type="button" class="filter-chip" data-filter="event" onclick="setTaskFilter('event')">固定／特定行程</button>
+        </div>
+
         <div id="focusTaskList"></div>
 
         <div id="ruleDrawer" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
@@ -578,7 +682,7 @@
 <div class="modal-backdrop" id="taskModal">
   <div class="modal">
     <div class="card-header">
-      <div class="card-title">新增週期任務或行程</div>
+      <div class="card-title" id="taskModalTitle">新增週期任務或行程</div>
       <button type="button" class="btn-sm" onclick="closeTaskModal()">✕</button>
     </div>
     <div class="form-group">
@@ -637,7 +741,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "neihu_nangang_hq_v7";
+const STORAGE_KEY = "neihu_nangang_hq_v11";
 
 const defaultState = {
   activeTab: "parts",
@@ -645,6 +749,7 @@ const defaultState = {
   calYear: 2026,
   calMonth: 10,
   selectedReportKey: "neihu_2026-11",
+  taskFilter: "all",
   // 主表專注紀錄「對總代理（楊梅本倉）」的指導目標與實際達成
   plants: {
     neihu: {
@@ -1248,11 +1353,25 @@ function setPdiStage(id, stageIdx) {
   showToast(`已切換 ${item.trackingNo} 狀態為：${stageLabels[stageIdx]}`);
 }
 
+function toggleArchivePdi(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.archived = !item.archived;
+  saveState();
+  renderPdi();
+  showToast(item.archived
+    ? `已封存 ${item.trackingNo}（移至最下方反灰，匯出 Excel 時仍會完整保留）`
+    : `已取消封存 ${item.trackingNo}，恢復至上方追蹤區`);
+}
+
 function removePdi(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  if (!confirm(`確定要永久刪除「${item.trackingNo}｜${item.model}」嗎？\n（刪除後無法復原，若只是已結案建議改按「封存」）`)) return;
   state.pdiList = state.pdiList.filter(p => p.id !== id);
   saveState();
   renderPdi();
-  showToast("已移除該筆 PDI 追蹤卡");
+  showToast(`已永久刪除 ${item.trackingNo}`);
 }
 
 function copyPdiReport(id) {
@@ -1269,16 +1388,24 @@ function copyPdiReport(id) {
 
 function renderPdi() {
   const list = document.getElementById("pdiList");
-  const countText = `${state.pdiList.length} 台追蹤中`;
-  document.getElementById("pdiCountBadge").textContent = countText;
-  document.getElementById("pill-pdi").textContent = countText;
+  const activeCount = state.pdiList.filter(p => !p.archived).length;
+  const archivedCount = state.pdiList.filter(p => p.archived).length;
+  const badgeText = archivedCount > 0
+    ? `${activeCount} 台追蹤中（${archivedCount} 台已封存）`
+    : `${activeCount} 台追蹤中`;
+
+  document.getElementById("pdiCountBadge").textContent = badgeText;
+  document.getElementById("pill-pdi").textContent = `${activeCount} 台追蹤中`;
 
   if (!state.pdiList.length) {
     list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:10px;">目前無在途 PDI 車輛，請於上方貼上群組訊息開始追蹤。</div>`;
     return;
   }
 
-  list.innerHTML = state.pdiList.map(p => {
+  // 未封存排在前面，已封存（archived: true）自動沉到最下面
+  const sortedList = [...state.pdiList].sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
+
+  list.innerHTML = sortedList.map(p => {
     const grainCount = p.defects.filter(d => d.includes("漆粒") || d.includes("漆點")).length;
     const scratchCount = p.defects.filter(d => d.includes("刮")).length;
     const steps = [
@@ -1289,24 +1416,25 @@ function renderPdi() {
     ];
 
     return `
-      <div class="pdi-card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-          <div>
-            <div style="font-weight:700; font-size:0.96rem;">
-              ${p.trackingNo} ｜ ${p.model}
-              <span class="pill ${p.stage >= 2 ? 'pill-emerald' : 'pill-amber'}" style="margin-left:6px;">
-                ${p.stage === 3 ? '已結案' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中')}
+      <div class="pdi-card ${p.archived ? 'archived' : ''}">
+        <div class="pdi-card-top">
+          <div class="pdi-card-info">
+            <div style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span>${p.trackingNo} ｜ ${p.model}</span>
+              <span class="pill ${p.archived ? '' : (p.stage >= 2 ? 'pill-emerald' : 'pill-amber')}">
+                ${p.archived ? '已封存' : (p.stage === 3 ? '已結案' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中'))}
               </span>
             </div>
-            <div style="font-size:0.79rem; color:var(--muted); margin-top:4px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.79rem; color:var(--muted); margin-top:5px; display:flex; flex-wrap:wrap; gap:10px;">
               <span>VIN: <strong style="color:#f3f4f6;">${p.vin}</strong></span>
               <span>點檢: ${p.pic}</span>
               <span>共 ${p.defects.length} 項（漆粒 ${grainCount} / 刮痕 ${scratchCount}）</span>
             </div>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div class="pdi-actions">
             <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
-            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">✕</button>
+            <button type="button" class="btn-sm ${p.archived ? 'btn-cyan' : ''}" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
+            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
           </div>
         </div>
         <div class="defect-tags">
@@ -1358,6 +1486,7 @@ function toggleTaskDone(ruleId) {
 function changeSimDate(val) {
   if (!val) return;
   state.simDate = val;
+  state.taskFilter = "all";
   const [y, m] = val.split("-").map(Number);
   state.calYear = y;
   state.calMonth = m - 1;
@@ -1366,25 +1495,111 @@ function changeSimDate(val) {
   renderCalendar();
 }
 
+function setTaskFilter(filterKey) {
+  state.taskFilter = filterKey;
+  saveState();
+  renderTasks();
+  renderCalendar();
+}
+
+function matchesTaskFilter(rule, filterKey) {
+  if (!filterKey || filterKey === "all") return true;
+  if (filterKey === "weekly") return rule.type === "weekly";
+  if (filterKey === "procurement_node") return rule.type === "procurement_node";
+  if (filterKey === "event") return rule.type === "specific_event" || rule.type === "monthly_event";
+  return true;
+}
+
 function toggleRuleDrawer() {
   const el = document.getElementById("ruleDrawer");
   el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function getNextOccurrenceDate(rule, baseDateStr) {
+  const [by, bm, bd] = baseDateStr.split("-").map(Number);
+  if (rule.type === "specific_event") return rule.specDate;
+  if (rule.type === "weekly") {
+    for (let offset = 0; offset < 7; offset++) {
+      const dt = new Date(by, bm - 1, bd + offset);
+      if (rule.weekdays.includes(dt.getDay())) {
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
+    }
+  }
+  if (rule.type === "monthly_event" || rule.type === "procurement_node") {
+    if (rule.isLastDay) {
+      const lastDt = new Date(by, bm, 0);
+      return `${lastDt.getFullYear()}-${String(lastDt.getMonth() + 1).padStart(2, "0")}-${String(lastDt.getDate()).padStart(2, "0")}`;
+    }
+    const maxDay = new Date(by, bm, 0).getDate();
+    const targetDay = Math.min(rule.monthDay || 1, maxDay);
+    return `${by}-${String(bm).padStart(2, "0")}-${String(targetDay).padStart(2, "0")}`;
+  }
+  return baseDateStr;
+}
+
+function formatRuleScheduleText(rule, wkNames) {
+  if (rule.type === "weekly") {
+    return `每週${rule.weekdays.map(w => wkNames[w].replace("週", "")).join("、")}`;
+  }
+  if (rule.type === "specific_event") {
+    return `指定日期 ${rule.specDate}`;
+  }
+  return rule.isLastDay ? "每月最後一天" : `每月 ${rule.monthDay} 號`;
+}
+
+function toggleTaskDoneForDate(dateStr, ruleId) {
+  const key = `${dateStr}_${ruleId}`;
+  state.completedMap[key] = !state.completedMap[key];
+  saveState();
+  renderTasks();
+}
+
+let editingRuleId = null;
+
+function renderTaskCardHtml(t, checkDate, isDone, isArchived, badge, extraMetaHtml, actionButtonsHtml) {
+  return `
+    <div class="task-item ${isDone ? 'done' : ''} ${isArchived ? 'archived' : ''}">
+      <div class="task-left">
+        <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDoneForDate('${checkDate}', '${t.id}')">${isDone ? '✓' : ''}</div>
+        <div>
+          <div class="task-meta-line">
+            <span class="pill ${badge.cls}">${badge.label}</span>
+            ${isArchived ? `<span class="pill">已封存</span>` : ''}
+            ${extraMetaHtml}
+          </div>
+          <div class="task-title">${t.title}</div>
+        </div>
+      </div>
+      <div class="task-actions">
+        ${actionButtonsHtml}
+        <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDoneForDate('${checkDate}', '${t.id}')">${isDone ? '已完成' : '待執行'}</div>
+      </div>
+    </div>
+  `;
 }
 
 function renderTasks() {
   const [y, m, d] = state.simDate.split("-").map(Number);
   const wkNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
   const wk = wkNames[new Date(y, m - 1, d).getDay()];
-  document.getElementById("selectedDateLabel").textContent = `${state.simDate} ${wk}`;
+  const activeFilter = state.taskFilter || "all";
+
   document.getElementById("ruleCountNum").textContent = state.rules.length;
 
-  const tasks = getTasksForDate(state.simDate);
-  const doneCount = tasks.filter(t => !!state.completedMap[`${state.simDate}_${t.id}`]).length;
-  const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+  document.querySelectorAll("#taskFilterBar .filter-chip").forEach(btn => {
+    const f = btn.getAttribute("data-filter");
+    btn.classList.remove("active", "active-amber", "active-purple");
+    if (f === activeFilter) {
+      if (f === "procurement_node") btn.classList.add("active-amber");
+      else if (f === "event") btn.classList.add("active-purple");
+      else btn.classList.add("active");
+    }
+  });
 
-  document.getElementById("taskProgressText").textContent = `${doneCount}/${tasks.length} 已完成 (${pct}%)`;
-  document.getElementById("taskProgressBar").style.width = `${pct}%`;
-  document.getElementById("pill-tasks").textContent = `今日 ${doneCount}/${tasks.length}`;
+  const allDayTasks = getTasksForDate(state.simDate);
+  const allDoneCount = allDayTasks.filter(t => !!state.completedMap[`${state.simDate}_${t.id}`]).length;
+  document.getElementById("pill-tasks").textContent = `今日 ${allDoneCount}/${allDayTasks.length}`;
 
   const typeBadge = {
     weekly: { label: "每週任務", cls: "pill-cyan" },
@@ -1393,42 +1608,121 @@ function renderTasks() {
     procurement_node: { label: "採購節點", cls: "pill-amber" }
   };
 
+  const filterNames = {
+    all: "預設週期任務或特定行程",
+    weekly: "每週任務",
+    procurement_node: "採購節點",
+    event: "固定／特定行程"
+  };
+
   const container = document.getElementById("focusTaskList");
-  if (!tasks.length) {
-    container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">該日無預設週期任務或特定行程。</div>`;
+
+  // 當點選「每週任務 / 採購節點 / 固定／特定行程」快篩時，不受單日限制，直接列出該分類所有已設定的行程與規則
+  if (activeFilter !== "all") {
+    const matchedRules = state.rules
+      .filter(r => matchesTaskFilter(r, activeFilter))
+      .sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
+
+    document.getElementById("selectedDateLabel").textContent = `全時段總覽｜${filterNames[activeFilter]}（共 ${matchedRules.length} 項）`;
+
+    const itemsWithTargetDate = matchedRules.map(r => {
+      const targetDate = getNextOccurrenceDate(r, state.simDate);
+      const isToday = getTasksForDate(state.simDate).some(x => x.id === r.id);
+      const checkDate = isToday ? state.simDate : targetDate;
+      const isDone = !!state.completedMap[`${checkDate}_${r.id}`];
+      return { rule: r, checkDate, isToday, isDone };
+    });
+
+    const activeItems = itemsWithTargetDate.filter(x => !x.rule.archived);
+    const doneCount = activeItems.filter(x => x.isDone).length;
+    const pct = activeItems.length ? Math.round((doneCount / activeItems.length) * 100) : 0;
+    document.getElementById("taskProgressText").textContent = `${filterNames[activeFilter]}：${doneCount}/${activeItems.length} 已完成 (${pct}%)`;
+    document.getElementById("taskProgressBar").style.width = `${pct}%`;
+
+    if (!itemsWithTargetDate.length) {
+      container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">目前尚未建立任何「${filterNames[activeFilter]}」。</div>`;
+    } else {
+      container.innerHTML = itemsWithTargetDate.map(({ rule: t, checkDate, isToday, isDone }) => {
+        const badge = typeBadge[t.type] || typeBadge.weekly;
+        const schedText = formatRuleScheduleText(t, wkNames);
+        const extraMetaHtml = `
+          <span class="pill" style="background:rgba(34,211,238,0.12); color:#67e8f9; border:1px solid rgba(34,211,238,0.28);">${schedText}</span>
+          ${isToday ? `<span class="pill pill-emerald">今日應辦</span>` : `<span>對應日：${checkDate}</span>`}
+          ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
+          <span>${t.note || ''}</span>
+        `;
+        const actionButtonsHtml = `
+          <button type="button" class="btn-sm" onclick="changeSimDate('${checkDate}')" title="切換右側月曆到該日期">跳至日期</button>
+          <button type="button" class="btn-sm" onclick="editRule('${t.id}')">編輯</button>
+          <button type="button" class="btn-sm ${t.archived ? 'btn-cyan' : ''}" onclick="toggleArchiveRule('${t.id}')">${t.archived ? '還原' : '封存'}</button>
+          <button type="button" class="btn-sm btn-danger" onclick="confirmDeleteRule('${t.id}')">刪除</button>
+        `;
+        return renderTaskCardHtml(t, checkDate, isDone, !!t.archived, badge, extraMetaHtml, actionButtonsHtml);
+      }).join("");
+    }
   } else {
-    container.innerHTML = tasks.map(t => {
-      const isDone = !!state.completedMap[`${state.simDate}_${t.id}`];
-      const badge = typeBadge[t.type] || typeBadge.weekly;
-      return `
-        <div class="task-item ${isDone ? 'done' : ''}">
-          <div class="task-left">
-            <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDone('${t.id}')">${isDone ? '✓' : ''}</div>
-            <div>
-              <div class="task-meta-line">
-                <span class="pill ${badge.cls}">${badge.label}</span>
-                ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
-                <span>${t.note || '全天待辦'}</span>
-              </div>
-              <div class="task-title">${t.title}</div>
-            </div>
-          </div>
-          <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDone('${t.id}')">${isDone ? '已完成' : '待執行'}</div>
-        </div>
-      `;
-    }).join("");
+    // 「全部顯示」模式：顯示左側當前檢視日（state.simDate）的所有應辦清單
+    document.getElementById("selectedDateLabel").textContent = `${state.simDate} ${wk}`;
+    const tasks = [...allDayTasks].sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
+    const activeTasks = tasks.filter(t => !t.archived);
+    const doneCount = activeTasks.filter(t => !!state.completedMap[`${state.simDate}_${t.id}`]).length;
+    const pct = activeTasks.length ? Math.round((doneCount / activeTasks.length) * 100) : 0;
+
+    document.getElementById("taskProgressText").textContent = `${doneCount}/${activeTasks.length} 已完成 (${pct}%)`;
+    document.getElementById("taskProgressBar").style.width = `${pct}%`;
+
+    if (!tasks.length) {
+      container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">該日無預設週期任務或特定行程。</div>`;
+    } else {
+      container.innerHTML = tasks.map(t => {
+        const isDone = !!state.completedMap[`${state.simDate}_${t.id}`];
+        const badge = typeBadge[t.type] || typeBadge.weekly;
+        const extraMetaHtml = `
+          ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
+          <span>${t.note || '全天待辦'}</span>
+        `;
+        const actionButtonsHtml = `
+          <button type="button" class="btn-sm" onclick="editRule('${t.id}')">編輯</button>
+          <button type="button" class="btn-sm ${t.archived ? 'btn-cyan' : ''}" onclick="toggleArchiveRule('${t.id}')">${t.archived ? '還原' : '封存'}</button>
+          <button type="button" class="btn-sm btn-danger" onclick="confirmDeleteRule('${t.id}')">刪除</button>
+        `;
+        return renderTaskCardHtml(t, state.simDate, isDone, !!t.archived, badge, extraMetaHtml, actionButtonsHtml);
+      }).join("");
+    }
   }
 
   document.getElementById("ruleSummaryList").innerHTML = state.rules.map(r => {
     let desc = r.type === "weekly" ? `每週${r.weekdays.map(w => wkNames[w].replace("週","")).join("/")}`
       : (r.type === "specific_event" ? r.specDate : (r.isLastDay ? "每月月底" : `每月${r.monthDay}號`));
     return `
-      <span style="background:var(--card-inner); border:1px solid var(--border-light); padding:4px 9px; border-radius:8px; font-size:0.76rem; display:inline-flex; align-items:center; gap:6px;">
-        <strong style="color:var(--cyan);">[${desc}]</strong> ${r.title}
-        <span style="cursor:pointer; color:#f87171;" onclick="deleteRule('${r.id}')">✕</span>
+      <span style="background:var(--card-inner); border:1px solid var(--border-light); padding:4px 9px; border-radius:8px; font-size:0.76rem; display:inline-flex; align-items:center; gap:6px; ${r.archived ? 'opacity:0.55;' : ''}">
+        <strong style="color:var(--cyan);">[${desc}]</strong> ${r.title}${r.archived ? '（已封存）' : ''}
+        <span style="cursor:pointer; color:#93c5fd;" onclick="editRule('${r.id}')" title="編輯">✎</span>
+        <span style="cursor:pointer; color:#f87171;" onclick="confirmDeleteRule('${r.id}')" title="刪除">✕</span>
       </span>
     `;
   }).join("");
+}
+
+function toggleArchiveRule(id) {
+  const rule = state.rules.find(r => r.id === id);
+  if (!rule) return;
+  rule.archived = !rule.archived;
+  saveState();
+  renderTasks();
+  renderCalendar();
+  showToast(rule.archived
+    ? `已封存「${rule.title}」（移至下方反灰，保留紀錄且不計入未完成比例）`
+    : `已解除封存「${rule.title}」`);
+}
+
+function confirmDeleteRule(id) {
+  const rule = state.rules.find(r => r.id === id);
+  if (!rule) return;
+  if (!confirm(`確定要刪除任務／行程「${rule.title}」嗎？
+（刪除後無法復原；若只是已完成或暫時停用，建議改按「封存」）`)) return;
+  deleteRule(id);
+  showToast(`已刪除「${rule.title}」`);
 }
 
 function deleteRule(id) {
@@ -1461,7 +1755,8 @@ function renderCalendar() {
   for (let i = 0; i < firstDay; i++) html += `<div></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const dayTasks = getTasksForDate(dateStr);
+    const activeFilter = state.taskFilter || "all";
+    const dayTasks = getTasksForDate(dateStr).filter(t => !t.archived && matchesTaskFilter(t, activeFilter));
     const hasWeekly = dayTasks.some(t => t.type === "weekly");
     const hasEvent = dayTasks.some(t => t.type === "specific_event" || t.type === "monthly_event");
     const hasProc = dayTasks.some(t => t.type === "procurement_node");
@@ -1481,17 +1776,64 @@ function renderCalendar() {
   grid.innerHTML = html;
 }
 
-function openTaskModal() {
+function resetTaskModalForm() {
+  editingRuleId = null;
+  document.getElementById("taskModalTitle").textContent = "新增週期任務或行程";
+  document.getElementById("taskType").value = "weekly";
+  document.getElementById("taskTag").value = "";
+  document.getElementById("taskTitle").value = "";
+  document.getElementById("taskNote").value = "";
+  document.querySelectorAll("#fieldWeekly input").forEach(el => { el.checked = false; });
+  document.getElementById("taskMonthDay").value = 28;
+  document.getElementById("taskLastDay").checked = false;
   document.getElementById("taskSpecDate").value = state.simDate;
+  toggleTaskFields();
+}
+
+function openTaskModal() {
+  resetTaskModalForm();
   document.getElementById("taskModal").classList.add("open");
 }
-function closeTaskModal() { document.getElementById("taskModal").classList.remove("open"); }
+
+function editRule(ruleId) {
+  const rule = state.rules.find(r => r.id === ruleId);
+  if (!rule) return;
+  resetTaskModalForm();
+  editingRuleId = rule.id;
+  document.getElementById("taskModalTitle").textContent = "編輯週期任務或行程";
+  document.getElementById("taskType").value = rule.type;
+  document.getElementById("taskTag").value = rule.tag || "";
+  document.getElementById("taskTitle").value = rule.title || "";
+  document.getElementById("taskNote").value = rule.note || "";
+  toggleTaskFields();
+
+  if (rule.type === "weekly") {
+    const wSet = new Set(rule.weekdays || []);
+    document.querySelectorAll("#fieldWeekly input").forEach(el => {
+      el.checked = wSet.has(Number(el.value));
+    });
+  } else if (rule.type === "monthly_event" || rule.type === "procurement_node") {
+    document.getElementById("taskMonthDay").value = rule.monthDay || 1;
+    document.getElementById("taskLastDay").checked = !!rule.isLastDay;
+  } else if (rule.type === "specific_event") {
+    document.getElementById("taskSpecDate").value = rule.specDate || state.simDate;
+  }
+
+  document.getElementById("taskModal").classList.add("open");
+}
+
+function closeTaskModal() {
+  editingRuleId = null;
+  document.getElementById("taskModal").classList.remove("open");
+}
+
 function toggleTaskFields() {
   const t = document.getElementById("taskType").value;
   document.getElementById("fieldWeekly").style.display = t === "weekly" ? "block" : "none";
   document.getElementById("fieldMonthlyDay").style.display = (t === "monthly_event" || t === "procurement_node") ? "block" : "none";
   document.getElementById("fieldSpecificDate").style.display = t === "specific_event" ? "block" : "none";
 }
+
 function saveNewTask() {
   const type = document.getElementById("taskType").value;
   const tag = document.getElementById("taskTag").value.trim() || "廠務";
@@ -1499,7 +1841,16 @@ function saveNewTask() {
   const note = document.getElementById("taskNote").value.trim();
   if (!title) return showToast("請輸入任務或行程標題");
 
-  const rule = { id: "R-" + Date.now(), type, tag, title, note };
+  const existingRule = editingRuleId ? state.rules.find(r => r.id === editingRuleId) : null;
+  const rule = {
+    id: existingRule ? existingRule.id : ("R-" + Date.now()),
+    type,
+    tag,
+    title,
+    note,
+    archived: existingRule ? !!existingRule.archived : false
+  };
+
   if (type === "weekly") {
     const checked = Array.from(document.querySelectorAll("#fieldWeekly input:checked")).map(el => Number(el.value));
     if (!checked.length) return showToast("請至少勾選一個星期");
@@ -1511,14 +1862,18 @@ function saveNewTask() {
     rule.specDate = document.getElementById("taskSpecDate").value || state.simDate;
   }
 
-  state.rules.push(rule);
-  document.getElementById("taskTitle").value = "";
-  document.getElementById("taskNote").value = "";
+  if (existingRule) {
+    state.rules = state.rules.map(r => r.id === editingRuleId ? rule : r);
+    showToast("已更新任務／行程內容");
+  } else {
+    state.rules.push(rule);
+    showToast("已新增週期規則");
+  }
+
   closeTaskModal();
   saveState();
   renderTasks();
   renderCalendar();
-  showToast("已新增週期規則");
 }
 
 /* ================= 4. 美學版 Excel (.xls) 匯出 ================= */
@@ -1630,6 +1985,7 @@ function exportAestheticPdiExcel() {
           <th style="width:95px;">通知施工</th>
           <th style="width:95px;">三禾完工</th>
           <th style="width:130px;">目前進度</th>
+          <th style="width:95px;">追蹤狀態</th>
           <th style="width:75px;">異常數</th>
           <th style="width:320px;">外觀異常部位明細</th>
         </tr>
@@ -1645,6 +2001,7 @@ function exportAestheticPdiExcel() {
             <td style="text-align:center;">${p.notifyDate}</td>
             <td style="text-align:center;">${p.finishDate || '施工中'}</td>
             <td style="text-align:center;" class="${p.stage >= 2 ? 'row-actual' : 'cell-gold'}">${stageNames[p.stage]}</td>
+            <td style="text-align:center;">${p.archived ? '已封存歸檔' : '追蹤中'}</td>
             <td style="text-align:center; font-weight:bold;">${p.defects.length}</td>
             <td>${p.defects.join(" / ")}</td>
           </tr>
@@ -1655,7 +2012,7 @@ function exportAestheticPdiExcel() {
   downloadStyledExcel(
     `尚鵬內湖廠_新車PDI與三禾施工追蹤台帳_${state.simDate}.xls`,
     "尚鵬汽車｜新車 PDI 與三禾倉儲外觀施工追蹤台帳",
-    `匯出日期：${state.simDate} ｜ 追蹤車輛總數：${state.pdiList.length} 台`,
+    `匯出日期：${state.simDate} ｜ 總車輛數：${state.pdiList.length} 台（含已封存歸檔資料）`,
     tbl
   );
   showToast("已匯出美學排版 PDI 台帳 Excel（.xls）");
