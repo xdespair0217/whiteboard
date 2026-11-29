@@ -103,7 +103,9 @@
   .btn-purple:hover { background: #6b21a8; }
   .btn-danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
   .btn-danger:hover { background: rgba(239,68,68,0.28); }
-  .btn-sm { padding: 4px 10px; font-size: 0.78rem; border-radius: 7px; }
+  .btn-archive { background: rgba(168,85,247,0.15); border-color: rgba(168,85,247,0.45); color: #e9d5ff; }
+  .btn-archive:hover { background: rgba(168,85,247,0.3); }
+  .btn-sm { padding: 4px 9px; font-size: 0.77rem; border-radius: 7px; }
 
   /* 卡片與標題 */
   .card {
@@ -256,17 +258,18 @@
     padding: 13px 16px; border-radius: 12px; margin-bottom: 10px;
   }
   .task-left { display: flex; align-items: center; gap: 12px; }
+  .task-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .task-check {
     width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #4b5563;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
     flex-shrink: 0; font-size: 0.85rem; color: #0a0e17; font-weight: 900; user-select: none;
   }
   .task-check.checked { background: var(--emerald); border-color: var(--emerald); }
-  .task-meta-line { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
+  .task-meta-line { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; flex-wrap: wrap; }
   .task-title { font-size: 0.94rem; font-weight: 700; }
   .task-item.done .task-title { color: var(--muted); text-decoration: line-through; }
   .status-chip {
-    font-size: 0.76rem; padding: 5px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none;
+    font-size: 0.76rem; padding: 5px 11px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none;
   }
   .status-chip.done { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
   .status-chip.todo { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border-light); }
@@ -294,10 +297,15 @@
 
   .pdi-input-box { display: grid; grid-template-columns: 1fr 210px; gap: 12px; margin-bottom: 16px; }
   @media (max-width: 768px) { .pdi-input-box { grid-template-columns: 1fr; } }
-  .pdi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 14px; }
+  .pdi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 14px; }
+  @media (max-width: 500px) { .pdi-list { grid-template-columns: 1fr; } }
   .pdi-card {
     background: var(--card-inner); border: 1px solid var(--border); border-radius: 14px;
     padding: 15px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .pdi-card.archived-card {
+    border-color: rgba(168, 85, 247, 0.4);
+    background: rgba(22, 31, 48, 0.72);
   }
   .defect-tags { display: flex; flex-wrap: wrap; gap: 5px; }
   .defect-tag {
@@ -358,7 +366,7 @@
           尚鵬內湖＆南港服務廠｜廠長營運智能中樞
           <span class="pill pill-cyan" id="cloudSyncBadge">載入中...</span>
         </h1>
-        <p>GitHub Pages 雲端共享架構（自動讀取同目錄 data.json）｜匯入 Excel 後一鍵匯出 data.json 覆蓋即可全廠同步</p>
+        <p>GitHub Pages 雲端共享架構（自動讀取同目錄 data.json）｜匯入 Excel 或更新進度後匯出 data.json 覆蓋即可全廠同步</p>
       </div>
     </div>
     <div class="toolbar">
@@ -380,7 +388,6 @@
         <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport220Excel(event)">
       </label>
 
-      <!-- 核心雲端共享按鈕：下載檔名固定為 data.json -->
       <button type="button" class="btn-emerald" onclick="exportCloudDataJson()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         匯出雲端 data.json
@@ -761,7 +768,7 @@
     </div>
   </div>
 
-  <!-- ==================== 分頁四：新車 PDI 與三禾施工 ==================== -->
+  <!-- ==================== 分頁四：新車 PDI 與三禾施工（含封存與歷史檢視） ==================== -->
   <div class="tab-panel" id="panel-pdi">
     <div class="card">
       <div class="card-header">
@@ -772,15 +779,16 @@
           <div>
             <div class="card-title">
               新車 PDI 與三禾倉儲外觀施工智能追蹤
-              <span class="pill pill-cyan" id="pdiCountBadge">0 台追蹤中</span>
+              <span class="pill pill-cyan" id="pdiCountBadge">0 台進行中</span>
+              <span class="pill pill-purple" id="pdiArchivedBadge">0 台已封存</span>
             </div>
-            <div class="card-sub">點擊下方車輛卡片的「①～④階段按鈕」可直接推進進度；貼上完工回報會自動合併同一台車</div>
+            <div class="card-sub">施工完成後點「封存」可從進行中清單隱藏，但歷史紀錄完整保留，匯出 Excel 時仍可完整呈報長官</div>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-sm" onclick="fillPdiSample(1)">範例1：到車通知三禾</button>
           <button type="button" class="btn-sm" onclick="fillPdiSample(2)">範例2：完工回報（自動合併）</button>
-          <button type="button" class="btn-sm btn-cyan" onclick="exportAestheticPdiExcel()">匯出美學 PDI Excel</button>
+          <button type="button" class="btn-sm btn-cyan" onclick="exportAestheticPdiExcel()">匯出完整 PDI 歷史 Excel (.xls)</button>
         </div>
       </div>
 
@@ -791,11 +799,19 @@
         <button type="button" class="btn-cyan" style="height:100%; justify-content:center;" onclick="parseAndAddPdi()">智能解析並自動排程</button>
       </div>
 
+      <!-- 檢視篩選列：進行中 vs 已封存歷史 -->
+      <div class="filter-row" style="margin-bottom:14px;">
+        <span class="filter-label">檢視清單：</span>
+        <span class="f-chip active" data-pdiview="ACTIVE" onclick="setPdiViewMode('ACTIVE')">🔧 進行中車輛 (<span id="pdiTabActiveNum">0</span>)</span>
+        <span class="f-chip purple-chip" data-pdiview="ARCHIVED" onclick="setPdiViewMode('ARCHIVED')">📦 已封存歷史紀錄 (<span id="pdiTabArchivedNum">0</span>)</span>
+        <span class="f-chip" data-pdiview="ALL" onclick="setPdiViewMode('ALL')">📋 全部車輛 (<span id="pdiTabAllNum">0</span>)</span>
+      </div>
+
       <div class="pdi-list" id="pdiList"></div>
     </div>
   </div>
 
-  <!-- ==================== 分頁五：廠務行程與週期代辦 ==================== -->
+  <!-- ==================== 分頁五：廠務行程與週期代辦（單列直接編輯＋刪除） ==================== -->
   <div class="tab-panel" id="panel-tasks">
     <div class="grid-main">
       <div class="card">
@@ -809,12 +825,12 @@
                 今日焦點執行清單
                 <span class="pill pill-cyan" id="selectedDateLabel">2026-11-29 週日</span>
               </div>
-              <div class="card-sub">點擊左側方框或右側「待執行 / 已完成」按鈕即可切換完成狀態</div>
+              <div class="card-sub">每列右側皆可直接「編輯」修改文字或「刪除」該項任務規則</div>
             </div>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <button type="button" class="btn-sm" onclick="toggleRuleDrawer()">管理全部規則 (<span id="ruleCountNum">0</span>)</button>
-            <button type="button" class="btn-sm btn-cyan" onclick="openTaskModal()">+ 新增任務 / 行程</button>
+            <button type="button" class="btn-sm btn-cyan" onclick="openAddTaskModal()">+ 新增任務 / 行程</button>
           </div>
         </div>
 
@@ -831,7 +847,7 @@
         <div id="focusTaskList"></div>
 
         <div id="ruleDrawer" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">已設定之週期規則（點擊 ✕ 刪除）：</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">已設定之全部週期規則（點擊編輯或 ✕ 刪除）：</div>
           <div id="ruleSummaryList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
         </div>
       </div>
@@ -869,11 +885,11 @@
 
 </div>
 
-<!-- 新增任務/行程彈窗 -->
+<!-- 新增 / 編輯任務行程彈窗 -->
 <div class="modal-backdrop" id="taskModal">
   <div class="modal">
     <div class="card-header">
-      <div class="card-title">新增週期任務或行程</div>
+      <div class="card-title" id="taskModalTitle">新增週期任務或行程</div>
       <button type="button" class="btn-sm" onclick="closeTaskModal()">✕</button>
     </div>
     <div class="form-group">
@@ -924,7 +940,7 @@
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button type="button" onclick="closeTaskModal()">取消</button>
-      <button type="button" class="btn-cyan" onclick="saveNewTask()">儲存規則</button>
+      <button type="button" class="btn-cyan" onclick="saveTaskForm()">儲存變更</button>
     </div>
   </div>
 </div>
@@ -1071,7 +1087,8 @@ async function parseSpreadsheetToRows(file) {
 /* ========================================================================
    工作台狀態與 GitHub Pages 雲端共享（data.json）同步引擎
    ======================================================================== */
-const STORAGE_KEY = "neihu_nangang_cloud_v12";
+const STORAGE_KEY = "neihu_nangang_cloud_v13";
+let editingRuleId = null;
 
 const defaultState = {
   activeTab: "proj",
@@ -1080,6 +1097,7 @@ const defaultState = {
   calMonth: 10,
   selectedReportKey: "neihu_2026-11",
   lastCloudUpdated: "",
+  pdiViewMode: "ACTIVE", // ACTIVE | ARCHIVED | ALL
   projReportTitle: "內湖保養廠報表（已預載 1O0_1.xlsx 統計基準，匯入檔案可展開全部 826 台明細）",
   projFilters: { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" },
   projPresetSummary: {
@@ -1152,13 +1170,13 @@ const defaultState = {
       id: "PDI-1", trackingNo: "TW260251", vin: "待完工回報補登", model: "新車待確認車型", pic: "劉政維",
       arrivalDate: "2026/11/27", notifyDate: "11/27", finishDate: "", estDispatchDate: "11/30",
       defects: ["1.右前葉刮痕", "2.右前門護定漆粒", "3.右前防滾龍漆粒", "4.右後防滾龍漆粒", "5.左後門漆粒", "6.左前門護定漆粒", "7.左前防滾龍漆粒", "8.左前葉黑漆點"],
-      stage: 1
+      stage: 1, archived: false, archivedAt: ""
     },
     {
       id: "PDI-2", trackingNo: "TW260239", vin: "ZAREAFGN3S7697400", model: "GIULIA SPRINT", pic: "三禾倉儲",
       arrivalDate: "11/24", notifyDate: "11/24", finishDate: "11/27", estDispatchDate: "11/28",
       defects: ["1.前保桿漆粒", "2.左前門內漆粒", "3.左B柱漆粒", "4.左後門內漆粒", "5.左後葉內漆粒", "6.後箱蓋漆粒", "7.右後葉漆粒", "8.右後葉內漆粒", "9.右B柱漆粒", "10.右前門內漆粒"],
-      stage: 2
+      stage: 2, archived: false, archivedAt: ""
     }
   ],
   rules: [
@@ -1190,7 +1208,6 @@ function saveState() {
   }
 }
 
-// 啟動時自動偵測並讀取同目錄下的 ./data.json（GitHub Pages 雲端同步核心）
 async function syncFromCloudDataJson() {
   const badge = document.getElementById("cloudSyncBadge");
   if (window.location.protocol === "file:") {
@@ -1232,7 +1249,7 @@ function exportCloudDataJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "data.json"; // 固定檔名為 data.json，直接覆蓋 GitHub 同目錄檔案即可
+  a.download = "data.json";
   a.click();
   URL.revokeObjectURL(url);
   showToast("已下載「data.json」！請直接覆蓋 GitHub 同資料夾內的 data.json 並推送更新");
@@ -2143,7 +2160,27 @@ function renderDualPlantMatrix() {
   document.getElementById("dualPlantMatrix").innerHTML = html;
 }
 
-/* ================= 4. PDI 三層智能比對合併 ================= */
+/* ================= 4. PDI 三層智能比對合併 ＋ 封存隱藏與歷史檢視 ================= */
+function setPdiViewMode(mode) {
+  state.pdiViewMode = mode;
+  saveState();
+  renderPdi();
+}
+
+function toggleArchivePdi(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.archived = !item.archived;
+  item.archivedAt = item.archived ? state.simDate : "";
+  saveState();
+  renderPdi();
+  if (item.archived) {
+    showToast(`已將 ${item.trackingNo} 封存（已從進行中清單隱藏，匯出 Excel 仍可查閱歷史）`);
+  } else {
+    showToast(`已將 ${item.trackingNo} 還原至進行中清單`);
+  }
+}
+
 function fillPdiSample(num) {
   const el = document.getElementById("pdiRawInput");
   if (num === 1) el.value = `2026/11/28 到車 資料已傳\nTW260295🆔劉政維➡️1.前保桿漆粒2.左前門內漆粒3.右後葉漆粒\n---\n11/28通知三禾施工`;
@@ -2186,7 +2223,7 @@ function parseAndAddPdi() {
     let existing = state.pdiList.find(p => p.vin === vin);
     if (!existing && twNo) existing = state.pdiList.find(p => p.trackingNo === twNo);
     if (!existing && defects.length > 0) {
-      const candidates = state.pdiList.filter(p => p.stage < 2);
+      const candidates = state.pdiList.filter(p => !p.archived && p.stage < 2);
       let bestScore = 0;
       candidates.forEach(c => { const score = calcDefectSimilarity(c.defects, defects); if (score >= 2 && score > bestScore) { bestScore = score; existing = c; } });
     }
@@ -2198,12 +2235,13 @@ function parseAndAddPdi() {
       existing.estDispatchDate = addDaysStr(finishDate, 1);
       if (defects.length) existing.defects = defects;
       existing.stage = 2;
+      existing.archived = false;
       showToast(`智能合併成功！已將 ${existing.trackingNo} 更新為 ${model} (${vin})`);
     } else {
       state.pdiList.unshift({
         id: "PDI-" + Date.now(), trackingNo: twNo || "完工轉入", vin, model, pic: "三禾倉儲",
         arrivalDate: "倉儲在庫", notifyDate: "-", finishDate, estDispatchDate: addDaysStr(finishDate, 1),
-        defects: defects.length ? defects : ["依群組回報項目全數處理完成"], stage: 2
+        defects: defects.length ? defects : ["依群組回報項目全數處理完成"], stage: 2, archived: false, archivedAt: ""
       });
       showToast(`已新增完工車輛 ${model} (${vin})`);
     }
@@ -2219,7 +2257,7 @@ function parseAndAddPdi() {
     state.pdiList.unshift({
       id: "PDI-" + Date.now(), trackingNo, vin: "待完工回報補登", model: "新車待確認車型", pic,
       arrivalDate, notifyDate, finishDate: "", estDispatchDate: addDaysStr(notifyDate, 3),
-      defects: defects.length ? defects : ["外觀常規點檢"], stage: notifyMatch ? 1 : 0
+      defects: defects.length ? defects : ["外觀常規點檢"], stage: notifyMatch ? 1 : 0, archived: false, archivedAt: ""
     });
     showToast(`已建立 ${trackingNo} 追蹤卡`);
   }
@@ -2238,9 +2276,13 @@ function setPdiStage(id, stageIdx) {
 }
 
 function removePdi(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  if (!confirm(`確定要「永久刪除」${item.trackingNo} (${item.model}) 嗎？\n（若只是完工結案，建議按「封存」即可保留歷史匯出紀錄）`)) return;
   state.pdiList = state.pdiList.filter(p => p.id !== id);
   saveState();
   renderPdi();
+  showToast(`已永久刪除 ${item.trackingNo}`);
 }
 
 function copyPdiReport(id) {
@@ -2253,15 +2295,32 @@ function copyPdiReport(id) {
 
 function renderPdi() {
   const list = document.getElementById("pdiList");
-  document.getElementById("pdiCountBadge").textContent = `${state.pdiList.length} 台追蹤中`;
-  document.getElementById("pill-pdi").textContent = `${state.pdiList.length} 台`;
+  const mode = state.pdiViewMode || "ACTIVE";
 
-  if (!state.pdiList.length) {
-    list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:10px;">目前無在途 PDI 車輛。</div>`;
+  const activeItems = state.pdiList.filter(p => !p.archived);
+  const archivedItems = state.pdiList.filter(p => !!p.archived);
+
+  document.getElementById("pdiCountBadge").textContent = `${activeItems.length} 台進行中`;
+  document.getElementById("pdiArchivedBadge").textContent = `${archivedItems.length} 台已封存`;
+  document.getElementById("pill-pdi").textContent = `${activeItems.length} 台`;
+
+  document.getElementById("pdiTabActiveNum").textContent = activeItems.length;
+  document.getElementById("pdiTabArchivedNum").textContent = archivedItems.length;
+  document.getElementById("pdiTabAllNum").textContent = state.pdiList.length;
+
+  document.querySelectorAll("[data-pdiview]").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-pdiview") === mode);
+  });
+
+  const displayList = mode === "ACTIVE" ? activeItems : (mode === "ARCHIVED" ? archivedItems : state.pdiList);
+
+  if (!displayList.length) {
+    const emptyMsg = mode === "ARCHIVED" ? "目前尚無已封存的歷史車輛紀錄。" : "目前無進行中的 PDI 車輛，可於上方貼上訊息新增或切換檢視已封存紀錄。";
+    list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:12px;">${emptyMsg}</div>`;
     return;
   }
 
-  list.innerHTML = state.pdiList.map(p => {
+  list.innerHTML = displayList.map(p => {
     const grainCount = p.defects.filter(d => d.includes("漆粒") || d.includes("漆點")).length;
     const scratchCount = p.defects.filter(d => d.includes("刮")).length;
     const steps = [
@@ -2271,15 +2330,17 @@ function renderPdi() {
       { label: "④ 交車/保固卡", date: "含YAKIMA蓋章" }
     ];
 
+    const archiveBadge = p.archived
+      ? `<span class="pill pill-purple" style="margin-left:5px;">📦 已封存 (${p.archivedAt || '歷史'})</span>`
+      : `<span class="pill ${p.stage >= 2 ? 'pill-emerald' : 'pill-amber'}" style="margin-left:5px;">${p.stage === 3 ? '已結案・可封存' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中')}</span>`;
+
     return `
-      <div class="pdi-card">
+      <div class="pdi-card ${p.archived ? 'archived-card' : ''}">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div>
             <div style="font-weight:700; font-size:0.96rem;">
               ${p.trackingNo} ｜ ${p.model}
-              <span class="pill ${p.stage >= 2 ? 'pill-emerald' : 'pill-amber'}" style="margin-left:6px;">
-                ${p.stage === 3 ? '已結案' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中')}
-              </span>
+              ${archiveBadge}
             </div>
             <div style="font-size:0.79rem; color:var(--muted); margin-top:4px; display:flex; flex-wrap:wrap; gap:10px;">
               <span>VIN: <strong style="color:#f3f4f6;">${p.vin}</strong></span>
@@ -2287,9 +2348,10 @@ function renderPdi() {
               <span>共 ${p.defects.length} 項（漆粒 ${grainCount} / 刮痕 ${scratchCount}）</span>
             </div>
           </div>
-          <div style="display:flex; gap:5px;">
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="btn-sm btn-archive" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
             <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
-            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">✕</button>
+            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
           </div>
         </div>
         <div class="defect-tags">${p.defects.map(d => `<span class="defect-tag">${d}</span>`).join("")}</div>
@@ -2306,7 +2368,7 @@ function renderPdi() {
   }).join("");
 }
 
-/* ================= 5. 廠務行程與週期代辦 ================= */
+/* ================= 5. 廠務行程與週期代辦（含單列直接編輯＋刪除） ================= */
 function isLastDayOfMonth(dateObj) {
   const test = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + 1);
   return test.getDate() === 1;
@@ -2391,7 +2453,11 @@ function renderTasks() {
               <div class="task-title">${t.title}</div>
             </div>
           </div>
-          <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDone('${t.id}')">${isDone ? '已完成' : '待執行'}</div>
+          <div class="task-right">
+            <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDone('${t.id}')">${isDone ? '已完成' : '待執行'}</div>
+            <button type="button" class="btn-sm" onclick="openEditTaskModal('${t.id}')">編輯</button>
+            <button type="button" class="btn-sm btn-danger" onclick="deleteRule('${t.id}')">刪除</button>
+          </div>
         </div>
       `;
     }).join("");
@@ -2403,17 +2469,22 @@ function renderTasks() {
     return `
       <span style="background:var(--card-inner); border:1px solid var(--border-light); padding:4px 9px; border-radius:8px; font-size:0.76rem; display:inline-flex; align-items:center; gap:6px;">
         <strong style="color:var(--cyan);">[${desc}]</strong> ${r.title}
-        <span style="cursor:pointer; color:#f87171;" onclick="deleteRule('${r.id}')">✕</span>
+        <span style="cursor:pointer; color:#93c5fd;" onclick="openEditTaskModal('${r.id}')" title="編輯">✎</span>
+        <span style="cursor:pointer; color:#f87171;" onclick="deleteRule('${r.id}')" title="刪除">✕</span>
       </span>
     `;
   }).join("");
 }
 
 function deleteRule(id) {
+  const target = state.rules.find(r => r.id === id);
+  if (!target) return;
+  if (!confirm(`確定要刪除「${target.title}」這項任務規則嗎？`)) return;
   state.rules = state.rules.filter(r => r.id !== id);
   saveState();
   renderTasks();
   renderCalendar();
+  showToast("已刪除該項任務規則");
 }
 
 function shiftMonth(delta) {
@@ -2456,44 +2527,91 @@ function renderCalendar() {
   grid.innerHTML = html;
 }
 
-function openTaskModal() {
+function openAddTaskModal() {
+  editingRuleId = null;
+  document.getElementById("taskModalTitle").textContent = "新增週期任務或行程";
+  document.getElementById("taskType").value = "weekly";
+  document.getElementById("taskTag").value = "";
+  document.getElementById("taskTitle").value = "";
+  document.getElementById("taskNote").value = "";
   document.getElementById("taskSpecDate").value = state.simDate;
+  document.getElementById("taskMonthDay").value = 28;
+  document.getElementById("taskLastDay").checked = false;
+  document.querySelectorAll("#fieldWeekly input").forEach(el => el.checked = false);
+  toggleTaskFields();
   document.getElementById("taskModal").classList.add("open");
 }
-function closeTaskModal() { document.getElementById("taskModal").classList.remove("open"); }
+
+function openEditTaskModal(id) {
+  const rule = state.rules.find(r => r.id === id);
+  if (!rule) return;
+  editingRuleId = id;
+  document.getElementById("taskModalTitle").textContent = "編輯任務或行程內容";
+  document.getElementById("taskType").value = rule.type;
+  document.getElementById("taskTag").value = rule.tag || "";
+  document.getElementById("taskTitle").value = rule.title || "";
+  document.getElementById("taskNote").value = rule.note || "";
+  document.getElementById("taskSpecDate").value = rule.specDate || state.simDate;
+  document.getElementById("taskMonthDay").value = rule.monthDay || 1;
+  document.getElementById("taskLastDay").checked = !!rule.isLastDay;
+
+  const wDays = rule.weekdays || [];
+  document.querySelectorAll("#fieldWeekly input").forEach(el => {
+    el.checked = wDays.includes(Number(el.value));
+  });
+
+  toggleTaskFields();
+  document.getElementById("taskModal").classList.add("open");
+}
+
+function closeTaskModal() {
+  editingRuleId = null;
+  document.getElementById("taskModal").classList.remove("open");
+}
+
 function toggleTaskFields() {
   const t = document.getElementById("taskType").value;
   document.getElementById("fieldWeekly").style.display = t === "weekly" ? "block" : "none";
   document.getElementById("fieldMonthlyDay").style.display = (t === "monthly_event" || t === "procurement_node") ? "block" : "none";
   document.getElementById("fieldSpecificDate").style.display = t === "specific_event" ? "block" : "none";
 }
-function saveNewTask() {
+
+function saveTaskForm() {
   const type = document.getElementById("taskType").value;
   const tag = document.getElementById("taskTag").value.trim() || "廠務";
   const title = document.getElementById("taskTitle").value.trim();
   const note = document.getElementById("taskNote").value.trim();
   if (!title) return showToast("請輸入任務或行程標題");
 
-  const rule = { id: "R-" + Date.now(), type, tag, title, note };
+  const payload = {
+    id: editingRuleId || ("R-" + Date.now()),
+    type, tag, title, note
+  };
+
   if (type === "weekly") {
     const checked = Array.from(document.querySelectorAll("#fieldWeekly input:checked")).map(el => Number(el.value));
     if (!checked.length) return showToast("請至少勾選一個星期");
-    rule.weekdays = checked;
+    payload.weekdays = checked;
   } else if (type === "monthly_event" || type === "procurement_node") {
-    rule.monthDay = Number(document.getElementById("taskMonthDay").value) || 1;
-    rule.isLastDay = document.getElementById("taskLastDay").checked;
+    payload.monthDay = Number(document.getElementById("taskMonthDay").value) || 1;
+    payload.isLastDay = document.getElementById("taskLastDay").checked;
   } else {
-    rule.specDate = document.getElementById("taskSpecDate").value || state.simDate;
+    payload.specDate = document.getElementById("taskSpecDate").value || state.simDate;
   }
 
-  state.rules.push(rule);
-  document.getElementById("taskTitle").value = "";
-  document.getElementById("taskNote").value = "";
+  if (editingRuleId) {
+    const idx = state.rules.findIndex(r => r.id === editingRuleId);
+    if (idx !== -1) state.rules[idx] = payload;
+    showToast("已更新任務內容");
+  } else {
+    state.rules.push(payload);
+    showToast("已新增週期規則");
+  }
+
   closeTaskModal();
   saveState();
   renderTasks();
   renderCalendar();
-  showToast("已新增週期規則");
 }
 
 /* ================= 6. 美學版 Excel (.xls) 匯出與還原 ================= */
@@ -2514,6 +2632,7 @@ function downloadStyledExcel(filename, titleText, subtitleText, tableHtml) {
         .row-actual { background-color: #ECFDF5; color: #065F46; }
         .cell-sub { background-color: #EFF6FF; font-weight: bold; color: #1E40AF; }
         .cell-gold { background-color: #FEF08A; font-weight: bold; color: #854D0E; }
+        .cell-arch { background-color: #F3E8FF; font-weight: bold; color: #6B21A8; }
         .row-total { background-color: #F1F5F9; font-weight: bold; }
       </style>
     </head>
@@ -2563,16 +2682,51 @@ function exportAestheticDualPlantExcel() {
 
 function exportAestheticPdiExcel() {
   const stageNames = ["① 到車點檢", "② 三禾施工中", "③ 派拖進廠 PDI", "④ 交車/保固卡完成"];
+  const activeCount = state.pdiList.filter(p => !p.archived).length;
+  const archivedCount = state.pdiList.filter(p => !!p.archived).length;
   const tbl = `
     <table>
-      <thead><tr><th style="width:100px;">追蹤單號</th><th style="width:130px;">車型</th><th style="width:165px;">VIN 車身號碼</th><th style="width:90px;">點檢人員</th><th style="width:95px;">到車日期</th><th style="width:95px;">通知施工</th><th style="width:95px;">三禾完工</th><th style="width:130px;">目前進度</th><th style="width:75px;">異常數</th><th style="width:320px;">外觀異常部位明細</th></tr></thead>
+      <thead>
+        <tr>
+          <th style="width:105px;">封存狀態</th>
+          <th style="width:100px;">追蹤單號</th>
+          <th style="width:130px;">車型</th>
+          <th style="width:165px;">VIN 車身號碼</th>
+          <th style="width:90px;">點檢人員</th>
+          <th style="width:95px;">到車日期</th>
+          <th style="width:95px;">通知施工</th>
+          <th style="width:95px;">三禾完工</th>
+          <th style="width:130px;">作業階段</th>
+          <th style="width:75px;">異常數</th>
+          <th style="width:320px;">外觀異常部位明細</th>
+        </tr>
+      </thead>
       <tbody>
-        ${state.pdiList.map((p, idx) => `<tr class="${idx % 2 === 1 ? 'row-alt' : ''}"><td style="text-align:center; font-weight:bold;">${p.trackingNo}</td><td style="font-weight:bold;">${p.model}</td><td style="text-align:center;">${p.vin}</td><td style="text-align:center;">${p.pic}</td><td style="text-align:center;">${p.arrivalDate}</td><td style="text-align:center;">${p.notifyDate}</td><td style="text-align:center;">${p.finishDate || '施工中'}</td><td style="text-align:center;" class="${p.stage >= 2 ? 'row-actual' : 'cell-gold'}">${stageNames[p.stage]}</td><td style="text-align:center; font-weight:bold;">${p.defects.length}</td><td>${p.defects.join(" / ")}</td></tr>`).join("")}
+        ${state.pdiList.map((p, idx) => `
+          <tr class="${idx % 2 === 1 ? 'row-alt' : ''}">
+            <td style="text-align:center;" class="${p.archived ? 'cell-arch' : 'row-actual'}">${p.archived ? '已封存 (' + (p.archivedAt || '歷史') + ')' : '進行中'}</td>
+            <td style="text-align:center; font-weight:bold;">${p.trackingNo}</td>
+            <td style="font-weight:bold;">${p.model}</td>
+            <td style="text-align:center;">${p.vin}</td>
+            <td style="text-align:center;">${p.pic}</td>
+            <td style="text-align:center;">${p.arrivalDate}</td>
+            <td style="text-align:center;">${p.notifyDate}</td>
+            <td style="text-align:center;">${p.finishDate || '施工中'}</td>
+            <td style="text-align:center;" class="${p.stage >= 2 ? 'row-actual' : 'cell-gold'}">${stageNames[p.stage]}</td>
+            <td style="text-align:center; font-weight:bold;">${p.defects.length}</td>
+            <td>${p.defects.join(" / ")}</td>
+          </tr>
+        `).join("")}
       </tbody>
     </table>
   `;
-  downloadStyledExcel(`尚鵬內湖廠_新車PDI與三禾施工追蹤台帳_${state.simDate}.xls`, "尚鵬汽車｜新車 PDI 與三禾倉儲外觀施工追蹤台帳", `匯出日期：${state.simDate} ｜ 追蹤車輛總數：${state.pdiList.length} 台`, tbl);
-  showToast("已匯出美學排版 PDI 台帳 Excel（.xls）");
+  downloadStyledExcel(
+    `尚鵬內湖廠_新車PDI與三禾施工完整歷史台帳_${state.simDate}.xls`,
+    "尚鵬汽車｜新車 PDI 與三禾倉儲外觀施工完整歷史追蹤台帳",
+    `匯出日期：${state.simDate} ｜ 總計：${state.pdiList.length} 台（進行中 ${activeCount} 台 / 已封存歷史 ${archivedCount} 台）`,
+    tbl
+  );
+  showToast("已匯出完整 PDI 歷史台帳 Excel（含進行中與已封存車輛）");
 }
 
 function importBackupJSON(event) {
