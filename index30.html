@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>尚鵬內湖＆南港服務廠｜廠長營運智能中樞</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --bg: #0a0e17;
@@ -25,6 +24,7 @@
     --blue: #3b82f6;
     --blue-bg: rgba(59, 130, 246, 0.16);
     --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.16);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -35,7 +35,7 @@
     padding: 16px 20px;
     -webkit-font-smoothing: antialiased;
   }
-  .container { max-width: 1720px; width: 100%; margin: 0 auto; }
+  .container { max-width: 1760px; width: 100%; margin: 0 auto; }
 
   /* 頂部列 */
   .topbar {
@@ -54,14 +54,15 @@
   .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-  /* 三大獨立分頁導覽 */
+  /* 五大獨立分頁導覽 */
   .tab-nav {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px;
   }
-  @media (max-width: 760px) { .tab-nav { grid-template-columns: 1fr; } }
+  @media (max-width: 1280px) { .tab-nav { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 720px) { .tab-nav { grid-template-columns: 1fr; } }
   .tab-btn {
     background: var(--card); border: 1px solid var(--border); color: var(--muted);
-    padding: 13px 18px; border-radius: 14px; font-size: 0.94rem; font-weight: 700;
+    padding: 11px 14px; border-radius: 13px; font-size: 0.88rem; font-weight: 700;
     cursor: pointer; display: flex; justify-content: space-between; align-items: center;
     transition: all 0.2s; user-select: none;
   }
@@ -71,31 +72,35 @@
     border-color: var(--cyan); color: #fff;
     box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
   }
-  .tab-label { display: inline-flex; align-items: center; gap: 9px; pointer-events: none; }
+  .tab-label { display: inline-flex; align-items: center; gap: 7px; }
   .tab-pill {
-    font-size: 0.75rem; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.71rem; padding: 2px 8px; border-radius: 999px;
     background: rgba(255, 255, 255, 0.06); color: var(--cyan);
-    border: 1px solid rgba(34, 211, 238, 0.25); font-variant-numeric: tabular-nums; pointer-events: none;
+    border: 1px solid rgba(34, 211, 238, 0.25); font-variant-numeric: tabular-nums;
   }
+  .tab-pill.amber { background: var(--amber-bg); color: #fde047; border-color: rgba(245, 158, 11, 0.45); }
+  .tab-pill.danger { background: var(--danger-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
-  /* 按鈕規範 */
-  button {
+  /* 按鈕與原生檔案上傳標籤 */
+  button, .file-btn {
     background: var(--card-inner); color: var(--text); border: 1px solid var(--border-light);
     padding: 7px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 600;
     cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    user-select: none;
   }
-  button:hover { border-color: #4b5563; background: #1e293b; }
-  button:active { transform: scale(0.98); }
+  button:hover, .file-btn:hover { border-color: #4b5563; background: #1e293b; }
+  button:active, .file-btn:active { transform: scale(0.98); }
+  .file-btn input[type="file"] { display: none; }
   .btn-cyan { background: #0891b2; border-color: var(--cyan); color: #fff; }
   .btn-cyan:hover { background: #0e7490; }
   .btn-amber { background: var(--amber); border-color: #fbbf24; color: #0a0e17; font-weight: 700; }
   .btn-amber:hover { background: #d97706; }
-  .btn-emerald { background: #059669; border-color: var(--emerald); color: #fff; }
-  .btn-emerald:hover { background: #047857; }
-  .btn-danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-  .btn-danger:hover { background: rgba(239,68,68,0.25); }
+  .btn-purple { background: #7e22ce; border-color: var(--purple); color: #fff; }
+  .btn-purple:hover { background: #6b21a8; }
+  .btn-danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+  .btn-danger:hover { background: rgba(239,68,68,0.28); }
   .btn-sm { padding: 4px 10px; font-size: 0.78rem; border-radius: 7px; }
 
   /* 卡片與標題 */
@@ -115,20 +120,19 @@
   .icon-cyan { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
   .icon-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
   .icon-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+  .icon-danger { background: var(--danger-bg); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
   .card-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
   /* 標籤徽章 */
-  .pill {
-    font-size: 0.73rem; padding: 2px 9px; border-radius: 999px; font-weight: 600; display: inline-block;
-  }
+  .pill { font-size: 0.73rem; padding: 2px 9px; border-radius: 999px; font-weight: 600; display: inline-block; }
   .pill-cyan { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
   .pill-amber { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
   .pill-purple { background: var(--purple-bg); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
   .pill-emerald { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
   .pill-blue { background: var(--blue-bg); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+  .pill-danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
 
-  /* 輸入框 */
   input, select, textarea {
     background: var(--bg); color: var(--text); border: 1px solid var(--border-light);
     border-radius: 9px; padding: 8px 12px; font-size: 0.88rem; width: 100%; font-family: inherit;
@@ -136,7 +140,6 @@
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
   textarea { resize: vertical; min-height: 92px; line-height: 1.6; }
 
-  /* KPI 數字卡 */
   .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 860px) { .kpi-row { grid-template-columns: 1fr 1fr; } }
   .kpi-box {
@@ -147,7 +150,52 @@
   .kpi-num { font-size: 1.26rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
 
-  /* 雙廠採購矩陣表（全寬自適應無水平滾軸） */
+  .proj-cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  .proj-stat-card {
+    background: var(--card-inner); border: 1px solid var(--border-light);
+    border-radius: 12px; padding: 14px; cursor: pointer; transition: all 0.15s;
+  }
+  .proj-stat-card:hover { border-color: var(--cyan); }
+  .proj-stat-card.selected { border-color: var(--cyan); box-shadow: 0 0 14px rgba(34,211,238,0.2); }
+
+  .filter-panel {
+    background: var(--card-inner); border: 1px solid var(--border-light);
+    border-radius: 13px; padding: 14px 16px; margin-bottom: 16px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .filter-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); min-width: 82px; }
+  .f-chip {
+    background: var(--bg); border: 1px solid var(--border-light); color: var(--muted);
+    padding: 5px 11px; border-radius: 8px; font-size: 0.79rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .f-chip:hover { color: var(--text); border-color: #64748b; }
+  .f-chip.active { background: var(--cyan-bg); border-color: var(--cyan); color: #fff; }
+  .f-chip.danger-chip.active { background: var(--danger-bg); border-color: var(--danger); color: #fca5a5; }
+  .f-chip.amber-chip.active { background: var(--amber-bg); border-color: var(--amber); color: #fde047; }
+  .f-chip.purple-chip.active { background: var(--purple-bg); border-color: var(--purple); color: #e9d5ff; }
+  .f-chip.emerald-chip.active { background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7; }
+
+  .data-table-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--card-inner); max-height: 540px; overflow-y: auto;
+  }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  .data-table th, .data-table td {
+    padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table th {
+    background: #0d1320; color: var(--muted); font-weight: 700; position: sticky; top: 0; z-index: 2;
+    white-space: nowrap;
+  }
+  .data-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+  .data-table tr.over-180 td { background: rgba(239, 68, 68, 0.07); }
+  .data-table tr.pending-row td { background: rgba(245, 158, 11, 0.05); }
+
   .matrix-wrap {
     width: 100%; overflow-x: auto; border: 1px solid var(--border);
     border-radius: 12px; background: var(--card-inner);
@@ -173,7 +221,6 @@
   .cell-input.actual:focus { border-color: var(--emerald); }
   .plant-gap td { height: 7px; background: var(--bg); border-left: none; border-right: none; padding: 0; }
 
-  /* 下方分析比較圖表區 */
   .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
   @media (max-width: 1024px) { .analytics-grid { grid-template-columns: 1fr; } }
   .panel-inner {
@@ -191,7 +238,6 @@
     padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
 
-  /* 雙欄網格（行程月曆） */
   .grid-main { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; }
   @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
   .progress-box {
@@ -217,35 +263,11 @@
   .task-meta-line { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
   .task-title { font-size: 0.94rem; font-weight: 700; }
   .task-item.done .task-title { color: var(--muted); text-decoration: line-through; }
-  .task-item.archived {
-    opacity: 0.45;
-    filter: grayscale(80%);
-    border-style: dashed;
-    background: var(--bg);
-  }
-  .task-item.archived:hover {
-    opacity: 0.85;
-  }
-  .task-actions {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
-    flex-wrap: nowrap;
-  }
-  .task-actions .btn-sm {
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-family: inherit;
-    line-height: 1.3;
-    padding: 4px 8px;
-  }
   .status-chip {
     font-size: 0.76rem; padding: 5px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none;
   }
   .status-chip.done { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
   .status-chip.todo { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border-light); }
-  .status-chip:hover { border-color: var(--cyan); }
 
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
   .cal-head { font-size: 0.78rem; color: var(--muted); padding: 6px 0; font-weight: 600; }
@@ -256,7 +278,6 @@
     padding: 9px 2px 7px 2px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none;
   }
-  .cal-day:hover { border-color: var(--border-light); }
   .cal-day.selected { border: 1.5px solid var(--cyan); box-shadow: 0 0 12px rgba(34,211,238,0.25); color: var(--cyan); }
   .dot-row { display: flex; gap: 3px; height: 6px; align-items: center; }
   .dot { width: 5px; height: 5px; border-radius: 50%; }
@@ -269,86 +290,12 @@
     font-size: 0.75rem; color: var(--muted);
   }
 
-  /* PDI 卡片 */
   .pdi-input-box { display: grid; grid-template-columns: 1fr 210px; gap: 12px; margin-bottom: 16px; }
   @media (max-width: 768px) { .pdi-input-box { grid-template-columns: 1fr; } }
   .pdi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 14px; }
   .pdi-card {
     background: var(--card-inner); border: 1px solid var(--border); border-radius: 14px;
     padding: 15px; display: flex; flex-direction: column; gap: 10px;
-    transition: opacity 0.2s, filter 0.2s;
-  }
-  .pdi-card.archived {
-    opacity: 0.45;
-    filter: grayscale(85%);
-    border-style: dashed;
-    background: var(--bg);
-  }
-  .pdi-card.archived:hover {
-    opacity: 0.85;
-  }
-  .pdi-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .pdi-card-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .pdi-actions {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
-    flex-wrap: nowrap;
-  }
-  .pdi-actions .btn-sm {
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-family: inherit;
-    line-height: 1.3;
-    padding: 4px 8px;
-  }
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-bottom: 14px;
-    align-items: center;
-  }
-  .filter-chip {
-    background: var(--card-inner);
-    color: var(--muted);
-    border: 1px solid var(--border-light);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.79rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-    font-family: inherit;
-  }
-  .filter-chip:hover {
-    color: var(--text);
-    border-color: #4b5563;
-  }
-  .filter-chip.active {
-    background: var(--cyan-bg);
-    color: var(--cyan);
-    border-color: var(--cyan);
-  }
-  .filter-chip.active-amber {
-    background: var(--amber-bg);
-    color: #fbbf24;
-    border-color: var(--amber);
-  }
-  .filter-chip.active-purple {
-    background: var(--purple-bg);
-    color: #c084fc;
-    border-color: var(--purple);
   }
   .defect-tags { display: flex; flex-wrap: wrap; gap: 5px; }
   .defect-tag {
@@ -366,7 +313,6 @@
   .step.active { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; font-weight: 700; }
   .step-date { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
 
-  /* Modal & Toast */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.72);
     display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
@@ -407,57 +353,307 @@
       </div>
       <div>
         <h1>尚鵬內湖＆南港服務廠｜廠長營運智能中樞</h1>
-        <p>總代理（楊梅本倉）採購業績追蹤｜外部廠商獨立拆解｜PDI 施工排程與廠務代辦</p>
+        <p>1O0 特殊專案執行追蹤｜1D0 未結工單紅線稽核｜雙廠總代理採購業績｜PDI 施工排程</p>
       </div>
     </div>
     <div class="toolbar">
-      <button class="btn-cyan" type="button" onclick="document.getElementById('excel220Input').click()">
+      <label class="file-btn btn-purple">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        匯入 220 入庫明細 (.xlsx)
-      </button>
-      <input type="file" id="excel220Input" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="handleImport220Excel(event)">
-      <button class="btn-amber" type="button" onclick="exportAestheticDualPlantExcel()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        匯出雙廠美學 Excel
-      </button>
-      <button type="button" onclick="exportAestheticPdiExcel()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        匯出 PDI Excel
-      </button>
+        <span>匯入 1O0 專案 (.xlsx)</span>
+        <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport1O0Excel(event)">
+      </label>
+
+      <label class="file-btn btn-danger">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>匯入 1D0 未結 (.xlsx)</span>
+        <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport1D0Excel(event)">
+      </label>
+
+      <label class="file-btn btn-cyan">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>匯入 220 入庫 (.xlsx)</span>
+        <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport220Excel(event)">
+      </label>
+
       <button type="button" onclick="exportBackupJSON()">下載備份</button>
-      <button type="button" onclick="document.getElementById('importFile').click()">匯入還原</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+      <label class="file-btn">
+        <span>匯入還原</span>
+        <input type="file" accept=".json" onchange="importBackupJSON(event)">
+      </label>
     </div>
   </div>
 
-  <!-- 三大業務獨立分頁導覽 -->
+  <!-- 五大業務獨立分頁導覽 -->
   <div class="tab-nav">
-    <button type="button" class="tab-btn active" id="tabBtn-parts" onclick="switchTab('parts')">
+    <button type="button" class="tab-btn active" id="tabBtn-proj" onclick="switchTab('proj')">
       <span class="tab-label">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-        1. 雙廠總代理採購業績
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        1. 特殊專案追蹤 (1O0)
       </span>
-      <span class="tab-pill" id="pill-parts">總目標 $18,612,100</span>
+      <span class="tab-pill amber" id="pill-proj">待做 170 台</span>
     </button>
+
+    <button type="button" class="tab-btn" id="tabBtn-wo" onclick="switchTab('wo')">
+      <span class="tab-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        2. 未結工單監控 (1D0)
+      </span>
+      <span class="tab-pill danger" id="pill-wo">超180天: 0 件</span>
+    </button>
+
+    <button type="button" class="tab-btn" id="tabBtn-parts" onclick="switchTab('parts')">
+      <span class="tab-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        3. 雙廠採購業績 (220)
+      </span>
+      <span class="tab-pill" id="pill-parts">0%</span>
+    </button>
+
     <button type="button" class="tab-btn" id="tabBtn-pdi" onclick="switchTab('pdi')">
       <span class="tab-label">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
-        2. 新車 PDI 與三禾施工
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+        4. 新車 PDI 與三禾施工
       </span>
-      <span class="tab-pill" id="pill-pdi">0 台追蹤中</span>
+      <span class="tab-pill" id="pill-pdi">0 台</span>
     </button>
+
     <button type="button" class="tab-btn" id="tabBtn-tasks" onclick="switchTab('tasks')">
       <span class="tab-label">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        3. 廠務行程與週期代辦
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        5. 廠務行程與週期代辦
       </span>
       <span class="tab-pill" id="pill-tasks">今日 0/0</span>
     </button>
   </div>
 
-  <!-- ==================== 分頁一：雙廠零件採購與指導業績 ==================== -->
-  <div class="tab-panel active" id="panel-parts">
-    <!-- 上半部：主業績看板（僅計算對總代理楊梅本倉的採購業績） -->
+  <!-- ==================== 分頁一：特殊專案追蹤 (1O0) ==================== -->
+  <div class="tab-panel active" id="panel-proj">
+    <div class="card">
+      <div class="card-header">
+        <div class="title-wrap">
+          <div class="icon-box icon-purple">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <div class="card-title">
+              特殊專案執行率與未回廠車輛追蹤中樞（1O0）
+              <span class="pill pill-purple" id="projSourceBadge">內湖保養廠報表（已載入 1O0_1.xlsx 統計基準）</span>
+            </div>
+            <div class="card-sub">自動分類各專案代號責任台數、已執行台數、剩餘未做台數與月份進度；匯入 1O0_*.xlsx 可一鍵篩選全部未執行車牌派給接待追蹤</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="file-btn btn-purple">
+            <span>匯入完整 1O0 明細檔 (.xlsx)</span>
+            <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport1O0Excel(event)">
+          </label>
+          <button type="button" class="btn-amber" onclick="exportAestheticProjExcel()">匯出接待待邀約追蹤表 (.xls)</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-label">專案責任總台數（全部專案）</div>
+          <div class="kpi-num" style="color:var(--text);" id="proj-kpi-total">826 台</div>
+          <div class="kpi-sub" id="proj-kpi-dept-split">責任部門：內湖 448 台 / 南港 358 台 / 其他 20 台</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">已執行總台數（結案＋已進廠）</div>
+          <div class="kpi-num" style="color:var(--emerald);" id="proj-kpi-done">656 台</div>
+          <div class="kpi-sub" id="proj-kpi-done-sub">結案 631 台 ＋ 已進廠 25 台</div>
+        </div>
+        <div class="kpi-box" style="border-color: rgba(245,158,11,0.45);">
+          <div class="kpi-label">尚餘未執行台數（需接待邀約）</div>
+          <div class="kpi-num" style="color:#fbbf24;" id="proj-kpi-pending">170 台</div>
+          <div class="kpi-sub" id="proj-kpi-pending-sub">其中責任部門為「內湖保養廠」未執行：147 台</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">整體專案平均執行率</div>
+          <div class="kpi-num" style="color:var(--cyan);" id="proj-kpi-rate">79.4%</div>
+          <div class="kpi-sub" id="proj-kpi-rate-sub">內湖保養廠責任台數執行率：67.2%</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">各專案執行率總覽（點擊任一專案卡片可直接篩選下方車輛名單）：</div>
+      <div class="proj-cards-grid" id="projCardsGrid"></div>
+
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">各專案每月實際執行進廠台數統計：</div>
+      <div class="matrix-wrap" style="margin-bottom:18px;">
+        <table class="matrix-table" id="projMonthlyTable"></table>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row" id="projStatusFilterRow">
+          <span class="filter-label">執行狀態：</span>
+          <span class="f-chip amber-chip active" data-pstatus="PENDING" onclick="setProjFilter('status', 'PENDING')">⏳ 尚未執行（待接待追蹤回廠）</span>
+          <span class="f-chip" data-pstatus="IN_SHOP" onclick="setProjFilter('status', 'IN_SHOP')">🔧 已進廠施工中</span>
+          <span class="f-chip emerald-chip" data-pstatus="CLOSED" onclick="setProjFilter('status', 'CLOSED')">✓ 已結案完成</span>
+          <span class="f-chip" data-pstatus="ALL" onclick="setProjFilter('status', 'ALL')">全部狀態</span>
+        </div>
+
+        <div class="filter-row" id="projCodeFilterRow">
+          <span class="filter-label">專案代號：</span>
+        </div>
+
+        <div class="filter-row" id="projDeptFilterRow">
+          <span class="filter-label">責任部門：</span>
+          <span class="f-chip active" data-pdept="ALL" onclick="setProjFilter('dept', 'ALL')">全部部門</span>
+          <span class="f-chip" data-pdept="內湖保養廠" onclick="setProjFilter('dept', '內湖保養廠')">內湖保養廠</span>
+          <span class="f-chip" data-pdept="南港保養廠" onclick="setProjFilter('dept', '南港保養廠')">南港保養廠</span>
+          <span class="f-chip" data-pdept="未分部門" onclick="setProjFilter('dept', '未分部門')">未分部門</span>
+        </div>
+
+        <div class="filter-row" style="justify-content:space-between;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+            <span class="filter-label">授權/搜尋：</span>
+            <select id="projAuthSelect" style="width:auto; padding:5px 10px;" onchange="setProjFilter('auth', this.value)">
+              <option value="ALL">全部個資授權狀態</option>
+              <option value="同意使用個資">僅顯示「同意使用個資」（可電話邀約）</option>
+              <option value="無個資授權">無個資授權</option>
+            </select>
+            <input type="text" id="projSearchInput" style="max-width:320px; padding:5px 10px;" placeholder="搜尋車牌、車主、電話、VIN 或最後進廠廠別..." oninput="setProjFilter('kw', this.value)">
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="pill pill-cyan" id="projFilteredCountBadge">顯示 0 筆</span>
+            <button type="button" class="btn-sm" onclick="resetProjFilters()">重設篩選</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>狀態</th>
+              <th>專案代號</th>
+              <th>責任部門</th>
+              <th>牌照號碼</th>
+              <th>車型代碼</th>
+              <th>車主 / 駕駛</th>
+              <th>行動電話</th>
+              <th>個資授權</th>
+              <th>最後進廠廠別</th>
+              <th>最後進廠日</th>
+              <th>回廠執行廠 / 進廠日</th>
+              <th>服務專員</th>
+              <th>VIN 車身號碼</th>
+            </tr>
+          </thead>
+          <tbody id="projTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 分頁二：未結工單監控 (1D0) ==================== -->
+  <div class="tab-panel" id="panel-wo">
+    <div class="card">
+      <div class="card-header">
+        <div class="title-wrap">
+          <div class="icon-box icon-danger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <div class="card-title">
+              未結工單監控與超過 180 天稽核中樞（1D0）
+              <span class="pill pill-danger" id="woSourceBadge">支援直接匯入 1D0_*.xlsx</span>
+            </div>
+            <div class="card-sub">公司重點關注超過 180 天未結工單｜支援依天數區間、工單性質（保固/自費/專案）、接待人員與技師快速過濾</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="file-btn btn-danger">
+            <span>匯入 1D0 未結工單 (.xlsx)</span>
+            <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport1D0Excel(event)">
+          </label>
+          <button type="button" class="btn-amber" onclick="exportAestheticWoExcel()">匯出篩選結果美學 Excel (.xls)</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box" style="border-color: rgba(239,68,68,0.45);">
+          <div class="kpi-label">⚠️ 超過 180 天紅線工單</div>
+          <div class="kpi-num" style="color:#f87171;" id="wo-kpi-180">0 件</div>
+          <div class="kpi-sub" id="wo-kpi-180-amt">滯留金額：NT$ 0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">⏳ 90～179 天高風險預警</div>
+          <div class="kpi-num" style="color:var(--amber);" id="wo-kpi-90">0 件</div>
+          <div class="kpi-sub" id="wo-kpi-90-amt">預警金額：NT$ 0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">當前篩選條件符合工單</div>
+          <div class="kpi-num" style="color:var(--cyan);" id="wo-kpi-filtered">0 件</div>
+          <div class="kpi-sub" id="wo-kpi-total">全廠總未結：0 件</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">當前篩選未結合計金額</div>
+          <div class="kpi-num" style="color:var(--emerald);" id="wo-kpi-sum">NT$ 0</div>
+          <div class="kpi-sub" id="wo-kpi-split">工資 NT$ 0 ＋ 零件 NT$ 0</div>
+        </div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="filter-label">進廠天數：</span>
+          <span class="f-chip active" data-age="ALL" onclick="setWoFilter('age', 'ALL')">全部天數</span>
+          <span class="f-chip danger-chip" data-age="180" onclick="setWoFilter('age', '180')">⚠️ 超過 180 天（公司紅線）</span>
+          <span class="f-chip amber-chip" data-age="90" onclick="setWoFilter('age', '90')">⏳ 90～179 天（即將逾期）</span>
+          <span class="f-chip" data-age="30" onclick="setWoFilter('age', '30')">📅 30～89 天</span>
+          <span class="f-chip" data-age="UNDER30" onclick="setWoFilter('age', 'UNDER30')">&lt; 30 天</span>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">工單性質：</span>
+          <span class="f-chip active" data-cat="ALL" onclick="setWoFilter('cat', 'ALL')">全部性質</span>
+          <span class="f-chip amber-chip" data-cat="WARRANTY" onclick="setWoFilter('cat', 'WARRANTY')">保固 / 索賠</span>
+          <span class="f-chip" data-cat="PAY" onclick="setWoFilter('cat', 'PAY')">自費 / 一般 / 保養</span>
+          <span class="f-chip purple-chip" data-cat="PROJECT" onclick="setWoFilter('cat', 'PROJECT')">專案 / 召回活動</span>
+        </div>
+        <div class="filter-row" id="woAdvisorFilterRow"><span class="filter-label">接待人員：</span></div>
+        <div class="filter-row" id="woTechFilterRow"><span class="filter-label">負責技師：</span></div>
+        <div class="filter-row" style="justify-content:space-between;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+            <span class="filter-label">服務廠/搜尋：</span>
+            <select id="woPlantSelect" style="width:auto; padding:5px 10px;" onchange="setWoFilter('plant', this.value)">
+              <option value="ALL">全部服務廠</option>
+              <option value="內湖">尚鵬內湖</option>
+              <option value="南港">尚鵬南港</option>
+            </select>
+            <input type="text" id="woSearchInput" style="max-width:320px; padding:5px 10px;" placeholder="搜尋車牌、工單號碼、車主、VIN 或未結原因..." oninput="setWoFilter('kw', this.value)">
+          </div>
+          <button type="button" class="btn-sm" onclick="resetWoFilters()">重設全部過濾條件</button>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>天數警示</th>
+              <th>服務廠</th>
+              <th>工單類別</th>
+              <th>工單號碼</th>
+              <th>牌照號碼</th>
+              <th>品牌 / 車型</th>
+              <th>車主</th>
+              <th>開單時間</th>
+              <th>接待</th>
+              <th>技師</th>
+              <th>狀態</th>
+              <th style="text-align:right;">工資</th>
+              <th style="text-align:right;">零件</th>
+              <th style="text-align:right;">合計金額</th>
+              <th>未結原因 / 備註</th>
+            </tr>
+          </thead>
+          <tbody id="woTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 分頁三：雙廠零件採購與指導業績 (220) ==================== -->
+  <div class="tab-panel" id="panel-parts">
     <div class="card">
       <div class="card-header">
         <div class="title-wrap">
@@ -468,21 +664,19 @@
             <div class="card-title">
               雙廠指導採購業績總表（總代理：楊梅本倉）
               <span class="pill pill-amber">尚鵬內湖 ＋ 尚鵬南港</span>
-              <span class="pill pill-emerald">手動補填與 Excel 匯入雙向相容</span>
             </div>
             <div class="card-sub">上方表格專注追蹤對「總代理（楊梅本倉）」的指導目標與實際進貨；外部廠商明細已獨立拆解於下方分析區</div>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-cyan" onclick="document.getElementById('excel220Input').click()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            匯入 220 入庫明細 (.xlsx)
-          </button>
+          <label class="file-btn btn-cyan">
+            <span>匯入 220 入庫明細 (.xlsx)</span>
+            <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport220Excel(event)">
+          </label>
           <button type="button" class="btn-amber" onclick="exportAestheticDualPlantExcel()">下載美學版 Excel 總表</button>
         </div>
       </div>
 
-      <!-- 4張 KPI 數字卡 -->
       <div class="kpi-row">
         <div class="kpi-box">
           <div class="kpi-label">尚鵬內湖｜總代理目標 / 實際累計</div>
@@ -506,13 +700,11 @@
         </div>
       </div>
 
-      <!-- 1~12月矩陣表格 -->
       <div class="matrix-wrap">
         <table class="matrix-table" id="dualPlantMatrix"></table>
       </div>
     </div>
 
-    <!-- 下半部：匯入報表深度分析（總代理楊梅本倉 vs 外部額外廠商比較圖） -->
     <div class="card">
       <div class="card-header">
         <div class="title-wrap">
@@ -534,7 +726,6 @@
       </div>
 
       <div class="analytics-grid">
-        <!-- 左側：總代理（楊梅本倉）品牌採購結構比較 -->
         <div class="panel-inner">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <span style="font-weight:700; font-size:0.92rem; color:var(--emerald);">總代理（楊梅本倉）各品牌採購佔比</span>
@@ -543,7 +734,6 @@
           <div id="hqBrandChartBox"></div>
         </div>
 
-        <!-- 右側：外部額外廠商（非楊梅本倉）採購明細比較 -->
         <div class="panel-inner">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <span style="font-weight:700; font-size:0.92rem; color:#fbbf24;">外部額外廠商（非總代理）採購明細比較</span>
@@ -553,7 +743,6 @@
         </div>
       </div>
 
-      <!-- 採購程序與月度時間表 -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <span style="font-weight:700; font-size:0.9rem; color:var(--muted);">零件採購程序與月度檢核時間表（點擊狀態切換）</span>
         <button type="button" class="btn-sm" onclick="addSopStep()">+ 新增節點</button>
@@ -562,7 +751,7 @@
     </div>
   </div>
 
-  <!-- ==================== 分頁二：新車 PDI 與三禾施工 ==================== -->
+  <!-- ==================== 分頁四：新車 PDI 與三禾施工 ==================== -->
   <div class="tab-panel" id="panel-pdi">
     <div class="card">
       <div class="card-header">
@@ -596,7 +785,7 @@
     </div>
   </div>
 
-  <!-- ==================== 分頁三：廠務行程與週期代辦 ==================== -->
+  <!-- ==================== 分頁五：廠務行程與週期代辦 ==================== -->
   <div class="tab-panel" id="panel-tasks">
     <div class="grid-main">
       <div class="card">
@@ -608,7 +797,7 @@
             <div>
               <div class="card-title">
                 今日焦點執行清單
-                <span class="pill pill-cyan" id="selectedDateLabel">2026-11-28 週六</span>
+                <span class="pill pill-cyan" id="selectedDateLabel">2026-11-29 週日</span>
               </div>
               <div class="card-sub">點擊左側方框或右側「待執行 / 已完成」按鈕即可切換完成狀態</div>
             </div>
@@ -627,14 +816,6 @@
           <div class="progress-track">
             <div class="progress-fill" id="taskProgressBar" style="width:0%; background:linear-gradient(90deg, var(--emerald), var(--cyan));"></div>
           </div>
-        </div>
-
-        <div class="filter-bar" id="taskFilterBar">
-          <span style="font-size:0.76rem; color:var(--muted); margin-right:2px;">快捷篩選：</span>
-          <button type="button" class="filter-chip active" data-filter="all" onclick="setTaskFilter('all')">全部顯示</button>
-          <button type="button" class="filter-chip" data-filter="weekly" onclick="setTaskFilter('weekly')">每週任務</button>
-          <button type="button" class="filter-chip" data-filter="procurement_node" onclick="setTaskFilter('procurement_node')">採購節點</button>
-          <button type="button" class="filter-chip" data-filter="event" onclick="setTaskFilter('event')">固定／特定行程</button>
         </div>
 
         <div id="focusTaskList"></div>
@@ -682,7 +863,7 @@
 <div class="modal-backdrop" id="taskModal">
   <div class="modal">
     <div class="card-header">
-      <div class="card-title" id="taskModalTitle">新增週期任務或行程</div>
+      <div class="card-title">新增週期任務或行程</div>
       <button type="button" class="btn-sm" onclick="closeTaskModal()">✕</button>
     </div>
     <div class="form-group">
@@ -741,16 +922,187 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "neihu_nangang_hq_v11";
+/* ========================================================================
+   內建 100% 離線原生理算表解析引擎（支援 .xlsx ZIP/XML、HTML .xls 與 .csv）
+   完全不依賴任何外部 CDN 網址，保養廠內網或斷網環境皆可秒速匯入
+   ======================================================================== */
+function colLettersToIndex(letters) {
+  let col = 0;
+  for (let i = 0; i < letters.length; i++) {
+    col = col * 26 + (letters.charCodeAt(i) - 64);
+  }
+  return col - 1;
+}
+
+async function inflateRawBytes(compressedBytes) {
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(compressedBytes);
+  writer.close();
+  const resp = new Response(ds.readable);
+  const buf = await resp.arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+async function unzipXlsxEntries(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) throw new Error("非有效 ZIP / XLSX 結構");
+
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  let cdOffset = view.getUint32(eocdOffset + 16, true);
+  const files = {};
+  const decoder = new TextDecoder("utf-8");
+
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+    const method = view.getUint16(cdOffset + 10, true);
+    const compSize = view.getUint32(cdOffset + 20, true);
+    const nameLen = view.getUint16(cdOffset + 28, true);
+    const extraLen = view.getUint16(cdOffset + 30, true);
+    const commentLen = view.getUint16(cdOffset + 32, true);
+    const localOffset = view.getUint32(cdOffset + 42, true);
+
+    const fileName = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+
+    if (fileName.endsWith("/")) continue;
+    const localNameLen = view.getUint16(localOffset + 26, true);
+    const localExtraLen = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+    const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+    if (method === 0) {
+      files[fileName] = decoder.decode(compSlice);
+    } else if (method === 8) {
+      const rawBytes = await inflateRawBytes(compSlice);
+      files[fileName] = decoder.decode(rawBytes);
+    }
+  }
+  return files;
+}
+
+async function parseSpreadsheetToRows(file) {
+  const buffer = await file.arrayBuffer();
+  const headerBytes = new Uint8Array(buffer.slice(0, 4));
+  const isZip = headerBytes[0] === 0x50 && headerBytes[1] === 0x4B && headerBytes[2] === 0x03 && headerBytes[3] === 0x04;
+
+  if (isZip) {
+    const entries = await unzipXlsxEntries(buffer);
+    const parser = new DOMParser();
+
+    const sharedStrings = [];
+    if (entries["xl/sharedStrings.xml"]) {
+      const ssDoc = parser.parseFromString(entries["xl/sharedStrings.xml"], "application/xml");
+      const siList = ssDoc.getElementsByTagName("si");
+      for (let i = 0; i < siList.length; i++) {
+        const tList = siList[i].getElementsByTagName("t");
+        let combined = "";
+        for (let j = 0; j < tList.length; j++) combined += tList[j].textContent || "";
+        sharedStrings.push(combined);
+      }
+    }
+
+    const sheetKeys = Object.keys(entries).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k)).sort();
+    if (!sheetKeys.length) throw new Error("找不到工作表內容");
+
+    const sheetDoc = parser.parseFromString(entries[sheetKeys[0]], "application/xml");
+    const rowNodes = sheetDoc.getElementsByTagName("row");
+    const grid = [];
+
+    for (let i = 0; i < rowNodes.length; i++) {
+      const rNode = rowNodes[i];
+      const rAttr = rNode.getAttribute("r");
+      const rowIdx = rAttr ? Math.max(0, parseInt(rAttr, 10) - 1) : i;
+      while (grid.length <= rowIdx) grid.push([]);
+
+      const cNodes = rNode.getElementsByTagName("c");
+      for (let j = 0; j < cNodes.length; j++) {
+        const cNode = cNodes[j];
+        const ref = cNode.getAttribute("r") || "";
+        const letters = ref.replace(/[0-9]/g, "");
+        const colIdx = letters ? colLettersToIndex(letters) : j;
+        while (grid[rowIdx].length <= colIdx) grid[rowIdx].push("");
+
+        const type = cNode.getAttribute("t");
+        let val = "";
+        if (type === "s") {
+          const vNode = cNode.getElementsByTagName("v")[0];
+          const sIdx = vNode ? parseInt(vNode.textContent, 10) : -1;
+          val = sIdx >= 0 && sharedStrings[sIdx] !== undefined ? sharedStrings[sIdx] : "";
+        } else if (type === "inlineStr") {
+          const tNodes = cNode.getElementsByTagName("t");
+          for (let k = 0; k < tNodes.length; k++) val += tNodes[k].textContent || "";
+        } else {
+          const vNode = cNode.getElementsByTagName("v")[0];
+          val = vNode ? (vNode.textContent || "") : "";
+        }
+        grid[rowIdx][colIdx] = val;
+      }
+    }
+    return grid;
+  }
+
+  const text = new TextDecoder("utf-8").decode(buffer);
+  if (text.includes("<table") || text.includes("<TR") || text.includes("<tr")) {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const trs = doc.querySelectorAll("tr");
+    return Array.from(trs).map(tr => Array.from(tr.querySelectorAll("th,td")).map(td => td.textContent.trim()));
+  }
+  return text.split(/\r?\n/).map(line => line.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
+}
+
+/* ========================================================================
+   工作台狀態與資料管理
+   ======================================================================== */
+const STORAGE_KEY = "neihu_nangang_offline_v11";
 
 const defaultState = {
-  activeTab: "parts",
-  simDate: "2026-11-28",
+  activeTab: "proj",
+  simDate: "2026-11-29",
   calYear: 2026,
   calMonth: 10,
   selectedReportKey: "neihu_2026-11",
-  taskFilter: "all",
-  // 主表專注紀錄「對總代理（楊梅本倉）」的指導目標與實際達成
+  projReportTitle: "內湖保養廠報表（已預載 1O0_1.xlsx 統計基準，匯入檔案可展開全部 826 台明細）",
+  projFilters: { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" },
+  projPresetSummary: {
+    total: 826, done: 656, closed: 631, inShop: 25, pending: 170,
+    months: ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"],
+    byCode: [
+      { code: "M5K", total: 309, closed: 205, inShop: 11, pending: 93, monthly: { "2026-07": 0, "2026-08": 76, "2026-09": 71, "2026-10": 44, "2026-11": 25 } },
+      { code: "M5F", total: 272, closed: 229, inShop: 7, pending: 36, monthly: { "2026-07": 53, "2026-08": 73, "2026-09": 43, "2026-10": 40, "2026-11": 27 } },
+      { code: "M5B", total: 228, closed: 193, inShop: 6, pending: 29, monthly: { "2026-07": 47, "2026-08": 67, "2026-09": 35, "2026-10": 29, "2026-11": 21 } },
+      { code: "F626", total: 15, closed: 3, inShop: 1, pending: 11, monthly: { "2026-07": 0, "2026-08": 1, "2026-09": 3, "2026-10": 0, "2026-11": 0 } },
+      { code: "G3L", total: 2, closed: 1, inShop: 0, pending: 1, monthly: { "2026-07": 0, "2026-08": 0, "2026-09": 1, "2026-10": 0, "2026-11": 0 } }
+    ]
+  },
+  projRecords: [
+    { dept: "內湖保養廠", proj: "M5B", plate: "CDE-9233", model: "P74HTE2", owner: "太空電器行", phone: "0988338508", status: "有效", auth: "無個資授權", lastPlant: "板橋保養廠", lastDate: "2026-10-07", execPlant: "", execDate: "", advisor: "-", vin: "VR3KAHPY8TS013974" },
+    { dept: "內湖保養廠", proj: "M5B", plate: "CAT-7001", model: "P54HTA1", owner: "楊沐莃", phone: "0939929489", status: "有效", auth: "無個資授權", lastPlant: "林口保養廠", lastDate: "2026-08-08", execPlant: "", execDate: "", advisor: "-", vin: "VR3FPHPY0SY551953" },
+    { dept: "內湖保養廠", proj: "F626", plate: "CDE-6781", model: "626PCA1", owner: "黃明玄", phone: "0911170104", status: "有效", auth: "同意使用個資", lastPlant: "內湖保養廠", lastDate: "2026-07-30", execPlant: "", execDate: "", advisor: "-", vin: "ZAA5AVAT5TJA52422" },
+    { dept: "內湖保養廠", proj: "F626", plate: "CFC-2025", model: "626PCA1", owner: "闕壯練", phone: "0970358889", status: "有效", auth: "同意使用個資", lastPlant: "內湖保養廠", lastDate: "2026-06-19", execPlant: "", execDate: "", advisor: "-", vin: "ZAA5AVAT8TJA52687" },
+    { dept: "內湖保養廠", proj: "F626", plate: "CDD-9369", model: "626PCA1", owner: "何千金", phone: "0989478158", status: "有效", auth: "同意使用個資", lastPlant: "內湖保養廠", lastDate: "2026-07-08", execPlant: "", execDate: "", advisor: "-", vin: "ZAA5AVATXTJA52710" },
+    { dept: "內湖保養廠", proj: "F626", plate: "CFF-0280", model: "626PCA1", owner: "許凌毓", phone: "0935214599", status: "有效", auth: "同意使用個資", lastPlant: "內湖保養廠", lastDate: "2026-07-14", execPlant: "", execDate: "", advisor: "-", vin: "ZAA5AVAT5TJA53179" },
+    { dept: "內湖保養廠", proj: "F626", plate: "CEN-7108", model: "626PCA1", owner: "李淨龍", phone: "0920279943", status: "已進廠", auth: "同意使用個資", lastPlant: "內湖保養廠", lastDate: "2026-08-13", execPlant: "內湖保養廠", execDate: "2026-08-13", advisor: "陳嘉駒", vin: "ZAA5AVAT5TJA52436" },
+    { dept: "內湖保養廠", proj: "M5B", plate: "CER-5756", model: "P64HTB2", owner: "曾湘淳", phone: "0939586968", status: "結案", auth: "同意使用個資", lastPlant: "松江保養廠", lastDate: "2026-09-24", execPlant: "內湖保養廠", execDate: "2026-07-18", advisor: "徐漢威", vin: "VR3KAHPYXTS014351" }
+  ],
+  projIsFullLoaded: false,
+  woIsDemo: true,
+  woFilters: { age: "ALL", cat: "ALL", advisor: "ALL", tech: "ALL", plant: "ALL", kw: "" },
+  workOrders: [
+    { plant: "內湖保養廠", category: "保固", woNo: "W26040112", plate: "BPR-8821", brand: "PEUGEOT", model: "5008 HYBRID", owner: "陳志明", openDate: "2026-04-15", days: 228, advisor: "林建宏", tech: "張家豪", status: "待料中", labor: 4800, parts: 32500, total: 37300, vin: "VR3F45GXVRY00112", reason: "法國原廠專案零件待空運到貨" },
+    { plant: "內湖保養廠", category: "專案召回", woNo: "W26050089", plate: "BQA-3319", brand: "PEUGEOT", model: "3008", owner: "王美玲", openDate: "2026-05-10", days: 203, advisor: "李佩珊", tech: "陳冠宇", status: "施工中", labor: 3200, parts: 18400, total: 21600, vin: "VR3M45GXVRY00891", reason: "M6G 六角鎖召回專案待原廠核銷" },
+    { plant: "南港保養廠", category: "保固", woNo: "W26050204", plate: "BQM-7105", brand: "ALFA ROMEO", model: "GIULIA", owner: "黃俊傑", openDate: "2026-05-22", days: 191, advisor: "周子涵", tech: "吳宗翰", status: "待核准", labor: 6500, parts: 48900, total: 55400, vin: "ZAREAFGN3S7697102", reason: "義大利技術通報索賠審核中" },
+    { plant: "內湖保養廠", category: "保固", woNo: "W26080311", plate: "BRC-9012", brand: "JEEP", model: "WRANGLER", owner: "劉冠廷", openDate: "2026-08-25", days: 96, advisor: "李佩珊", tech: "張家豪", status: "待料中", labor: 5200, parts: 41000, total: 46200, vin: "1C4HJXDG8RW112904", reason: "ESS 雙電瓶與正時張緊器總成待料" },
+    { plant: "內湖保養廠", category: "一般自費", woNo: "W26100428", plate: "BRD-1120", brand: "PEUGEOT", model: "408 GT", owner: "張雅筑", openDate: "2026-10-12", days: 48, advisor: "林建宏", tech: "陳冠宇", status: "已完工", labor: 2800, parts: 6450, total: 9250, vin: "VR3F45GXVRY09821", reason: "車主出國預計下週六取車結帳" }
+  ],
   plants: {
     neihu: {
       name: "尚鵬內湖",
@@ -763,26 +1115,13 @@ const defaultState = {
       actual: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     }
   },
-  // 預載 220_1.xlsx 真實解析結果（分離總代理楊梅本倉 vs. 外部廠商）
   importReports: {
     "neihu_2026-11": {
-      key: "neihu_2026-11",
-      plantKey: "neihu",
-      plantName: "尚鵬內湖",
-      ym: "2026-11",
-      fileName: "220_1.xlsx",
-      rowCount: 371,
-      allNetTotal: 5195906,
-      hqGrossIn: 6378699,
-      hqReturnAmt: -1308406,
-      hqNetTotal: 5070293,
-      extNetTotal: 125613,
+      key: "neihu_2026-11", plantKey: "neihu", plantName: "尚鵬內湖", ym: "2026-11", fileName: "220_1.xlsx",
+      rowCount: 371, allNetTotal: 5195906, hqGrossIn: 6378699, hqReturnAmt: -1308406, hqNetTotal: 5070293, extNetTotal: 125613,
       hqBrands: [
-        { name: "泛用", amount: 3091694 },
-        { name: "PEUGEOT", amount: 1758574 },
-        { name: "ALFA ROMEO", amount: 152514 },
-        { name: "CITROËN", amount: 44349 },
-        { name: "JEEP", amount: 23162 }
+        { name: "泛用", amount: 3091694 }, { name: "PEUGEOT", amount: 1758574 },
+        { name: "ALFA ROMEO", amount: 152514 }, { name: "CITROËN", amount: 44349 }, { name: "JEEP", amount: 23162 }
       ],
       extSuppliers: [
         { name: "23170462 中盛玻璃有限公司", amount: 59535, count: 3 },
@@ -813,14 +1152,14 @@ const defaultState = {
     }
   ],
   rules: [
-    { id: "R1", type: "weekly", tag: "廠務巡檢", title: "全廠工位安全衛生、廢油回收區與頂車機點檢", weekdays: [6], note: "17:00 收工前巡檢" },
-    { id: "R2", type: "weekly", tag: "三禾PDI", title: "三禾倉儲週一檢查表 & 庫存車電瓶補電確認", weekdays: [1], note: "09:00 核對14天庫存回覆" },
-    { id: "R3", type: "specific_event", tag: "廠務巡檢", title: "總公司技術部原廠診斷電腦軟體更新與稽核", specDate: "2026-11-28", note: "14:00 診斷工位" },
-    { id: "R4", type: "monthly_event", tag: "廠務會議", title: "全廠技師長與接待服務品質月會", monthDay: 10, isLastDay: false, note: "08:30 內湖廠" },
-    { id: "R5", type: "procurement_node", tag: "零件採購", title: "【採購節點】月中雙廠指導採購達成率檢核", monthDay: 15, isLastDay: false, note: "每月 15 號｜內湖＆南港" },
-    { id: "R6", type: "procurement_node", tag: "零件採購", title: "【採購節點】月底進貨驗收與採購總金額結算", monthDay: 28, isLastDay: true, note: "每月 26 號-月底｜廠長結算" }
+    { id: "R1", type: "weekly", tag: "專案追蹤", title: "篩選 1O0 未執行專案車輛交由接待人員電話邀約回廠", weekdays: [2, 5], note: "每週二、五派發名單" },
+    { id: "R2", type: "weekly", tag: "未結稽核", title: "定期檢視 1D0 未結工單（重點追蹤超過 180 天案件）", weekdays: [1, 4], note: "每週一、四彙整進度" },
+    { id: "R3", type: "weekly", tag: "三禾PDI", title: "三禾倉儲週一檢查表 & 庫存車電瓶補電確認", weekdays: [1], note: "09:00 核對14天庫存回覆" },
+    { id: "R4", type: "weekly", tag: "廠務巡檢", title: "全廠工位安全衛生、廢油回收區與頂車機點檢", weekdays: [6], note: "17:00 收工前巡檢" },
+    { id: "R5", type: "monthly_event", tag: "廠務會議", title: "全廠技師長與接待服務品質月會", monthDay: 10, isLastDay: false, note: "08:30 內湖廠" },
+    { id: "R6", type: "procurement_node", tag: "零件採購", title: "【採購節點】月底進貨驗收與總代理採購業績結算", monthDay: 28, isLastDay: true, note: "每月 26 號-月底｜廠長結算" }
   ],
-  completedMap: { "2026-11-28_R1": true }
+  completedMap: {}
 };
 
 let state = loadState();
@@ -834,7 +1173,11 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("LocalStorage warning:", e);
+  }
 }
 
 function showToast(msg) {
@@ -849,154 +1192,707 @@ function showToast(msg) {
 function switchTab(tabName) {
   state.activeTab = tabName;
   saveState();
-  ["parts", "pdi", "tasks"].forEach(name => {
+  ["proj", "wo", "parts", "pdi", "tasks"].forEach(name => {
     document.getElementById(`tabBtn-${name}`).classList.toggle("active", name === tabName);
     document.getElementById(`panel-${name}`).classList.toggle("active", name === tabName);
   });
 }
 
-/* ================= 220_*.xlsx 匯入引擎（自動分離楊梅本倉總代理 vs 外部廠商） ================= */
-function handleImport220Excel(event) {
+/* ================= 1. 1O0 特殊專案匯入與追蹤引擎 ================= */
+async function handleImport1O0Excel(event) {
   const files = Array.from(event.target.files || []);
   if (!files.length) return;
-  if (typeof XLSX === "undefined") {
-    showToast("無法載入 Excel 解析元件，請確認網路連線");
+  showToast("正在解析 1O0 專案報表，請稍候...");
+
+  let parsed = [];
+  let reportDept = "內湖保養廠";
+
+  for (const file of files) {
+    try {
+      const rows = await parseSpreadsheetToRows(file);
+      for (let i = 0; i < Math.min(10, rows.length); i++) {
+        const line = rows[i].join(" ");
+        if (line.includes("南港保養廠")) reportDept = "南港保養廠";
+        if (line.includes("內湖保養廠")) reportDept = "內湖保養廠";
+      }
+
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(20, rows.length); i++) {
+        if (rows[i].includes("專案代號") && rows[i].includes("牌照號碼")) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) {
+        showToast(`檔案 ${file.name} 找不到「專案代號」與「牌照號碼」欄位`);
+        continue;
+      }
+
+      const headers = rows[headerIdx].map(h => String(h).trim());
+      const idxDept = headers.indexOf("部門");
+      const idxProj = headers.indexOf("專案代號");
+      const idxPlate = headers.indexOf("牌照號碼");
+      const idxModel = headers.indexOf("車型代碼");
+      const idxOwner = headers.indexOf("車主");
+      const idxPhone = headers.indexOf("車主電話");
+      const idxMobile = headers.indexOf("車主行動電話");
+      const idxDriver = headers.indexOf("駕駛");
+      const idxStatus = headers.indexOf("狀態");
+      const idxExecPlant = headers.indexOf("服務廠");
+      const idxExecDate = headers.indexOf("進廠日");
+      const idxAdvisor = headers.indexOf("服務專員");
+      const idxAuth = headers.indexOf("車主授權狀態");
+      const idxVin = headers.indexOf("VIN#");
+      const idxLastPlant = headers.lastIndexOf("服務廠");
+      const idxLastDate = headers.lastIndexOf("進廠日");
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const proj = String(row[idxProj] || "").trim();
+        const plate = String(row[idxPlate] || "").trim();
+        if (!proj && !plate) continue;
+
+        const mobile = String(row[idxMobile] || "").trim();
+        const tel = String(row[idxPhone] || "").trim();
+        const owner = String(row[idxOwner] || "").trim();
+        const driver = String(row[idxDriver] || "").trim();
+
+        parsed.push({
+          dept: String(row[idxDept] || "").trim() || "未分部門",
+          proj: proj || "未分類",
+          plate: plate || "-",
+          model: String(row[idxModel] || "").trim() || "-",
+          owner: driver && driver !== owner ? `${owner} (${driver})` : (owner || "-"),
+          phone: mobile || tel || "-",
+          status: String(row[idxStatus] || "").trim() || "有效",
+          auth: String(row[idxAuth] || "").trim() || "-",
+          lastPlant: idxLastPlant > idxExecPlant ? (String(row[idxLastPlant] || "").trim() || "-") : "-",
+          lastDate: idxLastDate > idxExecDate ? String(row[idxLastDate] || "").trim().slice(0, 10) : "",
+          execPlant: String(row[idxExecPlant] || "").trim(),
+          execDate: String(row[idxExecDate] || "").trim().slice(0, 10),
+          advisor: String(row[idxAdvisor] || "").trim() || "-",
+          vin: String(row[idxVin] || "").trim() || "-"
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(`解析 ${file.name} 失敗：${err.message}`);
+    }
+  }
+
+  if (parsed.length > 0) {
+    state.projRecords = parsed;
+    state.projIsFullLoaded = true;
+    state.projReportTitle = `${reportDept}（已匯入完整 ${parsed.length} 台專案明細）`;
+    state.projFilters = { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" };
+    saveState();
+    renderProjects();
+    switchTab("proj");
+    const pendingCnt = parsed.filter(x => x.status === "有效").length;
+    showToast(`匯入成功！共 ${parsed.length} 台，其中「尚未執行」${pendingCnt} 台已整理完畢`);
+  }
+  event.target.value = "";
+}
+
+function setProjFilter(key, val) {
+  state.projFilters[key] = val;
+  saveState();
+  renderProjects();
+}
+
+function resetProjFilters() {
+  state.projFilters = { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" };
+  document.getElementById("projAuthSelect").value = "ALL";
+  document.getElementById("projSearchInput").value = "";
+  saveState();
+  renderProjects();
+}
+
+function computeProjStats() {
+  if (!state.projIsFullLoaded) return state.projPresetSummary;
+  const recs = state.projRecords;
+  const monthSet = new Set();
+  const codeMap = {};
+
+  let closed = 0, inShop = 0, pending = 0;
+  recs.forEach(r => {
+    const isClosed = r.status === "結案";
+    const isInShop = r.status === "已進廠";
+    const isDone = isClosed || isInShop;
+    if (isClosed) closed++;
+    else if (isInShop) inShop++;
+    else pending++;
+
+    const ym = isDone && r.execDate && r.execDate.length >= 7 ? r.execDate.slice(0, 7) : "";
+    if (ym) monthSet.add(ym);
+
+    if (!codeMap[r.proj]) {
+      codeMap[r.proj] = { code: r.proj, total: 0, closed: 0, inShop: 0, pending: 0, monthly: {} };
+    }
+    codeMap[r.proj].total++;
+    if (isClosed) codeMap[r.proj].closed++;
+    else if (isInShop) codeMap[r.proj].inShop++;
+    else codeMap[r.proj].pending++;
+
+    if (ym) codeMap[r.proj].monthly[ym] = (codeMap[r.proj].monthly[ym] || 0) + 1;
+  });
+
+  return {
+    total: recs.length, done: closed + inShop, closed, inShop, pending,
+    months: Array.from(monthSet).sort(),
+    byCode: Object.values(codeMap).sort((a, b) => b.total - a.total)
+  };
+}
+
+function renderProjects() {
+  const stats = computeProjStats();
+  const f = state.projFilters;
+  const rate = stats.total > 0 ? ((stats.done / stats.total) * 100).toFixed(1) : "0.0";
+
+  document.getElementById("projSourceBadge").textContent = state.projReportTitle;
+  document.getElementById("proj-kpi-total").textContent = `${stats.total} 台`;
+  document.getElementById("proj-kpi-done").textContent = `${stats.done} 台`;
+  document.getElementById("proj-kpi-done-sub").textContent = `結案 ${stats.closed} 台 ＋ 已進廠 ${stats.inShop} 台`;
+  document.getElementById("proj-kpi-pending").textContent = `${stats.pending} 台`;
+  document.getElementById("proj-kpi-rate").textContent = `${rate}%`;
+  document.getElementById("pill-proj").textContent = `待做 ${stats.pending} 台`;
+
+  if (state.projIsFullLoaded) {
+    const nhCnt = state.projRecords.filter(r => r.dept === "內湖保養廠").length;
+    const ngCnt = state.projRecords.filter(r => r.dept === "南港保養廠").length;
+    const nhPend = state.projRecords.filter(r => r.dept === "內湖保養廠" && r.status === "有效").length;
+    const nhDone = state.projRecords.filter(r => r.dept === "內湖保養廠" && r.status !== "有效").length;
+    const nhRate = nhCnt > 0 ? ((nhDone / nhCnt) * 100).toFixed(1) : "0.0";
+    document.getElementById("proj-kpi-dept-split").textContent = `責任部門：內湖 ${nhCnt} 台 / 南港 ${ngCnt} 台 / 其他 ${stats.total - nhCnt - ngCnt} 台`;
+    document.getElementById("proj-kpi-pending-sub").textContent = `其中責任部門為「內湖保養廠」未執行：${nhPend} 台`;
+    document.getElementById("proj-kpi-rate-sub").textContent = `內湖保養廠責任台數執行率：${nhRate}%`;
+  }
+
+  document.getElementById("projCardsGrid").innerHTML = stats.byCode.map(c => {
+    const doneCnt = c.closed + c.inShop;
+    const pct = c.total > 0 ? ((doneCnt / c.total) * 100).toFixed(1) : "0.0";
+    const isSel = f.code === c.code;
+    const barColor = Number(pct) >= 85 ? "var(--emerald)" : (Number(pct) >= 65 ? "var(--cyan)" : "var(--amber)");
+    return `
+      <div class="proj-stat-card ${isSel ? 'selected' : ''}" onclick="setProjFilter('code', '${isSel ? 'ALL' : c.code}')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:1.05rem; font-weight:800; color:#fff;">專案 ${c.code}</span>
+          <span class="pill ${Number(pct) >= 85 ? 'pill-emerald' : 'pill-amber'}">執行率 ${pct}%</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:6px;">
+          <span>責任 <strong style="color:var(--text);">${c.total}</strong> 台</span>
+          <span>已做 <strong style="color:var(--emerald);">${doneCnt}</strong> 台</span>
+          <span>剩餘 <strong style="color:#fbbf24;">${c.pending}</strong> 台</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${barColor};"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  const mCols = stats.months;
+  let mHtml = `
+    <thead>
+      <tr>
+        <th style="text-align:left; padding-left:10px;">專案代號</th>
+        <th>責任總台數</th>
+        ${mCols.map(m => `<th class="h2-col">${m} 執行</th>`).join("")}
+        <th style="color:var(--emerald);">累計已執行</th>
+        <th class="sum-col">剩餘未執行</th>
+        <th>執行率</th>
+      </tr>
+    </thead>
+    <tbody>
+  `;
+  const colTotals = {};
+  mCols.forEach(m => colTotals[m] = 0);
+
+  stats.byCode.forEach(c => {
+    const doneCnt = c.closed + c.inShop;
+    const pct = c.total > 0 ? ((doneCnt / c.total) * 100).toFixed(1) : "0.0";
+    mHtml += `
+      <tr>
+        <td class="row-head">${c.code}</td>
+        <td style="font-weight:700;">${c.total} 台</td>
+        ${mCols.map(m => {
+          const v = c.monthly[m] || 0;
+          colTotals[m] += v;
+          return `<td>${v > 0 ? v + ' 台' : '-'}</td>`;
+        }).join("")}
+        <td style="color:var(--emerald); font-weight:700;">${doneCnt} 台</td>
+        <td class="sum-cell">${c.pending} 台</td>
+        <td style="text-align:center; font-weight:700; color:var(--cyan);">${pct}%</td>
+      </tr>
+    `;
+  });
+
+  mHtml += `
+      <tr style="background:#0d1320; font-weight:700;">
+        <td class="row-head" style="color:#fbbf24;">全部專案合計</td>
+        <td>${stats.total} 台</td>
+        ${mCols.map(m => `<td style="color:var(--cyan);">${colTotals[m]} 台</td>`).join("")}
+        <td style="color:var(--emerald);">${stats.done} 台</td>
+        <td class="sum-cell">${stats.pending} 台</td>
+        <td style="text-align:center; color:#fbbf24;">${rate}%</td>
+      </tr>
+    </tbody>
+  `;
+  document.getElementById("projMonthlyTable").innerHTML = mHtml;
+
+  document.querySelectorAll("[data-pstatus]").forEach(el => el.classList.toggle("active", el.getAttribute("data-pstatus") === f.status));
+  document.querySelectorAll("[data-pdept]").forEach(el => el.classList.toggle("active", el.getAttribute("data-pdept") === f.dept));
+
+  document.getElementById("projCodeFilterRow").innerHTML = `
+    <span class="filter-label">專案代號：</span>
+    <span class="f-chip ${f.code === 'ALL' ? 'active' : ''}" onclick="setProjFilter('code', 'ALL')">全部專案 (${stats.total})</span>
+    ${stats.byCode.map(c => `
+      <span class="f-chip ${f.code === c.code ? 'active' : ''}" onclick="setProjFilter('code', '${c.code}')">${c.code} (未做 ${c.pending}/${c.total})</span>
+    `).join("")}
+  `;
+
+  const kw = (f.kw || "").trim().toLowerCase();
+  const filtered = state.projRecords.filter(r => {
+    if (f.status === "PENDING" && r.status !== "有效") return false;
+    if (f.status === "IN_SHOP" && r.status !== "已進廠") return false;
+    if (f.status === "CLOSED" && r.status !== "結案") return false;
+    if (f.code !== "ALL" && r.proj !== f.code) return false;
+    if (f.dept !== "ALL" && r.dept !== f.dept) return false;
+    if (f.auth !== "ALL" && r.auth !== f.auth) return false;
+    if (kw && !`${r.plate} ${r.owner} ${r.phone} ${r.vin} ${r.lastPlant} ${r.proj} ${r.advisor}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  document.getElementById("projFilteredCountBadge").textContent = state.projIsFullLoaded
+    ? `符合 ${filtered.length} 台`
+    : `範例顯示 ${filtered.length} 台（匯入 1O0_1.xlsx 可展開全部 170 台未做車輛）`;
+
+  const tbody = document.getElementById("projTableBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; color:var(--muted); padding:22px;">目前篩選條件下無符合的車輛紀錄</td></tr>`;
     return;
   }
 
-  let processedCount = 0;
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const data = new Uint8Array(e.target.result);
-        const wb = XLSX.read(data, { type: "array" });
-        const sheetName = wb.SheetNames.includes("零件入庫明細表") ? "零件入庫明細表" : wb.SheetNames[0];
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+  tbody.innerHTML = filtered.slice(0, 350).map(r => {
+    const isPending = r.status === "有效";
+    const stBadge = isPending
+      ? `<span class="pill pill-amber">⏳ 尚未執行</span>`
+      : (r.status === "已進廠" ? `<span class="pill pill-cyan">🔧 已進廠</span>` : `<span class="pill pill-emerald">✓ 已結案</span>`);
+    const authBadge = r.auth === "同意使用個資"
+      ? `<span class="pill pill-emerald">同意個資</span>`
+      : `<span class="pill" style="background:rgba(255,255,255,0.05); color:var(--muted);">${r.auth}</span>`;
 
-        // 1. 自動偵測廠別（內湖 vs 南港）與日期
-        let plantKey = "neihu";
-        let detectedYM = "";
-        for (let i = 0; i < Math.min(22, rows.length); i++) {
-          const lineStr = rows[i].join(" ");
-          if (lineStr.includes("南港")) plantKey = "nangang";
-          if (lineStr.includes("內湖")) plantKey = "neihu";
-          const ymMatch = lineStr.match(/(20\d{2}-\d{2})-\d{2}/);
-          if (ymMatch && !detectedYM) detectedYM = ymMatch[1];
-        }
+    return `
+      <tr class="${isPending ? 'pending-row' : ''}">
+        <td>${stBadge}</td>
+        <td><span class="pill pill-purple">${r.proj}</span></td>
+        <td>${r.dept.replace("保養廠", "")}</td>
+        <td style="font-weight:800; color:#fff;">${r.plate}</td>
+        <td>${r.model}</td>
+        <td>${r.owner}</td>
+        <td style="color:var(--cyan); font-weight:600;">${r.phone}</td>
+        <td>${authBadge}</td>
+        <td>${r.lastPlant}</td>
+        <td>${r.lastDate || '-'}</td>
+        <td>${r.execPlant ? `${r.execPlant.replace("保養廠","")} (${r.execDate})` : '<span style="color:var(--muted);">待邀約回廠</span>'}</td>
+        <td>${r.advisor}</td>
+        <td style="font-size:0.75rem; color:var(--muted);">${r.vin}</td>
+      </tr>
+    `;
+  }).join("");
+}
 
-        // 2. 尋找標題列
-        let headerIdx = -1;
-        for (let i = 0; i < Math.min(35, rows.length); i++) {
-          if (rows[i].includes("金額") && rows[i].includes("供應商")) {
-            headerIdx = i;
-            break;
-          }
-        }
-        if (headerIdx === -1) {
-          showToast(`檔案 ${file.name} 找不到「金額」與「供應商」欄位`);
-          return;
-        }
-
-        const headers = rows[headerIdx].map(h => String(h).trim());
-        const colIdx = {
-          dealer: headers.indexOf("經銷商代號"),
-          dept: headers.indexOf("部門代碼"),
-          supplier: headers.indexOf("供應商"),
-          txType: headers.indexOf("交易類別"),
-          date: headers.indexOf("日期"),
-          brand: headers.indexOf("品牌"),
-          amount: headers.indexOf("金額")
-        };
-
-        let allNetTotal = 0;
-        let hqGrossIn = 0, hqReturnAmt = 0, hqNetTotal = 0;
-        let extNetTotal = 0, rowCount = 0;
-        const hqBrandMap = {};
-        const extSupplierMap = {};
-        const monthCountMap = {};
-
-        for (let r = headerIdx + 1; r < rows.length; r++) {
-          const row = rows[r];
-          const dealerVal = String(row[colIdx.dealer] || "").trim();
-          const rawAmt = Number(String(row[colIdx.amount] || "").replace(/,/g, ""));
-          if (!dealerVal || isNaN(rawAmt) || rawAmt === 0) continue;
-
-          rowCount++;
-          const tx = String(row[colIdx.txType] || "").trim();
-          const sup = String(row[colIdx.supplier] || "未指定廠商").trim();
-          const brd = String(row[colIdx.brand] || "泛用").trim();
-          const dtStr = String(row[colIdx.date] || "").trim();
-
-          if (dtStr.match(/^20\d{2}-\d{2}/)) {
-            const ym = dtStr.slice(0, 7);
-            monthCountMap[ym] = (monthCountMap[ym] || 0) + 1;
-          }
-
-          allNetTotal += rawAmt;
-
-          // 判定是否為總代理（楊梅本倉 / 28479685）
-          const isHQ = sup.includes("楊梅") || sup.includes("28479685");
-          if (isHQ) {
-            if (tx.includes("退出") || rawAmt < 0) hqReturnAmt += rawAmt;
-            else hqGrossIn += rawAmt;
-            hqNetTotal += rawAmt;
-
-            if (!hqBrandMap[brd]) hqBrandMap[brd] = { name: brd, amount: 0 };
-            hqBrandMap[brd].amount += rawAmt;
-          } else {
-            extNetTotal += rawAmt;
-            if (!extSupplierMap[sup]) extSupplierMap[sup] = { name: sup, amount: 0, count: 0 };
-            extSupplierMap[sup].amount += rawAmt;
-            extSupplierMap[sup].count += 1;
-          }
-        }
-
-        const sortedYMs = Object.entries(monthCountMap).sort((a, b) => b[1] - a[1]);
-        if (sortedYMs.length) detectedYM = sortedYMs[0][0];
-        if (!detectedYM) detectedYM = state.simDate.slice(0, 7);
-
-        const monthIdx = parseInt(detectedYM.split("-")[1], 10) - 1;
-        const plantName = plantKey === "neihu" ? "尚鵬內湖" : "尚鵬南港";
-
-        // 3. 僅將「總代理（楊梅本倉）淨採購業績」填入主表該廠該月格子
-        if (monthIdx >= 0 && monthIdx < 12) {
-          state.plants[plantKey].actual[monthIdx] = hqNetTotal;
-        }
-
-        // 4. 儲存分析報告
-        const reportKey = `${plantKey}_${detectedYM}`;
-        state.importReports[reportKey] = {
-          key: reportKey,
-          plantKey,
-          plantName,
-          ym: detectedYM,
-          fileName: file.name,
-          rowCount,
-          allNetTotal,
-          hqGrossIn,
-          hqReturnAmt,
-          hqNetTotal,
-          extNetTotal,
-          hqBrands: Object.values(hqBrandMap).sort((a, b) => b.amount - a.amount),
-          extSuppliers: Object.values(extSupplierMap).sort((a, b) => b.amount - a.amount)
-        };
-        state.selectedReportKey = reportKey;
-
-        processedCount++;
-        if (processedCount === files.length) {
-          saveState();
-          renderDualPlantMatrix();
-          render220Analytics();
-          showToast(`匯入完成！已自動辨識【${plantName}｜${detectedYM}】，總代理業績 NT$ ${hqNetTotal.toLocaleString()} 已填入主表`);
-        }
-      } catch (err) {
-        console.error(err);
-        showToast(`解析 ${file.name} 失敗，請確認格式`);
-      }
-    };
-    reader.readAsArrayBuffer(file);
+function exportAestheticProjExcel() {
+  const f = state.projFilters;
+  const kw = (f.kw || "").trim().toLowerCase();
+  const filtered = state.projRecords.filter(r => {
+    if (f.status === "PENDING" && r.status !== "有效") return false;
+    if (f.status === "IN_SHOP" && r.status !== "已進廠") return false;
+    if (f.status === "CLOSED" && r.status !== "結案") return false;
+    if (f.code !== "ALL" && r.proj !== f.code) return false;
+    if (f.dept !== "ALL" && r.dept !== f.dept) return false;
+    if (f.auth !== "ALL" && r.auth !== f.auth) return false;
+    if (kw && !`${r.plate} ${r.owner} ${r.phone} ${r.vin} ${r.lastPlant} ${r.proj}`.toLowerCase().includes(kw)) return false;
+    return true;
   });
+
+  const tbl = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:90px;">執行狀態</th><th style="width:85px;">專案代號</th><th style="width:95px;">責任部門</th>
+          <th style="width:95px;">牌照號碼</th><th style="width:90px;">車型代碼</th><th style="width:140px;">車主 / 駕駛</th>
+          <th style="width:110px;">聯絡電話</th><th style="width:105px;">個資授權</th><th style="width:105px;">最後進廠廠別</th>
+          <th style="width:95px;">最後進廠日</th><th style="width:165px;">VIN 車身號碼</th><th style="width:140px;">接待追蹤備註</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filtered.map((r, idx) => `
+          <tr class="${r.status === '有效' ? 'cell-gold' : (idx % 2 === 1 ? 'row-alt' : '')}">
+            <td style="text-align:center; font-weight:bold;">${r.status === '有效' ? '尚未執行' : r.status}</td>
+            <td style="text-align:center; font-weight:bold;">${r.proj}</td><td>${r.dept}</td>
+            <td style="font-weight:bold;">${r.plate}</td><td>${r.model}</td><td>${r.owner}</td>
+            <td style="mso-number-format:'\\@';">${r.phone}</td><td style="text-align:center;">${r.auth}</td>
+            <td style="text-align:center;">${r.lastPlant}</td><td style="text-align:center;">${r.lastDate || ''}</td>
+            <td>${r.vin}</td><td></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  downloadStyledExcel(`尚鵬服務廠_1O0特殊專案待邀約追蹤表_${state.simDate}.xls`, "尚鵬汽車｜1O0 特殊專案未執行車輛接待追蹤派工表", `製表日期：${state.simDate} ｜ 篩選筆數：${filtered.length} 台`, tbl);
+  showToast("已匯出接待待邀約追蹤表（.xls）");
+}
+
+/* ================= 2. 1D0 未結工單匯入與過濾引擎 ================= */
+async function handleImport1D0Excel(event) {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  showToast("正在解析 1D0 未結工單明細，請稍候...");
+
+  let parsedOrders = [];
+  let plantNames = new Set();
+
+  for (const file of files) {
+    try {
+      const rows = await parseSpreadsheetToRows(file);
+      let plantLabel = "內湖保養廠";
+      for (let i = 0; i < Math.min(14, rows.length); i++) {
+        const line = rows[i].join(" ");
+        if (line.includes("南港")) plantLabel = "南港保養廠";
+        if (line.includes("內湖")) plantLabel = "內湖保養廠";
+      }
+      plantNames.add(plantLabel);
+
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(25, rows.length); i++) {
+        if (rows[i].includes("工單號碼") && rows[i].includes("進廠天數")) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) {
+        showToast(`檔案 ${file.name} 找不到「工單號碼」與「進廠天數」欄位`);
+        continue;
+      }
+
+      const headers = rows[headerIdx].map(h => String(h).trim());
+      const idx = {
+        cat: headers.indexOf("工單類別"), woNo: headers.indexOf("工單號碼"), plate: headers.indexOf("牌照號碼"),
+        owner: headers.indexOf("車主"), brand: headers.indexOf("品牌"), model: headers.indexOf("車型"),
+        openDate: headers.indexOf("開單時間"), days: headers.indexOf("進廠天數"), advisor: headers.indexOf("接待"),
+        tech: headers.indexOf("技師"), status: headers.indexOf("狀態"), labor: headers.indexOf("工資金額"),
+        parts: headers.indexOf("零件金額"), total: headers.indexOf("合計金額"), vin: headers.indexOf("VIN#"),
+        reason: headers.indexOf("未結原因")
+      };
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const woNo = String(row[idx.woNo] || "").trim();
+        const plate = String(row[idx.plate] || "").trim();
+        if (!woNo && !plate) continue;
+
+        const daysNum = Number(String(row[idx.days] || "0").replace(/,/g, "")) || 0;
+        const laborNum = Number(String(row[idx.labor] || "0").replace(/,/g, "")) || 0;
+        const partsNum = Number(String(row[idx.parts] || "0").replace(/,/g, "")) || 0;
+        const totalNum = Number(String(row[idx.total] || "0").replace(/,/g, "")) || (laborNum + partsNum);
+
+        parsedOrders.push({
+          plant: plantLabel,
+          category: String(row[idx.cat] || "未分類").trim(),
+          woNo: woNo || "-", plate: plate || "-",
+          brand: String(row[idx.brand] || "").trim(), model: String(row[idx.model] || "").trim(),
+          owner: String(row[idx.owner] || "").trim(), openDate: String(row[idx.openDate] || "").trim().slice(0, 10),
+          days: daysNum,
+          advisor: String(row[idx.advisor] || "未指定").trim() || "未指定",
+          tech: String(row[idx.tech] || "未指定").trim() || "未指定",
+          status: String(row[idx.status] || "").trim(),
+          labor: laborNum, parts: partsNum, total: totalNum,
+          vin: String(row[idx.vin] || "").trim(), reason: String(row[idx.reason] || "").trim()
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(`解析 ${file.name} 失敗：${err.message}`);
+    }
+  }
+
+  parsedOrders.sort((a, b) => b.days - a.days);
+  state.workOrders = parsedOrders;
+  state.woIsDemo = false;
+  state.woFilters = { age: "ALL", cat: "ALL", advisor: "ALL", tech: "ALL", plant: "ALL", kw: "" };
+  saveState();
+  renderWorkOrders();
+  switchTab("wo");
+  showToast(`已匯入【${Array.from(plantNames).join("＋")}】共 ${parsedOrders.length} 筆未結工單`);
+  event.target.value = "";
+}
+
+function setWoFilter(key, val) {
+  state.woFilters[key] = val;
+  saveState();
+  renderWorkOrders();
+}
+
+function resetWoFilters() {
+  state.woFilters = { age: "ALL", cat: "ALL", advisor: "ALL", tech: "ALL", plant: "ALL", kw: "" };
+  document.getElementById("woPlantSelect").value = "ALL";
+  document.getElementById("woSearchInput").value = "";
+  saveState();
+  renderWorkOrders();
+}
+
+function matchWoCategory(rawCat, filterCat) {
+  if (filterCat === "ALL") return true;
+  if (filterCat === "WARRANTY") return /保固|索賠|warranty/i.test(rawCat);
+  if (filterCat === "PROJECT") return /專案|召回|活動|M6G|M6R|PDI/i.test(rawCat);
+  if (filterCat === "PAY") return !/保固|索賠|專案|召回|活動|M6G|M6R|PDI/i.test(rawCat);
+  return rawCat === filterCat;
+}
+
+function renderWorkOrders() {
+  const all = state.workOrders || [];
+  const f = state.woFilters;
+
+  const over180List = all.filter(w => w.days > 180);
+  const over90List = all.filter(w => w.days >= 90 && w.days <= 180);
+  document.getElementById("wo-kpi-180").textContent = `${over180List.length} 件`;
+  document.getElementById("wo-kpi-180-amt").textContent = `滯留金額：NT$ ${over180List.reduce((s, w) => s + w.total, 0).toLocaleString()}`;
+  document.getElementById("wo-kpi-90").textContent = `${over90List.length} 件`;
+  document.getElementById("wo-kpi-90-amt").textContent = `預警金額：NT$ ${over90List.reduce((s, w) => s + w.total, 0).toLocaleString()}`;
+  document.getElementById("pill-wo").textContent = `超180天: ${over180List.length} 件`;
+  document.getElementById("woSourceBadge").textContent = state.woIsDemo
+    ? "目前為演示資料（請匯入您的 1D0_*.xlsx 報表）"
+    : `已載入正式 1D0 報表（共 ${all.length} 筆未結）`;
+
+  const advisorCounts = {}, techCounts = {};
+  all.forEach(w => {
+    advisorCounts[w.advisor] = (advisorCounts[w.advisor] || 0) + 1;
+    techCounts[w.tech] = (techCounts[w.tech] || 0) + 1;
+  });
+
+  document.getElementById("woAdvisorFilterRow").innerHTML = `
+    <span class="filter-label">接待人員：</span>
+    <span class="f-chip ${f.advisor === 'ALL' ? 'active' : ''}" onclick="setWoFilter('advisor', 'ALL')">全部接待 (${all.length})</span>
+    ${Object.entries(advisorCounts).sort((a, b) => b[1] - a[1]).map(([name, cnt]) => `
+      <span class="f-chip ${f.advisor === name ? 'active' : ''}" onclick="setWoFilter('advisor', '${name.replace(/'/g, "\\'")}')">${name} (${cnt})</span>
+    `).join("")}
+  `;
+
+  document.getElementById("woTechFilterRow").innerHTML = `
+    <span class="filter-label">負責技師：</span>
+    <span class="f-chip ${f.tech === 'ALL' ? 'active' : ''}" onclick="setWoFilter('tech', 'ALL')">全部技師 (${all.length})</span>
+    ${Object.entries(techCounts).sort((a, b) => b[1] - a[1]).map(([name, cnt]) => `
+      <span class="f-chip ${f.tech === name ? 'active' : ''}" onclick="setWoFilter('tech', '${name.replace(/'/g, "\\'")}')">${name} (${cnt})</span>
+    `).join("")}
+  `;
+
+  document.querySelectorAll("[data-age]").forEach(el => el.classList.toggle("active", el.getAttribute("data-age") === f.age));
+  document.querySelectorAll("[data-cat]").forEach(el => el.classList.toggle("active", el.getAttribute("data-cat") === f.cat));
+
+  const kw = (f.kw || "").trim().toLowerCase();
+  const filtered = all.filter(w => {
+    if (f.age === "180" && !(w.days > 180)) return false;
+    if (f.age === "90" && !(w.days >= 90 && w.days <= 180)) return false;
+    if (f.age === "30" && !(w.days >= 30 && w.days < 90)) return false;
+    if (f.age === "UNDER30" && !(w.days < 30)) return false;
+    if (!matchWoCategory(w.category, f.cat)) return false;
+    if (f.advisor !== "ALL" && w.advisor !== f.advisor) return false;
+    if (f.tech !== "ALL" && w.tech !== f.tech) return false;
+    if (f.plant !== "ALL" && !w.plant.includes(f.plant)) return false;
+    if (kw && !`${w.woNo} ${w.plate} ${w.owner} ${w.brand} ${w.model} ${w.vin} ${w.reason} ${w.advisor} ${w.tech}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  document.getElementById("wo-kpi-filtered").textContent = `${filtered.length} 件`;
+  document.getElementById("wo-kpi-total").textContent = `全廠總未結：${all.length} 件`;
+  document.getElementById("wo-kpi-sum").textContent = `NT$ ${filtered.reduce((s, w) => s + w.total, 0).toLocaleString()}`;
+  document.getElementById("wo-kpi-split").textContent = `工資 NT$ ${filtered.reduce((s, w) => s + w.labor, 0).toLocaleString()} ＋ 零件 NT$ ${filtered.reduce((s, w) => s + w.parts, 0).toLocaleString()}`;
+
+  const tbody = document.getElementById("woTableBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="15" style="text-align:center; color:var(--muted); padding:24px;">目前篩選條件下無未結工單紀錄</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(w => {
+    let dayBadge = `<span class="pill pill-cyan">${w.days} 天</span>`;
+    let rowCls = "";
+    if (w.days > 180) { dayBadge = `<span class="pill pill-danger">⚠️ ${w.days} 天</span>`; rowCls = "over-180"; }
+    else if (w.days >= 90) { dayBadge = `<span class="pill pill-amber">⏳ ${w.days} 天</span>`; }
+    const catCls = /保固|索賠/.test(w.category) ? "pill-amber" : (/專案|召回/.test(w.category) ? "pill-purple" : "pill-blue");
+
+    return `
+      <tr class="${rowCls}">
+        <td>${dayBadge}</td>
+        <td>${w.plant.replace("保養廠", "")}</td>
+        <td><span class="pill ${catCls}">${w.category}</span></td>
+        <td style="font-weight:700;">${w.woNo}</td>
+        <td style="font-weight:700; color:#fff;">${w.plate}</td>
+        <td>${w.brand} ${w.model}</td>
+        <td>${w.owner}</td>
+        <td>${w.openDate}</td>
+        <td><span class="pill" style="background:rgba(255,255,255,0.06); color:#e5e7eb;">${w.advisor}</span></td>
+        <td>${w.tech}</td>
+        <td>${w.status}</td>
+        <td style="text-align:right;">${w.labor.toLocaleString()}</td>
+        <td style="text-align:right;">${w.parts.toLocaleString()}</td>
+        <td style="text-align:right; font-weight:700; color:#fbbf24;">${w.total.toLocaleString()}</td>
+        <td style="max-width:240px; color:var(--muted);">${w.reason || '-'}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function exportAestheticWoExcel() {
+  const all = state.workOrders || [];
+  const f = state.woFilters;
+  const kw = (f.kw || "").trim().toLowerCase();
+  const filtered = all.filter(w => {
+    if (f.age === "180" && !(w.days > 180)) return false;
+    if (f.age === "90" && !(w.days >= 90 && w.days <= 180)) return false;
+    if (f.age === "30" && !(w.days >= 30 && w.days < 90)) return false;
+    if (f.age === "UNDER30" && !(w.days < 30)) return false;
+    if (!matchWoCategory(w.category, f.cat)) return false;
+    if (f.advisor !== "ALL" && w.advisor !== f.advisor) return false;
+    if (f.tech !== "ALL" && w.tech !== f.tech) return false;
+    if (f.plant !== "ALL" && !w.plant.includes(f.plant)) return false;
+    if (kw && !`${w.woNo} ${w.plate} ${w.owner} ${w.brand} ${w.model} ${w.vin} ${w.reason}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  const tbl = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:80px;">進廠天數</th><th style="width:95px;">服務廠</th><th style="width:90px;">工單類別</th>
+          <th style="width:110px;">工單號碼</th><th style="width:95px;">牌照號碼</th><th style="width:140px;">品牌 / 車型</th>
+          <th style="width:95px;">車主</th><th style="width:95px;">開單時間</th><th style="width:80px;">接待</th>
+          <th style="width:80px;">技師</th><th style="width:80px;">狀態</th><th style="width:85px;">工資金額</th>
+          <th style="width:85px;">零件金額</th><th style="width:95px;">合計金額</th><th style="width:260px;">未結原因</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filtered.map((w, idx) => `
+          <tr class="${w.days > 180 ? 'cell-gold' : (idx % 2 === 1 ? 'row-alt' : '')}">
+            <td style="text-align:center; font-weight:bold; ${w.days > 180 ? 'color:#B91C1C;' : ''}">${w.days} 天</td>
+            <td>${w.plant}</td><td style="text-align:center;">${w.category}</td><td style="font-weight:bold;">${w.woNo}</td>
+            <td style="font-weight:bold;">${w.plate}</td><td>${w.brand} ${w.model}</td><td>${w.owner}</td>
+            <td style="text-align:center;">${w.openDate}</td><td style="text-align:center;">${w.advisor}</td>
+            <td style="text-align:center;">${w.tech}</td><td style="text-align:center;">${w.status}</td>
+            <td class="num">${w.labor}</td><td class="num">${w.parts}</td><td class="num" style="font-weight:bold;">${w.total}</td>
+            <td>${w.reason || ''}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  downloadStyledExcel(`尚鵬服務廠_1D0未結工單稽核明細_${state.simDate}.xls`, "尚鵬汽車｜1D0 未結工單監控與超期稽核明細表", `製表日期：${state.simDate} ｜ 篩選筆數：${filtered.length} 件`, tbl);
+  showToast("已匯出未結工單美學 Excel（.xls）");
+}
+
+/* ================= 3. 220_*.xlsx 匯入引擎（楊梅本倉總代理 vs 外部廠商） ================= */
+async function handleImport220Excel(event) {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  showToast("正在解析 220 零件入庫明細，請稍候...");
+
+  let lastPlantName = "", lastYM = "", lastHqTotal = 0;
+
+  for (const file of files) {
+    try {
+      const rows = await parseSpreadsheetToRows(file);
+      let plantKey = "neihu", detectedYM = "";
+      for (let i = 0; i < Math.min(22, rows.length); i++) {
+        const lineStr = rows[i].join(" ");
+        if (lineStr.includes("南港")) plantKey = "nangang";
+        if (lineStr.includes("內湖")) plantKey = "neihu";
+        const ymMatch = lineStr.match(/(20\d{2}-\d{2})-\d{2}/);
+        if (ymMatch && !detectedYM) detectedYM = ymMatch[1];
+      }
+
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(35, rows.length); i++) {
+        if (rows[i].includes("金額") && rows[i].includes("供應商")) { headerIdx = i; break; }
+      }
+      if (headerIdx === -1) {
+        showToast(`檔案 ${file.name} 找不到「金額」與「供應商」欄位`);
+        continue;
+      }
+
+      const headers = rows[headerIdx].map(h => String(h).trim());
+      const colIdx = {
+        dealer: headers.indexOf("經銷商代號"), supplier: headers.indexOf("供應商"),
+        txType: headers.indexOf("交易類別"), date: headers.indexOf("日期"),
+        brand: headers.indexOf("品牌"), amount: headers.indexOf("金額")
+      };
+
+      let allNetTotal = 0, hqGrossIn = 0, hqReturnAmt = 0, hqNetTotal = 0, extNetTotal = 0, rowCount = 0;
+      const hqBrandMap = {}, extSupplierMap = {}, monthCountMap = {};
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const dealerVal = String(row[colIdx.dealer] || "").trim();
+        const rawAmt = Number(String(row[colIdx.amount] || "").replace(/,/g, ""));
+        if (!dealerVal || isNaN(rawAmt) || rawAmt === 0) continue;
+
+        rowCount++;
+        const tx = String(row[colIdx.txType] || "").trim();
+        const sup = String(row[colIdx.supplier] || "未指定廠商").trim();
+        const brd = String(row[colIdx.brand] || "泛用").trim();
+        const dtStr = String(row[colIdx.date] || "").trim();
+
+        if (dtStr.match(/^20\d{2}-\d{2}/)) {
+          const ym = dtStr.slice(0, 7);
+          monthCountMap[ym] = (monthCountMap[ym] || 0) + 1;
+        }
+
+        allNetTotal += rawAmt;
+        const isHQ = sup.includes("楊梅") || sup.includes("28479685");
+        if (isHQ) {
+          if (tx.includes("退出") || rawAmt < 0) hqReturnAmt += rawAmt;
+          else hqGrossIn += rawAmt;
+          hqNetTotal += rawAmt;
+          if (!hqBrandMap[brd]) hqBrandMap[brd] = { name: brd, amount: 0 };
+          hqBrandMap[brd].amount += rawAmt;
+        } else {
+          extNetTotal += rawAmt;
+          if (!extSupplierMap[sup]) extSupplierMap[sup] = { name: sup, amount: 0, count: 0 };
+          extSupplierMap[sup].amount += rawAmt;
+          extSupplierMap[sup].count += 1;
+        }
+      }
+
+      const sortedYMs = Object.entries(monthCountMap).sort((a, b) => b[1] - a[1]);
+      if (sortedYMs.length) detectedYM = sortedYMs[0][0];
+      if (!detectedYM) detectedYM = state.simDate.slice(0, 7);
+
+      const monthIdx = parseInt(detectedYM.split("-")[1], 10) - 1;
+      const plantName = plantKey === "neihu" ? "尚鵬內湖" : "尚鵬南港";
+      if (monthIdx >= 0 && monthIdx < 12) state.plants[plantKey].actual[monthIdx] = hqNetTotal;
+
+      const reportKey = `${plantKey}_${detectedYM}`;
+      state.importReports[reportKey] = {
+        key: reportKey, plantKey, plantName, ym: detectedYM, fileName: file.name,
+        rowCount, allNetTotal, hqGrossIn, hqReturnAmt, hqNetTotal, extNetTotal,
+        hqBrands: Object.values(hqBrandMap).sort((a, b) => b.amount - a.amount),
+        extSuppliers: Object.values(extSupplierMap).sort((a, b) => b.amount - a.amount)
+      };
+      state.selectedReportKey = reportKey;
+      lastPlantName = plantName;
+      lastYM = detectedYM;
+      lastHqTotal = hqNetTotal;
+    } catch (err) {
+      console.error(err);
+      showToast(`解析 ${file.name} 失敗：${err.message}`);
+    }
+  }
+
+  if (lastPlantName) {
+    saveState();
+    renderDualPlantMatrix();
+    render220Analytics();
+    switchTab("parts");
+    showToast(`匯入完成！【${lastPlantName}｜${lastYM}】總代理業績 NT$ ${lastHqTotal.toLocaleString()} 已填入主表`);
+  }
   event.target.value = "";
 }
 
@@ -1024,7 +1920,6 @@ function render220Analytics() {
   document.getElementById("hqNetBadge").textContent = `總代理淨額 NT$ ${rep.hqNetTotal.toLocaleString()}`;
   document.getElementById("extVendorBadge").textContent = `外部廠商合計 NT$ ${rep.extNetTotal.toLocaleString()}`;
 
-  // 左側：總代理（楊梅本倉）品牌結構圖
   const brandColors = ["#10b981", "#22d3ee", "#a855f7", "#3b82f6", "#f59e0b"];
   const maxBrd = Math.max(...rep.hqBrands.map(b => b.amount), 1);
   document.getElementById("hqBrandChartBox").innerHTML = rep.hqBrands.length ? rep.hqBrands.map((b, idx) => {
@@ -1042,7 +1937,6 @@ function render220Analytics() {
     `;
   }).join("") : `<div style="color:var(--muted); font-size:0.84rem;">本期無總代理進貨紀錄</div>`;
 
-  // 右側：外部額外廠商（非楊梅本倉）明細比較圖
   const maxExt = Math.max(...rep.extSuppliers.map(s => s.amount), 1);
   document.getElementById("extSupplierChartBox").innerHTML = rep.extSuppliers.length ? rep.extSuppliers.map(s => {
     const wPct = Math.max(3, Math.round((s.amount / maxExt) * 100));
@@ -1082,19 +1976,14 @@ function addSopStep() {
 }
 
 function renderSop() {
-  const stMap = {
-    done: { text: "已完成", cls: "pill-emerald" },
-    doing: { text: "進行中", cls: "pill-blue" },
-    todo: { text: "待啟動", cls: "" }
-  };
+  const stMap = { done: { text: "已完成", cls: "pill-emerald" }, doing: { text: "進行中", cls: "pill-blue" }, todo: { text: "待啟動", cls: "" } };
   document.getElementById("sopList").innerHTML = state.sopSteps.map(s => {
     const st = stMap[s.status] || stMap.todo;
     return `
       <div class="sop-card">
         <div>
           <div style="display:flex; align-items:center; gap:6px; font-size:0.74rem; color:var(--muted); margin-bottom:3px;">
-            <span class="pill pill-amber">${s.period}</span>
-            <span>${s.owner}</span>
+            <span class="pill pill-amber">${s.period}</span><span>${s.owner}</span>
           </div>
           <div style="font-size:0.88rem; font-weight:700;">${s.title}</div>
         </div>
@@ -1104,10 +1993,7 @@ function renderSop() {
   }).join("");
 }
 
-/* ================= 1. 雙廠採購矩陣（寬版免滾軸 ＋ 手動輸入相容） ================= */
-function sumArr(arr, start = 0, end = 12) {
-  return arr.slice(start, end).reduce((a, b) => a + (Number(b) || 0), 0);
-}
+function sumArr(arr, start = 0, end = 12) { return arr.slice(start, end).reduce((a, b) => a + (Number(b) || 0), 0); }
 
 function updateMatrixCell(plantKey, field, monthIdx, rawVal) {
   const num = Math.max(0, Number(String(rawVal).replace(/,/g, "")) || 0);
@@ -1118,92 +2004,59 @@ function updateMatrixCell(plantKey, field, monthIdx, rawVal) {
 
 function renderDualPlantMatrix() {
   const months = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
-  const nh = state.plants.neihu;
-  const ng = state.plants.nangang;
+  const nh = state.plants.neihu, ng = state.plants.nangang;
 
   const nhTgtH1 = sumArr(nh.target, 0, 6), nhTgtH2 = sumArr(nh.target, 6, 12), nhTgtAll = nhTgtH1 + nhTgtH2;
   const nhActH1 = sumArr(nh.actual, 0, 6), nhActH2 = sumArr(nh.actual, 6, 12), nhActAll = nhActH1 + nhActH2;
-
   const ngTgtH1 = sumArr(ng.target, 0, 6), ngTgtH2 = sumArr(ng.target, 6, 12), ngTgtAll = ngTgtH1 + ngTgtH2;
   const ngActH1 = sumArr(ng.actual, 0, 6), ngActH2 = sumArr(ng.actual, 6, 12), ngActAll = ngActH1 + ngActH2;
 
-  const allTgt = nhTgtAll + ngTgtAll;
-  const allAct = nhActAll + ngActAll;
+  const allTgt = nhTgtAll + ngTgtAll, allAct = nhActAll + ngActAll;
   const allRate = allTgt > 0 ? Math.round((allAct / allTgt) * 100) : 0;
   const nhRate = nhTgtAll > 0 ? Math.round((nhActAll / nhTgtAll) * 100) : 0;
   const ngRate = ngTgtAll > 0 ? Math.round((ngActAll / ngTgtAll) * 100) : 0;
 
   document.getElementById("kpi-neihu-main").textContent = `NT$ ${nhTgtAll.toLocaleString()}`;
   document.getElementById("kpi-neihu-sub").textContent = `楊梅本倉累計：NT$ ${nhActAll.toLocaleString()}（達成率 ${nhRate}%）`;
-
   document.getElementById("kpi-nangang-main").textContent = `NT$ ${ngTgtAll.toLocaleString()}`;
   document.getElementById("kpi-nangang-sub").textContent = `楊梅本倉累計：NT$ ${ngActAll.toLocaleString()}（達成率 ${ngRate}%）`;
-
   document.getElementById("kpi-total-target").textContent = `NT$ ${allTgt.toLocaleString()}`;
   document.getElementById("kpi-total-h2").textContent = `下半年（7～12月）合計：NT$ ${(nhTgtH2 + ngTgtH2).toLocaleString()}`;
-
   document.getElementById("kpi-total-actual").textContent = `NT$ ${allAct.toLocaleString()} (${allRate}%)`;
-  const gap = Math.max(0, allTgt - allAct);
-  document.getElementById("kpi-total-gap").textContent = allTgt > 0 && allAct >= allTgt ? "全年度總代理目標已達成" : `距離年度目標尚差：NT$ ${gap.toLocaleString()}`;
-  document.getElementById("pill-parts").textContent = `總目標 $${allTgt.toLocaleString()} (${allRate}%)`;
+  document.getElementById("kpi-total-gap").textContent = allTgt > 0 && allAct >= allTgt ? "全年度總代理目標已達成" : `距離年度目標尚差：NT$ ${Math.max(0, allTgt - allAct).toLocaleString()}`;
+  document.getElementById("pill-parts").textContent = `${allRate}%`;
 
   let html = `
     <colgroup>
-      <col style="width:136px;">
-      ${Array(6).fill('<col style="width:68px;">').join("")}
-      <col style="width:84px;">
-      ${Array(6).fill('<col style="width:74px;">').join("")}
-      <col style="width:88px;">
-      <col style="width:94px;">
-      <col style="width:52px;">
+      <col style="width:136px;">${Array(6).fill('<col style="width:68px;">').join("")}<col style="width:84px;">
+      ${Array(6).fill('<col style="width:74px;">').join("")}<col style="width:88px;"><col style="width:94px;"><col style="width:52px;">
     </colgroup>
     <thead>
       <tr>
         <th>經銷商 / 項目</th>
-        ${months.slice(0, 6).map(m => `<th>${m}</th>`).join("")}
-        <th class="sub-cell">上半年小計</th>
-        ${months.slice(6, 12).map(m => `<th class="h2-col">${m}</th>`).join("")}
-        <th class="h2-col">下半年小計</th>
-        <th class="sum-col">全年度合計</th>
-        <th>達成</th>
+        ${months.slice(0, 6).map(m => `<th>${m}</th>`).join("")}<th class="sub-cell">上半年小計</th>
+        ${months.slice(6, 12).map(m => `<th class="h2-col">${m}</th>`).join("")}<th class="h2-col">下半年小計</th>
+        <th class="sum-col">全年度合計</th><th>達成</th>
       </tr>
-    </thead>
-    <tbody>
+    </thead><tbody>
   `;
 
   function buildPlantRows(plantKey, pData, tgtH1, tgtH2, tgtAll, actH1, actH2, actAll) {
     const rate = tgtAll > 0 ? Math.round((actAll / tgtAll) * 100) : 0;
-    const tgtCellsH1 = [0,1,2,3,4,5].map(i => `
-      <td><input class="cell-input" type="number" value="${pData.target[i] || ''}" placeholder="補目標"
-        onchange="updateMatrixCell('${plantKey}','target',${i},this.value)"></td>`).join("");
-    const tgtCellsH2 = [6,7,8,9,10,11].map(i => `
-      <td><input class="cell-input" type="number" value="${pData.target[i] || ''}"
-        onchange="updateMatrixCell('${plantKey}','target',${i},this.value)"></td>`).join("");
-
-    const actCellsH1 = [0,1,2,3,4,5].map(i => `
-      <td><input class="cell-input actual" type="number" value="${pData.actual[i] || ''}" placeholder="補實際"
-        onchange="updateMatrixCell('${plantKey}','actual',${i},this.value)"></td>`).join("");
-    const actCellsH2 = [6,7,8,9,10,11].map(i => `
-      <td><input class="cell-input actual" type="number" value="${pData.actual[i] || ''}" placeholder="補實際"
-        onchange="updateMatrixCell('${plantKey}','actual',${i},this.value)"></td>`).join("");
+    const tgtCellsH1 = [0,1,2,3,4,5].map(i => `<td><input class="cell-input" type="number" value="${pData.target[i] || ''}" placeholder="補目標" onchange="updateMatrixCell('${plantKey}','target',${i},this.value)"></td>`).join("");
+    const tgtCellsH2 = [6,7,8,9,10,11].map(i => `<td><input class="cell-input" type="number" value="${pData.target[i] || ''}" onchange="updateMatrixCell('${plantKey}','target',${i},this.value)"></td>`).join("");
+    const actCellsH1 = [0,1,2,3,4,5].map(i => `<td><input class="cell-input actual" type="number" value="${pData.actual[i] || ''}" placeholder="補實際" onchange="updateMatrixCell('${plantKey}','actual',${i},this.value)"></td>`).join("");
+    const actCellsH2 = [6,7,8,9,10,11].map(i => `<td><input class="cell-input actual" type="number" value="${pData.actual[i] || ''}" placeholder="補實際" onchange="updateMatrixCell('${plantKey}','actual',${i},this.value)"></td>`).join("");
 
     return `
       <tr>
-        <td class="row-head">${pData.name}｜指導目標</td>
-        ${tgtCellsH1}
-        <td class="sub-cell">${tgtH1.toLocaleString()}</td>
-        ${tgtCellsH2}
-        <td class="sub-cell">${tgtH2.toLocaleString()}</td>
-        <td class="sum-cell">${tgtAll.toLocaleString()}</td>
+        <td class="row-head">${pData.name}｜指導目標</td>${tgtCellsH1}<td class="sub-cell">${tgtH1.toLocaleString()}</td>
+        ${tgtCellsH2}<td class="sub-cell">${tgtH2.toLocaleString()}</td><td class="sum-cell">${tgtAll.toLocaleString()}</td>
         <td rowspan="2" style="text-align:center; font-weight:800; color:${rate >= 100 ? 'var(--emerald)' : 'var(--cyan)'};">${rate}%</td>
       </tr>
       <tr>
-        <td class="row-head" style="color:var(--emerald);">↳ ${pData.name}｜總代理實績</td>
-        ${actCellsH1}
-        <td class="sub-cell">${actH1.toLocaleString()}</td>
-        ${actCellsH2}
-        <td class="sub-cell">${actH2.toLocaleString()}</td>
-        <td class="sum-cell" style="color:var(--emerald);">${actAll.toLocaleString()}</td>
+        <td class="row-head" style="color:var(--emerald);">↳ ${pData.name}｜總代理實績</td>${actCellsH1}<td class="sub-cell">${actH1.toLocaleString()}</td>
+        ${actCellsH2}<td class="sub-cell">${actH2.toLocaleString()}</td><td class="sum-cell" style="color:var(--emerald);">${actAll.toLocaleString()}</td>
       </tr>
     `;
   }
@@ -1220,53 +2073,37 @@ function renderDualPlantMatrix() {
 
   html += `
     <tr style="background:#0d1320; font-weight:700;">
-      <td class="row-head" style="color:#fbbf24;">雙廠合計｜指導目標</td>
-      ${sumTgtCellsH1}
-      <td class="sub-cell">${(nhTgtH1+ngTgtH1).toLocaleString()}</td>
-      ${sumTgtCellsH2}
-      <td class="sub-cell">${(nhTgtH2+ngTgtH2).toLocaleString()}</td>
-      <td class="sum-cell">${allTgt.toLocaleString()}</td>
+      <td class="row-head" style="color:#fbbf24;">雙廠合計｜指導目標</td>${sumTgtCellsH1}<td class="sub-cell">${(nhTgtH1+ngTgtH1).toLocaleString()}</td>
+      ${sumTgtCellsH2}<td class="sub-cell">${(nhTgtH2+ngTgtH2).toLocaleString()}</td><td class="sum-cell">${allTgt.toLocaleString()}</td>
       <td rowspan="2" style="text-align:center; font-weight:800; color:#fbbf24;">${allRate}%</td>
     </tr>
     <tr style="background:#0d1320; font-weight:700;">
-      <td class="row-head" style="color:var(--emerald);">↳ 雙廠合計｜總代理實績</td>
-      ${sumActCellsH1}
-      <td class="sub-cell">${(nhActH1+ngActH1).toLocaleString()}</td>
-      ${sumActCellsH2}
-      <td class="sub-cell">${(nhActH2+ngActH2).toLocaleString()}</td>
-      <td class="sum-cell" style="color:var(--emerald);">${allAct.toLocaleString()}</td>
-    </tr>
-  </tbody>`;
-
+      <td class="row-head" style="color:var(--emerald);">↳ 雙廠合計｜總代理實績</td>${sumActCellsH1}<td class="sub-cell">${(nhActH1+ngActH1).toLocaleString()}</td>
+      ${sumActCellsH2}<td class="sub-cell">${(nhActH2+ngActH2).toLocaleString()}</td><td class="sum-cell" style="color:var(--emerald);">${allAct.toLocaleString()}</td>
+    </tr></tbody>
+  `;
   document.getElementById("dualPlantMatrix").innerHTML = html;
 }
 
-/* ================= 2. PDI 三層智能比對合併與點擊切換 ================= */
+/* ================= 4. PDI 三層智能比對合併 ================= */
 function fillPdiSample(num) {
   const el = document.getElementById("pdiRawInput");
-  if (num === 1) {
-    el.value = `2026/11/28 到車 資料已傳\nTW260295🆔劉政維➡️1.前保桿漆粒2.左前門內漆粒3.右後葉漆粒\n---\n11/28通知三禾施工`;
-  } else {
-    el.value = `11/30完工\nPEUGEOT 408  VR3F45GXVRY123456\n1.前保桿漆粒2.左前門內漆粒3.右後葉漆粒`;
-  }
+  if (num === 1) el.value = `2026/11/28 到車 資料已傳\nTW260295🆔劉政維➡️1.前保桿漆粒2.左前門內漆粒3.右後葉漆粒\n---\n11/28通知三禾施工`;
+  else el.value = `11/30完工\nPEUGEOT 408  VR3F45GXVRY123456\n1.前保桿漆粒2.左前門內漆粒3.右後葉漆粒`;
 }
 
 function addDaysStr(mdStr, days) {
   const parts = mdStr.split("/");
   if (parts.length < 2) return "預計+3日";
-  const m = parseInt(parts[parts.length - 2], 10);
-  const d = parseInt(parts[parts.length - 1], 10);
+  const m = parseInt(parts[parts.length - 2], 10), d = parseInt(parts[parts.length - 1], 10);
   const dt = new Date(2026, m - 1, d + days);
   return `${dt.getMonth() + 1}/${dt.getDate()}`;
 }
 
 function calcDefectSimilarity(listA, listB) {
-  const cleanA = listA.map(s => s.replace(/^\d+\./, "").trim());
-  const cleanB = listB.map(s => s.replace(/^\d+\./, "").trim());
+  const cleanA = listA.map(s => s.replace(/^\d+\./, "").trim()), cleanB = listB.map(s => s.replace(/^\d+\./, "").trim());
   let matchCount = 0;
-  cleanB.forEach(itemB => {
-    if (cleanA.some(itemA => itemA === itemB || itemA.includes(itemB.slice(0, 4)))) matchCount++;
-  });
+  cleanB.forEach(itemB => { if (cleanA.some(itemA => itemA === itemB || itemA.includes(itemB.slice(0, 4)))) matchCount++; });
   return matchCount;
 }
 
@@ -1286,22 +2123,14 @@ function parseAndAddPdi() {
     const twNo = twMatch ? twMatch[0].toUpperCase() : "";
     let model = "新車型";
     const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    for (const line of lines) {
-      if (vinMatch && line.includes(vin)) {
-        model = line.replace(vin, "").trim() || model;
-        break;
-      }
-    }
+    for (const line of lines) { if (vinMatch && line.includes(vin)) { model = line.replace(vin, "").trim() || model; break; } }
 
     let existing = state.pdiList.find(p => p.vin === vin);
     if (!existing && twNo) existing = state.pdiList.find(p => p.trackingNo === twNo);
     if (!existing && defects.length > 0) {
       const candidates = state.pdiList.filter(p => p.stage < 2);
       let bestScore = 0;
-      candidates.forEach(c => {
-        const score = calcDefectSimilarity(c.defects, defects);
-        if (score >= 2 && score > bestScore) { bestScore = score; existing = c; }
-      });
+      candidates.forEach(c => { const score = calcDefectSimilarity(c.defects, defects); if (score >= 2 && score > bestScore) { bestScore = score; existing = c; } });
     }
 
     if (existing) {
@@ -1311,20 +2140,19 @@ function parseAndAddPdi() {
       existing.estDispatchDate = addDaysStr(finishDate, 1);
       if (defects.length) existing.defects = defects;
       existing.stage = 2;
-      showToast(`智能合併成功！已將 ${existing.trackingNo} 更新為 ${model} (${vin}) 並推進至「進廠 PDI」`);
+      showToast(`智能合併成功！已將 ${existing.trackingNo} 更新為 ${model} (${vin})`);
     } else {
       state.pdiList.unshift({
         id: "PDI-" + Date.now(), trackingNo: twNo || "完工轉入", vin, model, pic: "三禾倉儲",
         arrivalDate: "倉儲在庫", notifyDate: "-", finishDate, estDispatchDate: addDaysStr(finishDate, 1),
         defects: defects.length ? defects : ["依群組回報項目全數處理完成"], stage: 2
       });
-      showToast(`已新增完工車輛 ${model} (${vin})，排入進廠 PDI`);
+      showToast(`已新增完工車輛 ${model} (${vin})`);
     }
   } else {
     const arrMatch = text.match(/(\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2})\s*到車/);
     const picMatch = text.match(/🆔\s*([^\s➡️\n\r]+)/);
     const notifyMatch = text.match(/(\d{1,2}\/\d{1,2})\s*通知三禾/);
-
     const arrivalDate = arrMatch ? arrMatch[1] : state.simDate.replace(/-/g, "/");
     const notifyDate = notifyMatch ? notifyMatch[1] : arrivalDate.slice(-5);
     const trackingNo = twMatch ? twMatch[0].toUpperCase() : "單號待補";
@@ -1335,7 +2163,7 @@ function parseAndAddPdi() {
       arrivalDate, notifyDate, finishDate: "", estDispatchDate: addDaysStr(notifyDate, 3),
       defects: defects.length ? defects : ["外觀常規點檢"], stage: notifyMatch ? 1 : 0
     });
-    showToast(`已建立 ${trackingNo} 追蹤卡（預計 ${addDaysStr(notifyDate, 3)} 完工派拖）`);
+    showToast(`已建立 ${trackingNo} 追蹤卡`);
   }
 
   document.getElementById("pdiRawInput").value = "";
@@ -1349,29 +2177,12 @@ function setPdiStage(id, stageIdx) {
   item.stage = stageIdx;
   saveState();
   renderPdi();
-  const stageLabels = ["① 到車點檢", "② 三禾施工", "③ 進廠 PDI", "④ 交車/保固卡完成"];
-  showToast(`已切換 ${item.trackingNo} 狀態為：${stageLabels[stageIdx]}`);
-}
-
-function toggleArchivePdi(id) {
-  const item = state.pdiList.find(p => p.id === id);
-  if (!item) return;
-  item.archived = !item.archived;
-  saveState();
-  renderPdi();
-  showToast(item.archived
-    ? `已封存 ${item.trackingNo}（移至最下方反灰，匯出 Excel 時仍會完整保留）`
-    : `已取消封存 ${item.trackingNo}，恢復至上方追蹤區`);
 }
 
 function removePdi(id) {
-  const item = state.pdiList.find(p => p.id === id);
-  if (!item) return;
-  if (!confirm(`確定要永久刪除「${item.trackingNo}｜${item.model}」嗎？\n（刪除後無法復原，若只是已結案建議改按「封存」）`)) return;
   state.pdiList = state.pdiList.filter(p => p.id !== id);
   saveState();
   renderPdi();
-  showToast(`已永久刪除 ${item.trackingNo}`);
 }
 
 function copyPdiReport(id) {
@@ -1379,33 +2190,20 @@ function copyPdiReport(id) {
   if (!p) return;
   const stageNames = ["①到車點檢", "②三禾施工中(3日內)", "③派拖進廠PDI", "④交車與YAKIMA保固卡簽核完成"];
   const msg = `【PDI 進度追蹤】\n單號/車型：${p.trackingNo} / ${p.model}\nVIN：${p.vin}\n負責點檢：${p.pic}\n目前階段：${stageNames[p.stage]}\n處理項目(${p.defects.length}項)：${p.defects.join(" ")}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(msg).then(() => showToast("已複製進度報告，可直接貼回 LINE 群組"));
-  } else {
-    showToast("已產生報告內容");
-  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(() => showToast("已複製進度報告"));
 }
 
 function renderPdi() {
   const list = document.getElementById("pdiList");
-  const activeCount = state.pdiList.filter(p => !p.archived).length;
-  const archivedCount = state.pdiList.filter(p => p.archived).length;
-  const badgeText = archivedCount > 0
-    ? `${activeCount} 台追蹤中（${archivedCount} 台已封存）`
-    : `${activeCount} 台追蹤中`;
-
-  document.getElementById("pdiCountBadge").textContent = badgeText;
-  document.getElementById("pill-pdi").textContent = `${activeCount} 台追蹤中`;
+  document.getElementById("pdiCountBadge").textContent = `${state.pdiList.length} 台追蹤中`;
+  document.getElementById("pill-pdi").textContent = `${state.pdiList.length} 台`;
 
   if (!state.pdiList.length) {
-    list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:10px;">目前無在途 PDI 車輛，請於上方貼上群組訊息開始追蹤。</div>`;
+    list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:10px;">目前無在途 PDI 車輛。</div>`;
     return;
   }
 
-  // 未封存排在前面，已封存（archived: true）自動沉到最下面
-  const sortedList = [...state.pdiList].sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
-
-  list.innerHTML = sortedList.map(p => {
+  list.innerHTML = state.pdiList.map(p => {
     const grainCount = p.defects.filter(d => d.includes("漆粒") || d.includes("漆點")).length;
     const scratchCount = p.defects.filter(d => d.includes("刮")).length;
     const steps = [
@@ -1416,35 +2214,32 @@ function renderPdi() {
     ];
 
     return `
-      <div class="pdi-card ${p.archived ? 'archived' : ''}">
-        <div class="pdi-card-top">
-          <div class="pdi-card-info">
-            <div style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span>${p.trackingNo} ｜ ${p.model}</span>
-              <span class="pill ${p.archived ? '' : (p.stage >= 2 ? 'pill-emerald' : 'pill-amber')}">
-                ${p.archived ? '已封存' : (p.stage === 3 ? '已結案' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中'))}
+      <div class="pdi-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div style="font-weight:700; font-size:0.96rem;">
+              ${p.trackingNo} ｜ ${p.model}
+              <span class="pill ${p.stage >= 2 ? 'pill-emerald' : 'pill-amber'}" style="margin-left:6px;">
+                ${p.stage === 3 ? '已結案' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中')}
               </span>
             </div>
-            <div style="font-size:0.79rem; color:var(--muted); margin-top:5px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.79rem; color:var(--muted); margin-top:4px; display:flex; flex-wrap:wrap; gap:10px;">
               <span>VIN: <strong style="color:#f3f4f6;">${p.vin}</strong></span>
               <span>點檢: ${p.pic}</span>
               <span>共 ${p.defects.length} 項（漆粒 ${grainCount} / 刮痕 ${scratchCount}）</span>
             </div>
           </div>
-          <div class="pdi-actions">
+          <div style="display:flex; gap:5px;">
             <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
-            <button type="button" class="btn-sm ${p.archived ? 'btn-cyan' : ''}" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
-            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
+            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">✕</button>
           </div>
         </div>
-        <div class="defect-tags">
-          ${p.defects.map(d => `<span class="defect-tag">${d}</span>`).join("")}
-        </div>
+        <div class="defect-tags">${p.defects.map(d => `<span class="defect-tag">${d}</span>`).join("")}</div>
         <div class="timeline">
           ${steps.map((st, idx) => `
             <div class="step ${idx < p.stage ? 'done' : (idx === p.stage ? 'active' : '')}" onclick="setPdiStage('${p.id}', ${idx})">
-              <div style="pointer-events:none;">${st.label}</div>
-              <div class="step-date" style="pointer-events:none;">${st.date}</div>
+              <div>${st.label}</div>
+              <div class="step-date">${st.date}</div>
             </div>
           `).join("")}
         </div>
@@ -1453,7 +2248,7 @@ function renderPdi() {
   }).join("");
 }
 
-/* ================= 3. 廠務行程與週期代辦 ================= */
+/* ================= 5. 廠務行程與週期代辦 ================= */
 function isLastDayOfMonth(dateObj) {
   const test = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + 1);
   return test.getDate() === 1;
@@ -1467,10 +2262,7 @@ function getTasksForDate(dateStr) {
 
   return state.rules.filter(r => {
     if (r.type === "weekly") return r.weekdays.includes(weekday);
-    if (r.type === "monthly_event" || r.type === "procurement_node") {
-      if (r.isLastDay) return isLast;
-      return r.monthDay === d;
-    }
+    if (r.type === "monthly_event" || r.type === "procurement_node") return r.isLastDay ? isLast : r.monthDay === d;
     if (r.type === "specific_event") return r.specDate === dateStr;
     return false;
   });
@@ -1486,7 +2278,6 @@ function toggleTaskDone(ruleId) {
 function changeSimDate(val) {
   if (!val) return;
   state.simDate = val;
-  state.taskFilter = "all";
   const [y, m] = val.split("-").map(Number);
   state.calYear = y;
   state.calMonth = m - 1;
@@ -1495,111 +2286,25 @@ function changeSimDate(val) {
   renderCalendar();
 }
 
-function setTaskFilter(filterKey) {
-  state.taskFilter = filterKey;
-  saveState();
-  renderTasks();
-  renderCalendar();
-}
-
-function matchesTaskFilter(rule, filterKey) {
-  if (!filterKey || filterKey === "all") return true;
-  if (filterKey === "weekly") return rule.type === "weekly";
-  if (filterKey === "procurement_node") return rule.type === "procurement_node";
-  if (filterKey === "event") return rule.type === "specific_event" || rule.type === "monthly_event";
-  return true;
-}
-
 function toggleRuleDrawer() {
   const el = document.getElementById("ruleDrawer");
   el.style.display = el.style.display === "none" ? "block" : "none";
-}
-
-function getNextOccurrenceDate(rule, baseDateStr) {
-  const [by, bm, bd] = baseDateStr.split("-").map(Number);
-  if (rule.type === "specific_event") return rule.specDate;
-  if (rule.type === "weekly") {
-    for (let offset = 0; offset < 7; offset++) {
-      const dt = new Date(by, bm - 1, bd + offset);
-      if (rule.weekdays.includes(dt.getDay())) {
-        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-      }
-    }
-  }
-  if (rule.type === "monthly_event" || rule.type === "procurement_node") {
-    if (rule.isLastDay) {
-      const lastDt = new Date(by, bm, 0);
-      return `${lastDt.getFullYear()}-${String(lastDt.getMonth() + 1).padStart(2, "0")}-${String(lastDt.getDate()).padStart(2, "0")}`;
-    }
-    const maxDay = new Date(by, bm, 0).getDate();
-    const targetDay = Math.min(rule.monthDay || 1, maxDay);
-    return `${by}-${String(bm).padStart(2, "0")}-${String(targetDay).padStart(2, "0")}`;
-  }
-  return baseDateStr;
-}
-
-function formatRuleScheduleText(rule, wkNames) {
-  if (rule.type === "weekly") {
-    return `每週${rule.weekdays.map(w => wkNames[w].replace("週", "")).join("、")}`;
-  }
-  if (rule.type === "specific_event") {
-    return `指定日期 ${rule.specDate}`;
-  }
-  return rule.isLastDay ? "每月最後一天" : `每月 ${rule.monthDay} 號`;
-}
-
-function toggleTaskDoneForDate(dateStr, ruleId) {
-  const key = `${dateStr}_${ruleId}`;
-  state.completedMap[key] = !state.completedMap[key];
-  saveState();
-  renderTasks();
-}
-
-let editingRuleId = null;
-
-function renderTaskCardHtml(t, checkDate, isDone, isArchived, badge, extraMetaHtml, actionButtonsHtml) {
-  return `
-    <div class="task-item ${isDone ? 'done' : ''} ${isArchived ? 'archived' : ''}">
-      <div class="task-left">
-        <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDoneForDate('${checkDate}', '${t.id}')">${isDone ? '✓' : ''}</div>
-        <div>
-          <div class="task-meta-line">
-            <span class="pill ${badge.cls}">${badge.label}</span>
-            ${isArchived ? `<span class="pill">已封存</span>` : ''}
-            ${extraMetaHtml}
-          </div>
-          <div class="task-title">${t.title}</div>
-        </div>
-      </div>
-      <div class="task-actions">
-        ${actionButtonsHtml}
-        <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDoneForDate('${checkDate}', '${t.id}')">${isDone ? '已完成' : '待執行'}</div>
-      </div>
-    </div>
-  `;
 }
 
 function renderTasks() {
   const [y, m, d] = state.simDate.split("-").map(Number);
   const wkNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
   const wk = wkNames[new Date(y, m - 1, d).getDay()];
-  const activeFilter = state.taskFilter || "all";
-
+  document.getElementById("selectedDateLabel").textContent = `${state.simDate} ${wk}`;
   document.getElementById("ruleCountNum").textContent = state.rules.length;
 
-  document.querySelectorAll("#taskFilterBar .filter-chip").forEach(btn => {
-    const f = btn.getAttribute("data-filter");
-    btn.classList.remove("active", "active-amber", "active-purple");
-    if (f === activeFilter) {
-      if (f === "procurement_node") btn.classList.add("active-amber");
-      else if (f === "event") btn.classList.add("active-purple");
-      else btn.classList.add("active");
-    }
-  });
+  const tasks = getTasksForDate(state.simDate);
+  const doneCount = tasks.filter(t => !!state.completedMap[`${state.simDate}_${t.id}`]).length;
+  const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
 
-  const allDayTasks = getTasksForDate(state.simDate);
-  const allDoneCount = allDayTasks.filter(t => !!state.completedMap[`${state.simDate}_${t.id}`]).length;
-  document.getElementById("pill-tasks").textContent = `今日 ${allDoneCount}/${allDayTasks.length}`;
+  document.getElementById("taskProgressText").textContent = `${doneCount}/${tasks.length} 已完成 (${pct}%)`;
+  document.getElementById("taskProgressBar").style.width = `${pct}%`;
+  document.getElementById("pill-tasks").textContent = `今日 ${doneCount}/${tasks.length}`;
 
   const typeBadge = {
     weekly: { label: "每週任務", cls: "pill-cyan" },
@@ -1608,121 +2313,42 @@ function renderTasks() {
     procurement_node: { label: "採購節點", cls: "pill-amber" }
   };
 
-  const filterNames = {
-    all: "預設週期任務或特定行程",
-    weekly: "每週任務",
-    procurement_node: "採購節點",
-    event: "固定／特定行程"
-  };
-
   const container = document.getElementById("focusTaskList");
-
-  // 當點選「每週任務 / 採購節點 / 固定／特定行程」快篩時，不受單日限制，直接列出該分類所有已設定的行程與規則
-  if (activeFilter !== "all") {
-    const matchedRules = state.rules
-      .filter(r => matchesTaskFilter(r, activeFilter))
-      .sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
-
-    document.getElementById("selectedDateLabel").textContent = `全時段總覽｜${filterNames[activeFilter]}（共 ${matchedRules.length} 項）`;
-
-    const itemsWithTargetDate = matchedRules.map(r => {
-      const targetDate = getNextOccurrenceDate(r, state.simDate);
-      const isToday = getTasksForDate(state.simDate).some(x => x.id === r.id);
-      const checkDate = isToday ? state.simDate : targetDate;
-      const isDone = !!state.completedMap[`${checkDate}_${r.id}`];
-      return { rule: r, checkDate, isToday, isDone };
-    });
-
-    const activeItems = itemsWithTargetDate.filter(x => !x.rule.archived);
-    const doneCount = activeItems.filter(x => x.isDone).length;
-    const pct = activeItems.length ? Math.round((doneCount / activeItems.length) * 100) : 0;
-    document.getElementById("taskProgressText").textContent = `${filterNames[activeFilter]}：${doneCount}/${activeItems.length} 已完成 (${pct}%)`;
-    document.getElementById("taskProgressBar").style.width = `${pct}%`;
-
-    if (!itemsWithTargetDate.length) {
-      container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">目前尚未建立任何「${filterNames[activeFilter]}」。</div>`;
-    } else {
-      container.innerHTML = itemsWithTargetDate.map(({ rule: t, checkDate, isToday, isDone }) => {
-        const badge = typeBadge[t.type] || typeBadge.weekly;
-        const schedText = formatRuleScheduleText(t, wkNames);
-        const extraMetaHtml = `
-          <span class="pill" style="background:rgba(34,211,238,0.12); color:#67e8f9; border:1px solid rgba(34,211,238,0.28);">${schedText}</span>
-          ${isToday ? `<span class="pill pill-emerald">今日應辦</span>` : `<span>對應日：${checkDate}</span>`}
-          ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
-          <span>${t.note || ''}</span>
-        `;
-        const actionButtonsHtml = `
-          <button type="button" class="btn-sm" onclick="changeSimDate('${checkDate}')" title="切換右側月曆到該日期">跳至日期</button>
-          <button type="button" class="btn-sm" onclick="editRule('${t.id}')">編輯</button>
-          <button type="button" class="btn-sm ${t.archived ? 'btn-cyan' : ''}" onclick="toggleArchiveRule('${t.id}')">${t.archived ? '還原' : '封存'}</button>
-          <button type="button" class="btn-sm btn-danger" onclick="confirmDeleteRule('${t.id}')">刪除</button>
-        `;
-        return renderTaskCardHtml(t, checkDate, isDone, !!t.archived, badge, extraMetaHtml, actionButtonsHtml);
-      }).join("");
-    }
+  if (!tasks.length) {
+    container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">該日無預設週期任務或特定行程。</div>`;
   } else {
-    // 「全部顯示」模式：顯示左側當前檢視日（state.simDate）的所有應辦清單
-    document.getElementById("selectedDateLabel").textContent = `${state.simDate} ${wk}`;
-    const tasks = [...allDayTasks].sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
-    const activeTasks = tasks.filter(t => !t.archived);
-    const doneCount = activeTasks.filter(t => !!state.completedMap[`${state.simDate}_${t.id}`]).length;
-    const pct = activeTasks.length ? Math.round((doneCount / activeTasks.length) * 100) : 0;
-
-    document.getElementById("taskProgressText").textContent = `${doneCount}/${activeTasks.length} 已完成 (${pct}%)`;
-    document.getElementById("taskProgressBar").style.width = `${pct}%`;
-
-    if (!tasks.length) {
-      container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">該日無預設週期任務或特定行程。</div>`;
-    } else {
-      container.innerHTML = tasks.map(t => {
-        const isDone = !!state.completedMap[`${state.simDate}_${t.id}`];
-        const badge = typeBadge[t.type] || typeBadge.weekly;
-        const extraMetaHtml = `
-          ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
-          <span>${t.note || '全天待辦'}</span>
-        `;
-        const actionButtonsHtml = `
-          <button type="button" class="btn-sm" onclick="editRule('${t.id}')">編輯</button>
-          <button type="button" class="btn-sm ${t.archived ? 'btn-cyan' : ''}" onclick="toggleArchiveRule('${t.id}')">${t.archived ? '還原' : '封存'}</button>
-          <button type="button" class="btn-sm btn-danger" onclick="confirmDeleteRule('${t.id}')">刪除</button>
-        `;
-        return renderTaskCardHtml(t, state.simDate, isDone, !!t.archived, badge, extraMetaHtml, actionButtonsHtml);
-      }).join("");
-    }
+    container.innerHTML = tasks.map(t => {
+      const isDone = !!state.completedMap[`${state.simDate}_${t.id}`];
+      const badge = typeBadge[t.type] || typeBadge.weekly;
+      return `
+        <div class="task-item ${isDone ? 'done' : ''}">
+          <div class="task-left">
+            <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDone('${t.id}')">${isDone ? '✓' : ''}</div>
+            <div>
+              <div class="task-meta-line">
+                <span class="pill ${badge.cls}">${badge.label}</span>
+                ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
+                <span>${t.note || '全天待辦'}</span>
+              </div>
+              <div class="task-title">${t.title}</div>
+            </div>
+          </div>
+          <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDone('${t.id}')">${isDone ? '已完成' : '待執行'}</div>
+        </div>
+      `;
+    }).join("");
   }
 
   document.getElementById("ruleSummaryList").innerHTML = state.rules.map(r => {
     let desc = r.type === "weekly" ? `每週${r.weekdays.map(w => wkNames[w].replace("週","")).join("/")}`
       : (r.type === "specific_event" ? r.specDate : (r.isLastDay ? "每月月底" : `每月${r.monthDay}號`));
     return `
-      <span style="background:var(--card-inner); border:1px solid var(--border-light); padding:4px 9px; border-radius:8px; font-size:0.76rem; display:inline-flex; align-items:center; gap:6px; ${r.archived ? 'opacity:0.55;' : ''}">
-        <strong style="color:var(--cyan);">[${desc}]</strong> ${r.title}${r.archived ? '（已封存）' : ''}
-        <span style="cursor:pointer; color:#93c5fd;" onclick="editRule('${r.id}')" title="編輯">✎</span>
-        <span style="cursor:pointer; color:#f87171;" onclick="confirmDeleteRule('${r.id}')" title="刪除">✕</span>
+      <span style="background:var(--card-inner); border:1px solid var(--border-light); padding:4px 9px; border-radius:8px; font-size:0.76rem; display:inline-flex; align-items:center; gap:6px;">
+        <strong style="color:var(--cyan);">[${desc}]</strong> ${r.title}
+        <span style="cursor:pointer; color:#f87171;" onclick="deleteRule('${r.id}')">✕</span>
       </span>
     `;
   }).join("");
-}
-
-function toggleArchiveRule(id) {
-  const rule = state.rules.find(r => r.id === id);
-  if (!rule) return;
-  rule.archived = !rule.archived;
-  saveState();
-  renderTasks();
-  renderCalendar();
-  showToast(rule.archived
-    ? `已封存「${rule.title}」（移至下方反灰，保留紀錄且不計入未完成比例）`
-    : `已解除封存「${rule.title}」`);
-}
-
-function confirmDeleteRule(id) {
-  const rule = state.rules.find(r => r.id === id);
-  if (!rule) return;
-  if (!confirm(`確定要刪除任務／行程「${rule.title}」嗎？
-（刪除後無法復原；若只是已完成或暫時停用，建議改按「封存」）`)) return;
-  deleteRule(id);
-  showToast(`已刪除「${rule.title}」`);
 }
 
 function deleteRule(id) {
@@ -1743,10 +2369,7 @@ function renderCalendar() {
   const y = state.calYear, m = state.calMonth;
   document.getElementById("calMonthTitle").textContent = `${y} 年 ${m + 1} 月`;
   const grid = document.getElementById("calendarGrid");
-  const heads = [
-    { t: "日", c: "sun" }, { t: "一", c: "" }, { t: "二", c: "" },
-    { t: "三", c: "" }, { t: "四", c: "" }, { t: "五", c: "" }, { t: "六", c: "sat" }
-  ];
+  const heads = [{ t: "日", c: "sun" }, { t: "一", c: "" }, { t: "二", c: "" }, { t: "三", c: "" }, { t: "四", c: "" }, { t: "五", c: "" }, { t: "六", c: "sat" }];
   let html = heads.map(h => `<div class="cal-head ${h.c}">${h.t}</div>`).join("");
 
   const firstDay = new Date(y, m, 1).getDay();
@@ -1755,8 +2378,7 @@ function renderCalendar() {
   for (let i = 0; i < firstDay; i++) html += `<div></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const activeFilter = state.taskFilter || "all";
-    const dayTasks = getTasksForDate(dateStr).filter(t => !t.archived && matchesTaskFilter(t, activeFilter));
+    const dayTasks = getTasksForDate(dateStr);
     const hasWeekly = dayTasks.some(t => t.type === "weekly");
     const hasEvent = dayTasks.some(t => t.type === "specific_event" || t.type === "monthly_event");
     const hasProc = dayTasks.some(t => t.type === "procurement_node");
@@ -1764,8 +2386,8 @@ function renderCalendar() {
 
     html += `
       <div class="cal-day ${isSel ? 'selected' : ''}" onclick="changeSimDate('${dateStr}')">
-        <span style="pointer-events:none;">${d}</span>
-        <div class="dot-row" style="pointer-events:none;">
+        <span>${d}</span>
+        <div class="dot-row">
           ${hasWeekly ? '<span class="dot dot-cyan"></span>' : ''}
           ${hasEvent ? '<span class="dot dot-purple"></span>' : ''}
           ${hasProc ? '<span class="dot dot-amber"></span>' : ''}
@@ -1776,64 +2398,17 @@ function renderCalendar() {
   grid.innerHTML = html;
 }
 
-function resetTaskModalForm() {
-  editingRuleId = null;
-  document.getElementById("taskModalTitle").textContent = "新增週期任務或行程";
-  document.getElementById("taskType").value = "weekly";
-  document.getElementById("taskTag").value = "";
-  document.getElementById("taskTitle").value = "";
-  document.getElementById("taskNote").value = "";
-  document.querySelectorAll("#fieldWeekly input").forEach(el => { el.checked = false; });
-  document.getElementById("taskMonthDay").value = 28;
-  document.getElementById("taskLastDay").checked = false;
-  document.getElementById("taskSpecDate").value = state.simDate;
-  toggleTaskFields();
-}
-
 function openTaskModal() {
-  resetTaskModalForm();
+  document.getElementById("taskSpecDate").value = state.simDate;
   document.getElementById("taskModal").classList.add("open");
 }
-
-function editRule(ruleId) {
-  const rule = state.rules.find(r => r.id === ruleId);
-  if (!rule) return;
-  resetTaskModalForm();
-  editingRuleId = rule.id;
-  document.getElementById("taskModalTitle").textContent = "編輯週期任務或行程";
-  document.getElementById("taskType").value = rule.type;
-  document.getElementById("taskTag").value = rule.tag || "";
-  document.getElementById("taskTitle").value = rule.title || "";
-  document.getElementById("taskNote").value = rule.note || "";
-  toggleTaskFields();
-
-  if (rule.type === "weekly") {
-    const wSet = new Set(rule.weekdays || []);
-    document.querySelectorAll("#fieldWeekly input").forEach(el => {
-      el.checked = wSet.has(Number(el.value));
-    });
-  } else if (rule.type === "monthly_event" || rule.type === "procurement_node") {
-    document.getElementById("taskMonthDay").value = rule.monthDay || 1;
-    document.getElementById("taskLastDay").checked = !!rule.isLastDay;
-  } else if (rule.type === "specific_event") {
-    document.getElementById("taskSpecDate").value = rule.specDate || state.simDate;
-  }
-
-  document.getElementById("taskModal").classList.add("open");
-}
-
-function closeTaskModal() {
-  editingRuleId = null;
-  document.getElementById("taskModal").classList.remove("open");
-}
-
+function closeTaskModal() { document.getElementById("taskModal").classList.remove("open"); }
 function toggleTaskFields() {
   const t = document.getElementById("taskType").value;
   document.getElementById("fieldWeekly").style.display = t === "weekly" ? "block" : "none";
   document.getElementById("fieldMonthlyDay").style.display = (t === "monthly_event" || t === "procurement_node") ? "block" : "none";
   document.getElementById("fieldSpecificDate").style.display = t === "specific_event" ? "block" : "none";
 }
-
 function saveNewTask() {
   const type = document.getElementById("taskType").value;
   const tag = document.getElementById("taskTag").value.trim() || "廠務";
@@ -1841,16 +2416,7 @@ function saveNewTask() {
   const note = document.getElementById("taskNote").value.trim();
   if (!title) return showToast("請輸入任務或行程標題");
 
-  const existingRule = editingRuleId ? state.rules.find(r => r.id === editingRuleId) : null;
-  const rule = {
-    id: existingRule ? existingRule.id : ("R-" + Date.now()),
-    type,
-    tag,
-    title,
-    note,
-    archived: existingRule ? !!existingRule.archived : false
-  };
-
+  const rule = { id: "R-" + Date.now(), type, tag, title, note };
   if (type === "weekly") {
     const checked = Array.from(document.querySelectorAll("#fieldWeekly input:checked")).map(el => Number(el.value));
     if (!checked.length) return showToast("請至少勾選一個星期");
@@ -1862,21 +2428,17 @@ function saveNewTask() {
     rule.specDate = document.getElementById("taskSpecDate").value || state.simDate;
   }
 
-  if (existingRule) {
-    state.rules = state.rules.map(r => r.id === editingRuleId ? rule : r);
-    showToast("已更新任務／行程內容");
-  } else {
-    state.rules.push(rule);
-    showToast("已新增週期規則");
-  }
-
+  state.rules.push(rule);
+  document.getElementById("taskTitle").value = "";
+  document.getElementById("taskNote").value = "";
   closeTaskModal();
   saveState();
   renderTasks();
   renderCalendar();
+  showToast("已新增週期規則");
 }
 
-/* ================= 4. 美學版 Excel (.xls) 匯出 ================= */
+/* ================= 6. 美學版 Excel (.xls) 匯出與備份 ================= */
 function downloadStyledExcel(filename, titleText, subtitleText, tableHtml) {
   const fullHtml = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -1916,41 +2478,17 @@ function downloadStyledExcel(filename, titleText, subtitleText, tableHtml) {
 }
 
 function exportAestheticDualPlantExcel() {
-  const nh = state.plants.neihu;
-  const ng = state.plants.nangang;
+  const nh = state.plants.neihu, ng = state.plants.nangang;
   const months = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
-
   function buildExcelRows(name, label, arr, rowCls) {
     const h1 = sumArr(arr, 0, 6), h2 = sumArr(arr, 6, 12), all = h1 + h2;
-    return `
-      <tr class="${rowCls}">
-        <td style="font-weight:bold;">${name}</td>
-        <td>${label}</td>
-        ${arr.slice(0, 6).map(v => `<td class="num">${v || 0}</td>`).join("")}
-        <td class="num cell-sub">${h1}</td>
-        ${arr.slice(6, 12).map(v => `<td class="num">${v || 0}</td>`).join("")}
-        <td class="num cell-sub">${h2}</td>
-        <td class="num cell-gold">${all}</td>
-      </tr>
-    `;
+    return `<tr class="${rowCls}"><td style="font-weight:bold;">${name}</td><td>${label}</td>${arr.slice(0, 6).map(v => `<td class="num">${v || 0}</td>`).join("")}<td class="num cell-sub">${h1}</td>${arr.slice(6, 12).map(v => `<td class="num">${v || 0}</td>`).join("")}<td class="num cell-sub">${h2}</td><td class="num cell-gold">${all}</td></tr>`;
   }
-
   const sumTgt = nh.target.map((v, i) => (v || 0) + (ng.target[i] || 0));
   const sumAct = nh.actual.map((v, i) => (v || 0) + (ng.actual[i] || 0));
-
   const tbl = `
     <table>
-      <thead>
-        <tr>
-          <th style="width:110px;">經銷商</th>
-          <th style="width:110px;">項目類別</th>
-          ${months.slice(0, 6).map(m => `<th style="width:88px;">${m}</th>`).join("")}
-          <th style="width:100px; background-color:#1D4ED8;">上半年小計</th>
-          ${months.slice(6, 12).map(m => `<th style="width:88px;">${m}</th>`).join("")}
-          <th style="width:100px; background-color:#1D4ED8;">下半年小計</th>
-          <th style="width:115px; background-color:#B45309;">全年度合計</th>
-        </tr>
-      </thead>
+      <thead><tr><th style="width:110px;">經銷商</th><th style="width:110px;">項目類別</th>${months.slice(0, 6).map(m => `<th style="width:88px;">${m}</th>`).join("")}<th style="width:100px; background-color:#1D4ED8;">上半年小計</th>${months.slice(6, 12).map(m => `<th style="width:88px;">${m}</th>`).join("")}<th style="width:100px; background-color:#1D4ED8;">下半年小計</th><th style="width:115px; background-color:#B45309;">全年度合計</th></tr></thead>
       <tbody>
         ${buildExcelRows("尚鵬內湖", "指導採購目標", nh.target, "")}
         ${buildExcelRows("尚鵬內湖", "總代理實際採購", nh.actual, "row-actual")}
@@ -1961,13 +2499,7 @@ function exportAestheticDualPlantExcel() {
       </tbody>
     </table>
   `;
-
-  downloadStyledExcel(
-    `尚鵬雙廠_2026年度總代理零件採購業績總表_${state.simDate}.xls`,
-    "尚鵬內湖＆南港服務廠｜2026 年度總代理（楊梅本倉）零件採購業績總表",
-    `製表日期：${state.simDate} ｜ 單位：新台幣（元）`,
-    tbl
-  );
+  downloadStyledExcel(`尚鵬雙廠_2026年度總代理零件採購業績總表_${state.simDate}.xls`, "尚鵬內湖＆南港服務廠｜2026 年度總代理（楊梅本倉）零件採購業績總表", `製表日期：${state.simDate} ｜ 單位：新台幣（元）`, tbl);
   showToast("已匯出雙廠美學排版 Excel 總表（.xls）");
 }
 
@@ -1975,46 +2507,13 @@ function exportAestheticPdiExcel() {
   const stageNames = ["① 到車點檢", "② 三禾施工中", "③ 派拖進廠 PDI", "④ 交車/保固卡完成"];
   const tbl = `
     <table>
-      <thead>
-        <tr>
-          <th style="width:100px;">追蹤單號</th>
-          <th style="width:130px;">車型</th>
-          <th style="width:165px;">VIN 車身號碼</th>
-          <th style="width:90px;">點檢人員</th>
-          <th style="width:95px;">到車日期</th>
-          <th style="width:95px;">通知施工</th>
-          <th style="width:95px;">三禾完工</th>
-          <th style="width:130px;">目前進度</th>
-          <th style="width:95px;">追蹤狀態</th>
-          <th style="width:75px;">異常數</th>
-          <th style="width:320px;">外觀異常部位明細</th>
-        </tr>
-      </thead>
+      <thead><tr><th style="width:100px;">追蹤單號</th><th style="width:130px;">車型</th><th style="width:165px;">VIN 車身號碼</th><th style="width:90px;">點檢人員</th><th style="width:95px;">到車日期</th><th style="width:95px;">通知施工</th><th style="width:95px;">三禾完工</th><th style="width:130px;">目前進度</th><th style="width:75px;">異常數</th><th style="width:320px;">外觀異常部位明細</th></tr></thead>
       <tbody>
-        ${state.pdiList.map((p, idx) => `
-          <tr class="${idx % 2 === 1 ? 'row-alt' : ''}">
-            <td style="text-align:center; font-weight:bold;">${p.trackingNo}</td>
-            <td style="font-weight:bold;">${p.model}</td>
-            <td style="text-align:center;">${p.vin}</td>
-            <td style="text-align:center;">${p.pic}</td>
-            <td style="text-align:center;">${p.arrivalDate}</td>
-            <td style="text-align:center;">${p.notifyDate}</td>
-            <td style="text-align:center;">${p.finishDate || '施工中'}</td>
-            <td style="text-align:center;" class="${p.stage >= 2 ? 'row-actual' : 'cell-gold'}">${stageNames[p.stage]}</td>
-            <td style="text-align:center;">${p.archived ? '已封存歸檔' : '追蹤中'}</td>
-            <td style="text-align:center; font-weight:bold;">${p.defects.length}</td>
-            <td>${p.defects.join(" / ")}</td>
-          </tr>
-        `).join("")}
+        ${state.pdiList.map((p, idx) => `<tr class="${idx % 2 === 1 ? 'row-alt' : ''}"><td style="text-align:center; font-weight:bold;">${p.trackingNo}</td><td style="font-weight:bold;">${p.model}</td><td style="text-align:center;">${p.vin}</td><td style="text-align:center;">${p.pic}</td><td style="text-align:center;">${p.arrivalDate}</td><td style="text-align:center;">${p.notifyDate}</td><td style="text-align:center;">${p.finishDate || '施工中'}</td><td style="text-align:center;" class="${p.stage >= 2 ? 'row-actual' : 'cell-gold'}">${stageNames[p.stage]}</td><td style="text-align:center; font-weight:bold;">${p.defects.length}</td><td>${p.defects.join(" / ")}</td></tr>`).join("")}
       </tbody>
     </table>
   `;
-  downloadStyledExcel(
-    `尚鵬內湖廠_新車PDI與三禾施工追蹤台帳_${state.simDate}.xls`,
-    "尚鵬汽車｜新車 PDI 與三禾倉儲外觀施工追蹤台帳",
-    `匯出日期：${state.simDate} ｜ 總車輛數：${state.pdiList.length} 台（含已封存歸檔資料）`,
-    tbl
-  );
+  downloadStyledExcel(`尚鵬內湖廠_新車PDI與三禾施工追蹤台帳_${state.simDate}.xls`, "尚鵬汽車｜新車 PDI 與三禾倉儲外觀施工追蹤台帳", `匯出日期：${state.simDate} ｜ 追蹤車輛總數：${state.pdiList.length} 台`, tbl);
   showToast("已匯出美學排版 PDI 台帳 Excel（.xls）");
 }
 
@@ -2041,18 +2540,16 @@ function importBackupJSON(event) {
         saveState();
         initRender();
         showToast("備份資料已成功還原");
-      } else {
-        showToast("檔案格式不符");
-      }
-    } catch (err) {
-      showToast("讀取備份檔失敗");
-    }
+      } else showToast("檔案格式不符");
+    } catch (err) { showToast("讀取備份檔失敗"); }
   };
   reader.readAsText(file);
 }
 
 function initRender() {
-  switchTab(state.activeTab || "parts");
+  switchTab(state.activeTab || "proj");
+  renderProjects();
+  renderWorkOrders();
   renderDualPlantMatrix();
   render220Analytics();
   renderPdi();
