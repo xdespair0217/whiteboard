@@ -50,8 +50,8 @@
     display: flex; align-items: center; justify-content: center; color: #fff;
     box-shadow: 0 0 18px rgba(34, 211, 238, 0.25); flex-shrink: 0;
   }
-  .brand h1 { font-size: 1.14rem; font-weight: 700; letter-spacing: 0.3px; }
-  .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+  .brand h1 { font-size: 1.14rem; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   /* 五大獨立分頁導覽 */
@@ -97,6 +97,8 @@
   .btn-cyan:hover { background: #0e7490; }
   .btn-amber { background: var(--amber); border-color: #fbbf24; color: #0a0e17; font-weight: 700; }
   .btn-amber:hover { background: #d97706; }
+  .btn-emerald { background: #059669; border-color: var(--emerald); color: #fff; font-weight: 700; }
+  .btn-emerald:hover { background: #047857; }
   .btn-purple { background: #7e22ce; border-color: var(--purple); color: #fff; }
   .btn-purple:hover { background: #6b21a8; }
   .btn-danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
@@ -352,8 +354,11 @@
         </svg>
       </div>
       <div>
-        <h1>尚鵬內湖＆南港服務廠｜廠長營運智能中樞</h1>
-        <p>1O0 特殊專案執行追蹤｜1D0 未結工單紅線稽核｜雙廠總代理採購業績｜PDI 施工排程</p>
+        <h1>
+          尚鵬內湖＆南港服務廠｜廠長營運智能中樞
+          <span class="pill pill-cyan" id="cloudSyncBadge">載入中...</span>
+        </h1>
+        <p>GitHub Pages 雲端共享架構（自動讀取同目錄 data.json）｜匯入 Excel 後一鍵匯出 data.json 覆蓋即可全廠同步</p>
       </div>
     </div>
     <div class="toolbar">
@@ -375,9 +380,14 @@
         <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="handleImport220Excel(event)">
       </label>
 
-      <button type="button" onclick="exportBackupJSON()">下載備份</button>
+      <!-- 核心雲端共享按鈕：下載檔名固定為 data.json -->
+      <button type="button" class="btn-emerald" onclick="exportCloudDataJson()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        匯出雲端 data.json
+      </button>
+
       <label class="file-btn">
-        <span>匯入還原</span>
+        <span>讀取 JSON</span>
         <input type="file" accept=".json" onchange="importBackupJSON(event)">
       </label>
     </div>
@@ -924,7 +934,6 @@
 <script>
 /* ========================================================================
    內建 100% 離線原生理算表解析引擎（支援 .xlsx ZIP/XML、HTML .xls 與 .csv）
-   完全不依賴任何外部 CDN 網址，保養廠內網或斷網環境皆可秒速匯入
    ======================================================================== */
 function colLettersToIndex(letters) {
   let col = 0;
@@ -1060,9 +1069,9 @@ async function parseSpreadsheetToRows(file) {
 }
 
 /* ========================================================================
-   工作台狀態與資料管理
+   工作台狀態與 GitHub Pages 雲端共享（data.json）同步引擎
    ======================================================================== */
-const STORAGE_KEY = "neihu_nangang_offline_v11";
+const STORAGE_KEY = "neihu_nangang_cloud_v12";
 
 const defaultState = {
   activeTab: "proj",
@@ -1070,6 +1079,7 @@ const defaultState = {
   calYear: 2026,
   calMonth: 10,
   selectedReportKey: "neihu_2026-11",
+  lastCloudUpdated: "",
   projReportTitle: "內湖保養廠報表（已預載 1O0_1.xlsx 統計基準，匯入檔案可展開全部 826 台明細）",
   projFilters: { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" },
   projPresetSummary: {
@@ -1162,9 +1172,9 @@ const defaultState = {
   completedMap: {}
 };
 
-let state = loadState();
+let state = loadLocalState();
 
-function loadState() {
+function loadLocalState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
@@ -1180,12 +1190,60 @@ function saveState() {
   }
 }
 
+// 啟動時自動偵測並讀取同目錄下的 ./data.json（GitHub Pages 雲端同步核心）
+async function syncFromCloudDataJson() {
+  const badge = document.getElementById("cloudSyncBadge");
+  if (window.location.protocol === "file:") {
+    badge.textContent = "本機編輯模式（匯入後請按「匯出雲端 data.json」）";
+    badge.className = "pill pill-amber";
+    return;
+  }
+
+  try {
+    const resp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+    if (resp.ok) {
+      const cloudData = await resp.json();
+      if (cloudData && cloudData.plants) {
+        const keepTab = state.activeTab || "proj";
+        state = cloudData;
+        state.activeTab = keepTab;
+        saveState();
+        const ts = cloudData.lastCloudUpdated ? ` (${cloudData.lastCloudUpdated})` : "";
+        badge.textContent = `已同步雲端 data.json${ts}`;
+        badge.className = "pill pill-emerald";
+        return;
+      }
+    }
+    badge.textContent = "尚未偵測到 data.json（顯示本機資料）";
+    badge.className = "pill pill-cyan";
+  } catch (err) {
+    badge.textContent = "本機快取模式";
+    badge.className = "pill pill-cyan";
+  }
+}
+
+function exportCloudDataJson() {
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  state.lastCloudUpdated = stamp;
+  saveState();
+
+  const blob = new Blob([JSON.stringify(state)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "data.json"; // 固定檔名為 data.json，直接覆蓋 GitHub 同目錄檔案即可
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("已下載「data.json」！請直接覆蓋 GitHub 同資料夾內的 data.json 並推送更新");
+}
+
 function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3600);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 4000);
 }
 
 /* ================= 分頁切換 ================= */
@@ -1289,7 +1347,7 @@ async function handleImport1O0Excel(event) {
     renderProjects();
     switchTab("proj");
     const pendingCnt = parsed.filter(x => x.status === "有效").length;
-    showToast(`匯入成功！共 ${parsed.length} 台，其中「尚未執行」${pendingCnt} 台已整理完畢`);
+    showToast(`匯入成功！共 ${parsed.length} 台（未執行 ${pendingCnt} 台）。記得點右上角「匯出雲端 data.json」同步給大家`);
   }
   event.target.value = "";
 }
@@ -2438,7 +2496,7 @@ function saveNewTask() {
   showToast("已新增週期規則");
 }
 
-/* ================= 6. 美學版 Excel (.xls) 匯出與備份 ================= */
+/* ================= 6. 美學版 Excel (.xls) 匯出與還原 ================= */
 function downloadStyledExcel(filename, titleText, subtitleText, tableHtml) {
   const fullHtml = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -2517,17 +2575,6 @@ function exportAestheticPdiExcel() {
   showToast("已匯出美學排版 PDI 台帳 Excel（.xls）");
 }
 
-function exportBackupJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `尚鵬雙廠廠長工作台_備份_${state.simDate}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("完整備份檔已下載");
-}
-
 function importBackupJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -2538,15 +2585,16 @@ function importBackupJSON(event) {
       if (parsed && parsed.plants) {
         state = parsed;
         saveState();
-        initRender();
-        showToast("備份資料已成功還原");
+        renderAllViews();
+        showToast("已成功載入 JSON 資料");
       } else showToast("檔案格式不符");
-    } catch (err) { showToast("讀取備份檔失敗"); }
+    } catch (err) { showToast("讀取 JSON 失敗"); }
   };
   reader.readAsText(file);
+  event.target.value = "";
 }
 
-function initRender() {
+function renderAllViews() {
   switchTab(state.activeTab || "proj");
   renderProjects();
   renderWorkOrders();
@@ -2557,7 +2605,13 @@ function initRender() {
   renderCalendar();
 }
 
-initRender();
+async function initApp() {
+  renderAllViews();
+  await syncFromCloudDataJson();
+  renderAllViews();
+}
+
+initApp();
 </script>
 </body>
 </html>
