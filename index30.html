@@ -284,7 +284,10 @@
     background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px;
     padding: 9px 2px 7px 2px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none;
+    transition: border-color 0.15s, background 0.15s;
   }
+  .cal-day:hover { border-color: var(--border-light); background: #1c283d; }
+  .cal-day.has-tasks:hover { border-color: rgba(34, 211, 238, 0.55); }
   .cal-day.selected { border: 1.5px solid var(--cyan); box-shadow: 0 0 12px rgba(34,211,238,0.25); color: var(--cyan); }
   .dot-row { display: flex; gap: 3px; height: 6px; align-items: center; }
   .dot { width: 5px; height: 5px; border-radius: 50%; }
@@ -296,6 +299,34 @@
     gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
     font-size: 0.75rem; color: var(--muted);
   }
+  .cal-tooltip {
+    position: fixed; z-index: 95; display: none; pointer-events: none;
+    width: 300px; max-width: calc(100vw - 24px);
+    background: #0d1525; border: 1px solid rgba(34, 211, 238, 0.45);
+    border-radius: 12px; padding: 10px 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+    color: var(--text); font-size: 0.78rem;
+  }
+  .cal-tooltip-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid var(--border);
+    font-weight: 700; color: var(--cyan); font-size: 0.81rem;
+  }
+  .cal-tooltip-list { display: flex; flex-direction: column; gap: 7px; }
+  .cal-tooltip-item { display: flex; align-items: flex-start; gap: 7px; line-height: 1.4; }
+  .cal-tooltip-item .dot { margin-top: 5px; flex-shrink: 0; }
+  .cal-tooltip-title { font-weight: 700; color: var(--text); word-break: break-word; }
+  .cal-tooltip-sub { font-size: 0.71rem; color: var(--muted); margin-top: 1px; }
+  .task-filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 12px;
+  }
+  .task-filter-hint {
+    font-size: 0.77rem; color: var(--muted); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .task-date-jump { cursor: pointer; transition: filter 0.15s; }
+  .task-date-jump:hover { filter: brightness(1.18); text-decoration: underline; }
+  .task-item.past-event { opacity: 0.72; }
 
   .pdi-input-box { display: grid; grid-template-columns: 1fr 210px; gap: 12px; margin-bottom: 16px; }
   @media (max-width: 768px) { .pdi-input-box { grid-template-columns: 1fr; } }
@@ -1018,7 +1049,9 @@
           </div>
         </div>
 
-        <div class="progress-box">
+        <div class="task-filter-bar" id="taskFilterBar"></div>
+
+        <div class="progress-box" id="taskProgressBox">
           <div class="progress-top">
             <span style="color:var(--muted);">當日排程與採購節點完成率</span>
             <span style="color:var(--cyan); font-weight:700;" id="taskProgressText">0/0 已完成 (0%)</span>
@@ -1044,7 +1077,7 @@
             </div>
             <div>
               <div class="card-title" id="calMonthTitle">2026 年 11 月</div>
-              <div class="card-sub">點擊日期可切換左側當日應辦檢視</div>
+              <div class="card-sub">滑鼠移至日期可預覽行程｜點擊可切換左側當日檢視</div>
             </div>
           </div>
           <div style="display:flex; gap:6px;">
@@ -1130,6 +1163,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="cal-tooltip" id="calHoverTooltip"></div>
 
 <script>
 /* ========================================================================
@@ -2559,6 +2593,22 @@ function renderPdi() {
 }
 
 /* ================= 5. 廠務行程與週期代辦（含單列直接編輯＋刪除） ================= */
+let taskFilterMode = "TODAY"; // TODAY | specific_event | weekly | monthly_event | procurement_node
+
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getLocalTodayStr() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 function isLastDayOfMonth(dateObj) {
   const test = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + 1);
   return test.getDate() === 1;
@@ -2571,22 +2621,63 @@ function getTasksForDate(dateStr) {
   const isLast = isLastDayOfMonth(dt);
 
   return state.rules.filter(r => {
-    if (r.type === "weekly") return r.weekdays.includes(weekday);
+    if (r.type === "weekly") return Array.isArray(r.weekdays) && r.weekdays.includes(weekday);
     if (r.type === "monthly_event" || r.type === "procurement_node") return r.isLastDay ? isLast : r.monthDay === d;
     if (r.type === "specific_event") return r.specDate === dateStr;
     return false;
   });
 }
 
-function toggleTaskDone(ruleId) {
-  const key = `${state.simDate}_${ruleId}`;
+function getNextOccurrenceDate(rule, fromDateStr) {
+  if (rule.type === "specific_event") return rule.specDate || "";
+  const [y, m, d] = fromDateStr.split("-").map(Number);
+  for (let offset = 0; offset <= 65; offset++) {
+    const dt = new Date(y, m - 1, d + offset);
+    const wd = dt.getDay();
+    const dayNum = dt.getDate();
+    const isLast = isLastDayOfMonth(dt);
+    const matched =
+      (rule.type === "weekly" && Array.isArray(rule.weekdays) && rule.weekdays.includes(wd)) ||
+      ((rule.type === "monthly_event" || rule.type === "procurement_node") && (rule.isLastDay ? isLast : rule.monthDay === dayNum));
+    if (matched) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+    }
+  }
+  return "";
+}
+
+function formatRelativeDayBadge(targetDateStr, refDateStr) {
+  if (!targetDateStr) return "";
+  const [ty, tm, td] = targetDateStr.split("-").map(Number);
+  const [ry, rm, rd] = refDateStr.split("-").map(Number);
+  const diff = Math.round((new Date(ty, tm - 1, td) - new Date(ry, rm - 1, rd)) / 86400000);
+  if (diff === 0) return `<span class="pill pill-emerald">今日</span>`;
+  if (diff === 1) return `<span class="pill pill-cyan">明天</span>`;
+  if (diff > 1) return `<span class="pill pill-cyan">${diff} 天後</span>`;
+  if (diff === -1) return `<span class="pill" style="background:rgba(255,255,255,0.06); color:var(--muted);">昨天</span>`;
+  return `<span class="pill" style="background:rgba(255,255,255,0.06); color:var(--muted);">已過 ${Math.abs(diff)} 天</span>`;
+}
+
+function setTaskFilter(mode) {
+  taskFilterMode = mode;
+  renderTasks();
+}
+
+function toggleTaskDoneForDate(dateStr, ruleId) {
+  const key = `${dateStr}_${ruleId}`;
   state.completedMap[key] = !state.completedMap[key];
   saveState();
   renderTasks();
 }
 
+function toggleTaskDone(ruleId) {
+  toggleTaskDoneForDate(state.simDate, ruleId);
+}
+
 function changeSimDate(val) {
   if (!val) return;
+  hideCalTooltip();
+  taskFilterMode = "TODAY";
   state.simDate = val;
   const [y, m] = val.split("-").map(Number);
   state.calYear = y;
@@ -2616,6 +2707,19 @@ function renderTasks() {
   document.getElementById("taskProgressBar").style.width = `${pct}%`;
   document.getElementById("pill-tasks").textContent = `今日 ${doneCount}/${tasks.length}`;
 
+  const cntSpecific = state.rules.filter(r => r.type === "specific_event").length;
+  const cntWeekly = state.rules.filter(r => r.type === "weekly").length;
+  const cntMonthly = state.rules.filter(r => r.type === "monthly_event").length;
+  const cntProc = state.rules.filter(r => r.type === "procurement_node").length;
+
+  document.getElementById("taskFilterBar").innerHTML = `
+    <span class="f-chip ${taskFilterMode === 'TODAY' ? 'active' : ''}" onclick="setTaskFilter('TODAY')">📅 當日行程 (${tasks.length})</span>
+    <span class="f-chip purple-chip ${taskFilterMode === 'specific_event' ? 'active' : ''}" onclick="setTaskFilter('specific_event')">📌 特定行程 (${cntSpecific})</span>
+    <span class="f-chip ${taskFilterMode === 'weekly' ? 'active' : ''}" onclick="setTaskFilter('weekly')">🔁 每週任務 (${cntWeekly})</span>
+    <span class="f-chip purple-chip ${taskFilterMode === 'monthly_event' ? 'active' : ''}" onclick="setTaskFilter('monthly_event')">🗓️ 每月行程 (${cntMonthly})</span>
+    <span class="f-chip amber-chip ${taskFilterMode === 'procurement_node' ? 'active' : ''}" onclick="setTaskFilter('procurement_node')">📦 採購節點 (${cntProc})</span>
+  `;
+
   const typeBadge = {
     weekly: { label: "每週任務", cls: "pill-cyan" },
     specific_event: { label: "特定行程", cls: "pill-purple" },
@@ -2623,34 +2727,114 @@ function renderTasks() {
     procurement_node: { label: "採購節點", cls: "pill-amber" }
   };
 
+  const progressBox = document.getElementById("taskProgressBox");
   const container = document.getElementById("focusTaskList");
-  if (!tasks.length) {
-    container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">該日無預設週期任務或特定行程。</div>`;
-  } else {
-    container.innerHTML = tasks.map(t => {
-      const isDone = !!state.completedMap[`${state.simDate}_${t.id}`];
-      const badge = typeBadge[t.type] || typeBadge.weekly;
-      return `
-        <div class="task-item ${isDone ? 'done' : ''}">
-          <div class="task-left">
-            <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDone('${t.id}')">${isDone ? '✓' : ''}</div>
-            <div>
-              <div class="task-meta-line">
-                <span class="pill ${badge.cls}">${badge.label}</span>
-                ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${t.tag}</span>` : ''}
-                <span>${t.note || '全天待辦'}</span>
+
+  if (taskFilterMode === "TODAY") {
+    if (progressBox) progressBox.style.display = "block";
+    if (!tasks.length) {
+      container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">該日無預設週期任務或特定行程。</div>`;
+    } else {
+      container.innerHTML = tasks.map(t => {
+        const isDone = !!state.completedMap[`${state.simDate}_${t.id}`];
+        const badge = typeBadge[t.type] || typeBadge.weekly;
+        return `
+          <div class="task-item ${isDone ? 'done' : ''}">
+            <div class="task-left">
+              <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDone('${t.id}')">${isDone ? '✓' : ''}</div>
+              <div>
+                <div class="task-meta-line">
+                  <span class="pill ${badge.cls}">${badge.label}</span>
+                  ${t.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${escapeHtml(t.tag)}</span>` : ''}
+                  <span>${escapeHtml(t.note || '全天待辦')}</span>
+                </div>
+                <div class="task-title">${escapeHtml(t.title)}</div>
               </div>
-              <div class="task-title">${t.title}</div>
+            </div>
+            <div class="task-right">
+              <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDone('${t.id}')">${isDone ? '已完成' : '待執行'}</div>
+              <button type="button" class="btn-sm" onclick="openEditTaskModal('${t.id}')">編輯</button>
+              <button type="button" class="btn-sm btn-danger" onclick="deleteRule('${t.id}')">刪除</button>
             </div>
           </div>
-          <div class="task-right">
-            <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDone('${t.id}')">${isDone ? '已完成' : '待執行'}</div>
-            <button type="button" class="btn-sm" onclick="openEditTaskModal('${t.id}')">編輯</button>
-            <button type="button" class="btn-sm btn-danger" onclick="deleteRule('${t.id}')">刪除</button>
-          </div>
+        `;
+      }).join("");
+    }
+  } else {
+    if (progressBox) progressBox.style.display = "none";
+    const todayRef = getLocalTodayStr();
+    const filtered = state.rules.filter(r => r.type === taskFilterMode);
+    const modeLabel = (typeBadge[taskFilterMode] || { label: "項目" }).label;
+
+    if (!filtered.length) {
+      container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:16px 0;">目前尚未建立任何「${modeLabel}」。</div>`;
+    } else {
+      let rows = [];
+      if (taskFilterMode === "specific_event") {
+        const upcoming = filtered.filter(r => r.specDate && r.specDate >= todayRef).sort((a, b) => a.specDate.localeCompare(b.specDate));
+        const past = filtered.filter(r => r.specDate && r.specDate < todayRef).sort((a, b) => b.specDate.localeCompare(a.specDate));
+        const noDate = filtered.filter(r => !r.specDate);
+        rows = [...upcoming, ...past, ...noDate].map(r => ({ rule: r, targetDate: r.specDate || "" }));
+      } else {
+        rows = filtered
+          .map(r => ({ rule: r, targetDate: getNextOccurrenceDate(r, todayRef) }))
+          .sort((a, b) => (a.targetDate || "9999-99-99").localeCompare(b.targetDate || "9999-99-99"));
+      }
+
+      const hintText = taskFilterMode === "specific_event"
+        ? `共 ${rows.length} 筆特定行程（依近期優先排列｜點擊日期可定位右側日曆）`
+        : `共 ${rows.length} 筆${modeLabel}（依下次執行日排序｜點擊日期可定位右側日曆）`;
+
+      container.innerHTML = `
+        <div class="task-filter-hint">
+          <span>${hintText}</span>
         </div>
+        ${rows.map(({ rule: r, targetDate }) => {
+          const badge = typeBadge[r.type] || typeBadge.weekly;
+          const checkDate = targetDate || state.simDate;
+          const isDone = !!state.completedMap[`${checkDate}_${r.id}`];
+          const isPast = r.type === "specific_event" && targetDate && targetDate < todayRef;
+          let targetWk = "";
+          if (targetDate) {
+            const [ty, tm, td] = targetDate.split("-").map(Number);
+            targetWk = wkNames[new Date(ty, tm - 1, td).getDay()];
+          }
+          const scheduleDesc = r.type === "weekly"
+            ? `每週${(r.weekdays || []).map(w => wkNames[w].replace("週", "")).join("/")}`
+            : (r.type === "monthly_event" || r.type === "procurement_node"
+              ? (r.isLastDay ? "每月月底" : `每月 ${r.monthDay} 號`)
+              : "");
+          const dateJumpHtml = targetDate
+            ? `<span class="pill pill-blue task-date-jump" onclick="changeSimDate('${targetDate}')" title="點擊切換右側日曆並檢視當日">📅 ${r.type === 'specific_event' ? '' : '下次 '}${targetDate} ${targetWk}</span>`
+            : "";
+          const relHtml = targetDate ? formatRelativeDayBadge(targetDate, todayRef) : "";
+
+          return `
+            <div class="task-item ${isDone ? 'done' : ''} ${isPast ? 'past-event' : ''}">
+              <div class="task-left">
+                <div class="task-check ${isDone ? 'checked' : ''}" onclick="toggleTaskDoneForDate('${checkDate}', '${r.id}')">${isDone ? '✓' : ''}</div>
+                <div>
+                  <div class="task-meta-line">
+                    <span class="pill ${badge.cls}">${badge.label}</span>
+                    ${scheduleDesc ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#e5e7eb;">${scheduleDesc}</span>` : ''}
+                    ${dateJumpHtml}
+                    ${relHtml}
+                    ${r.tag ? `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">${escapeHtml(r.tag)}</span>` : ''}
+                    <span>${escapeHtml(r.note || '全天待辦')}</span>
+                  </div>
+                  <div class="task-title">${escapeHtml(r.title)}</div>
+                </div>
+              </div>
+              <div class="task-right">
+                <div class="status-chip ${isDone ? 'done' : 'todo'}" onclick="toggleTaskDoneForDate('${checkDate}', '${r.id}')">${isDone ? '已完成' : '待執行'}</div>
+                <button type="button" class="btn-sm" onclick="openEditTaskModal('${r.id}')">編輯</button>
+                <button type="button" class="btn-sm btn-danger" onclick="deleteRule('${r.id}')">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
       `;
-    }).join("");
+    }
   }
 
   document.getElementById("ruleSummaryList").innerHTML = state.rules.map(r => {
@@ -2658,7 +2842,7 @@ function renderTasks() {
       : (r.type === "specific_event" ? r.specDate : (r.isLastDay ? "每月月底" : `每月${r.monthDay}號`));
     return `
       <span style="background:var(--card-inner); border:1px solid var(--border-light); padding:4px 9px; border-radius:8px; font-size:0.76rem; display:inline-flex; align-items:center; gap:6px;">
-        <strong style="color:var(--cyan);">[${desc}]</strong> ${r.title}
+        <strong style="color:var(--cyan);">[${desc}]</strong> ${escapeHtml(r.title)}
         <span style="cursor:pointer; color:#93c5fd;" onclick="openEditTaskModal('${r.id}')" title="編輯">✎</span>
         <span style="cursor:pointer; color:#f87171;" onclick="deleteRule('${r.id}')" title="刪除">✕</span>
       </span>
@@ -2678,11 +2862,85 @@ function deleteRule(id) {
 }
 
 function shiftMonth(delta) {
+  hideCalTooltip();
   state.calMonth += delta;
   if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
   if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
   renderCalendar();
 }
+
+function showCalTooltip(event, dateStr) {
+  if (window.matchMedia && window.matchMedia("(hover: none)").matches) return;
+  const tip = document.getElementById("calHoverTooltip");
+  if (!tip) return;
+  const dayTasks = getTasksForDate(dateStr);
+  if (!dayTasks.length) {
+    tip.style.display = "none";
+    return;
+  }
+
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const wkNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+  const wk = wkNames[new Date(y, m - 1, d).getDay()];
+
+  const metaMap = {
+    weekly: { label: "每週任務", dot: "dot-cyan" },
+    specific_event: { label: "特定行程", dot: "dot-purple" },
+    monthly_event: { label: "每月行程", dot: "dot-purple" },
+    procurement_node: { label: "採購節點", dot: "dot-amber" }
+  };
+
+  tip.innerHTML = `
+    <div class="cal-tooltip-head">
+      <span>${dateStr} ${wk}</span>
+      <span style="font-size:0.72rem; color:var(--muted);">${dayTasks.length} 項排程</span>
+    </div>
+    <div class="cal-tooltip-list">
+      ${dayTasks.map(t => {
+        const meta = metaMap[t.type] || metaMap.weekly;
+        const isDone = !!state.completedMap[`${dateStr}_${t.id}`];
+        const subParts = [meta.label];
+        if (t.tag) subParts.push(t.tag);
+        if (t.note) subParts.push(t.note);
+        return `
+          <div class="cal-tooltip-item">
+            <span class="dot ${meta.dot}"></span>
+            <div style="min-width:0; flex:1;">
+              <div class="cal-tooltip-title" style="${isDone ? 'color:var(--muted); text-decoration:line-through;' : ''}">
+                ${isDone ? '<span style="color:var(--emerald); margin-right:4px;">✓</span>' : ''}${escapeHtml(t.title)}
+              </div>
+              <div class="cal-tooltip-sub">${escapeHtml(subParts.join(" · "))}</div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  tip.style.display = "block";
+  const rect = event.currentTarget.getBoundingClientRect();
+  const tipW = tip.offsetWidth;
+  const tipH = tip.offsetHeight;
+  const pad = 12;
+
+  let left = rect.left + rect.width / 2 - tipW / 2;
+  if (left + tipW > window.innerWidth - pad) left = window.innerWidth - tipW - pad;
+  if (left < pad) left = pad;
+
+  let top = rect.top - tipH - 10;
+  if (top < pad) top = rect.bottom + 10;
+  if (top + tipH > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - tipH - pad);
+
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+}
+
+function hideCalTooltip() {
+  const tip = document.getElementById("calHoverTooltip");
+  if (tip) tip.style.display = "none";
+}
+
+window.addEventListener("scroll", hideCalTooltip, { passive: true });
 
 function renderCalendar() {
   const y = state.calYear, m = state.calMonth;
@@ -2702,9 +2960,10 @@ function renderCalendar() {
     const hasEvent = dayTasks.some(t => t.type === "specific_event" || t.type === "monthly_event");
     const hasProc = dayTasks.some(t => t.type === "procurement_node");
     const isSel = dateStr === state.simDate;
+    const hasAny = dayTasks.length > 0;
 
     html += `
-      <div class="cal-day ${isSel ? 'selected' : ''}" onclick="changeSimDate('${dateStr}')">
+      <div class="cal-day ${isSel ? 'selected' : ''} ${hasAny ? 'has-tasks' : ''}" onclick="changeSimDate('${dateStr}')" onmouseenter="showCalTooltip(event, '${dateStr}')" onmouseleave="hideCalTooltip()">
         <span>${d}</span>
         <div class="dot-row">
           ${hasWeekly ? '<span class="dot dot-cyan"></span>' : ''}
