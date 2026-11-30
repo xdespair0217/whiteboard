@@ -374,7 +374,7 @@
           尚鵬內湖＆南港服務廠｜廠長營運智能中樞
           <span class="pill pill-cyan" id="cloudSyncBadge">載入中...</span>
         </h1>
-        <p>極速按需渲染架構（已啟用分頁懶載入與 2026/11 專案排除料號過濾）｜匯入 Excel 後匯出 data.json 覆蓋即可全廠同步</p>
+        <p>極速按需渲染架構（已啟用分頁懶載入與 2026/10 專案排除料號過濾）｜匯入 Excel 後匯出 data.json 覆蓋即可全廠同步</p>
       </div>
     </div>
     <div class="toolbar">
@@ -692,7 +692,7 @@
               雙廠指導採購業績總表（總代理：楊梅本倉）
               <span class="pill pill-amber">尚鵬內湖 ＋ 尚鵬南港</span>
             </div>
-            <div class="card-sub">依「發票日」歸屬月份；自 2026/11 起已自動剔除 25 項召回/專案不列入業績料號</div>
+            <div class="card-sub">依「發票日」歸屬月份；自 2026/10 起已自動剔除 25 項召回/專案不列入業績料號</div>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -740,7 +740,7 @@
           </div>
           <div>
             <div class="card-title">
-              發票入庫明細廠商與品牌比較分析（含 2026/11 專案排除料號稽核）
+              發票入庫明細廠商與品牌比較分析（含 2026/10 專案排除料號稽核）
               <span class="pill pill-cyan" id="analysisScopeBadge">尚鵬內湖｜2026-11</span>
             </div>
             <div class="card-sub" id="analysisSummaryLine">載入中...</div>
@@ -752,11 +752,11 @@
         </div>
       </div>
 
-      <!-- 2026/11 起不列入採購業績料號明細與稽核面板 -->
+      <!-- 2026/10 起不列入採購業績料號明細與稽核面板 -->
       <div class="excl-box">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <span style="font-weight:700; font-size:0.9rem; color:#fca5a5;">🚫 2026/11 當月起不列入採購業績之指定料號（共 <span id="exclRuleCount">25</span> 項）</span>
+            <span style="font-weight:700; font-size:0.9rem; color:#fca5a5;">🚫 2026/10 當月起不列入採購業績之指定料號（共 <span id="exclRuleCount">25</span> 項）</span>
             <span class="pill pill-danger" id="exclDeductedBadge" style="margin-left:6px;">本期已自動剔除：NT$ 0（0 筆）</span>
           </div>
           <div style="display:flex; gap:6px;">
@@ -1139,7 +1139,7 @@ function normalizeDateToYM(rawVal) {
 }
 
 /* ========================================================================
-   自 2026/11 當月起不列入當月採購業績之料號清單（預設 25 項，可隨時擴充）
+   自 2026/10 當月起不列入當月採購業績之料號清單（預設 25 項，可隨時擴充）
    ======================================================================== */
 const DEFAULT_EXCLUDED_PARTS_2026_11 = [
   { partNo: "9848011880", name: "六角鎖—左後", model: "5008(P74) HYBRID" },
@@ -2062,7 +2062,7 @@ function exportAestheticWoExcel() {
   showToast("已匯出未結工單美學 Excel（.xls）");
 }
 
-/* ================= 3. 220_*.xlsx 匯入引擎（發票日優先 ＋ 2026/11起 25項料號自動剔除） ================= */
+/* ================= 3. 220_*.xlsx 匯入引擎（發票日優先 ＋ 2026/10起 25項料號自動剔除） ================= */
 function findColIndexByAliases(headers, aliases) {
   for (const alias of aliases) {
     const exact = headers.indexOf(alias);
@@ -2093,7 +2093,7 @@ function addExcludedPart() {
   document.getElementById("newExclDescInput").value = "";
   saveState(true);
   render220Analytics();
-  showToast(`已將料號 ${rawPart} 加入 2026/11 起排除清單（重新匯入 220 報表即可套用）`);
+  showToast(`已將料號 ${rawPart} 加入 2026/10 起排除清單（重新匯入 220 報表即可套用）`);
 }
 
 function removeExcludedPart(partNo) {
@@ -2191,7 +2191,7 @@ async function handleImport220Excel(event) {
           hqRawNetTotal += rawAmt;
 
           const effectiveYM = rowYM || fallbackYM || state.simDate.slice(0, 7);
-          const isExcludedByRule = effectiveYM >= "2026-11" && rawPart && exclSet.has(rawPart);
+          const isExcludedByRule = effectiveYM >= "2026-10" && rawPart && exclSet.has(rawPart);
 
           if (isExcludedByRule) {
             hqExcludedAmt += rawAmt;
@@ -2286,7 +2286,7 @@ function render220Analytics() {
   document.getElementById("hqNetBadge").textContent = `計入業績淨額 NT$ ${rep.hqNetTotal.toLocaleString()}`;
   document.getElementById("extVendorBadge").textContent = `外部廠商合計 NT$ ${rep.extNetTotal.toLocaleString()}`;
 
-  // 渲染 2026/11 排除料號清單與本期剔除明細
+  // 渲染 2026/10 排除料號清單與本期剔除明細
   const exclList = state.excludedParts202611 || [];
   document.getElementById("exclRuleCount").textContent = exclList.length;
   document.getElementById("exclDeductedBadge").textContent = `本期已自動剔除：NT$ ${exclAmt.toLocaleString()}（${exclCnt} 筆）`;
@@ -2298,9 +2298,9 @@ function render220Analytics() {
       ${matchedItems.map(m => `<span class="pill pill-danger" style="margin:2px 4px 2px 0;">${m.partNo} ${m.name} (${m.count}筆 / NT$ ${m.amount.toLocaleString()})</span>`).join("")}
     `;
   } else {
-    document.getElementById("exclMatchedSummary").textContent = rep.ym >= "2026-11"
+    document.getElementById("exclMatchedSummary").textContent = rep.ym >= "2026-10"
       ? "本期報表中未發現需剔除之 25 項專案料號（或尚未重新匯入含「零件號碼」與「發票日」的 220 明細檔）。"
-      : "此報表月份早於 2026-11，依公司規定不套用排除規則。";
+      : "此報表月份早於 2026-10，依公司規定不套用排除規則。";
   }
 
   document.getElementById("exclPartTagsBox").innerHTML = exclList.map(item => `
@@ -3074,7 +3074,7 @@ function exportAestheticDualPlantExcel() {
       </tbody>
     </table>
   `;
-  downloadStyledExcel(`尚鵬雙廠_2026年度總代理零件採購業績總表_${state.simDate}.xls`, "尚鵬內湖＆南港服務廠｜2026 年度總代理（楊梅本倉）零件採購業績總表", `製表日期：${state.simDate} ｜ 單位：新台幣（元）｜ 2026/11起已自動剔除不列業績專案料號`, tbl);
+  downloadStyledExcel(`尚鵬雙廠_2026年度總代理零件採購業績總表_${state.simDate}.xls`, "尚鵬內湖＆南港服務廠｜2026 年度總代理（楊梅本倉）零件採購業績總表", `製表日期：${state.simDate} ｜ 單位：新台幣（元）｜ 2026/10起已自動剔除不列業績專案料號`, tbl);
   showToast("已匯出雙廠美學排版 Excel 總表（.xls）");
 }
 
