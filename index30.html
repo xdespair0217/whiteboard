@@ -371,6 +371,95 @@
     border: 1px solid var(--border-light); display: block; margin: 0 auto;
     background: #000;
   }
+
+  /* PDI 長條列表模式（高密度直覺檢視） */
+  .pdi-strip-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--card-inner);
+  }
+  .pdi-strip-table { min-width: 1240px; display: flex; flex-direction: column; }
+  .pdi-strip-head, .pdi-strip-row {
+    display: grid;
+    grid-template-columns: minmax(215px, 1.35fr) 108px 158px 118px 92px minmax(410px, 1.9fr) 128px;
+    align-items: center; gap: 10px; padding: 8px 12px;
+  }
+  .pdi-strip-head {
+    background: #0d1320; color: var(--muted); font-size: 0.75rem; font-weight: 700;
+    border-bottom: 1px solid var(--border-light); position: sticky; top: 0; z-index: 3;
+  }
+  .pdi-strip-row {
+    border-bottom: 1px solid var(--border); font-size: 0.8rem;
+    transition: background-color 0.12s;
+  }
+  .pdi-strip-row:last-child { border-bottom: none; }
+  .pdi-strip-row:hover { background: rgba(255, 255, 255, 0.03); }
+  .pdi-strip-row.archived-row { background: rgba(168, 85, 247, 0.06); }
+  .pdi-strip-row.needs-inform-row {
+    background: rgba(34, 211, 238, 0.06);
+    box-shadow: inset 3px 0 0 var(--cyan);
+  }
+  .pdi-strip-wo { display: flex; align-items: center; gap: 4px; }
+  .pdi-strip-wo input {
+    padding: 4px 7px; font-size: 0.76rem; font-weight: 600; border-radius: 6px; min-width: 0;
+  }
+  .pdi-strip-wo.has-wo input { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+  .pdi-defect-trigger {
+    display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    padding: 4px 8px; border-radius: 7px; cursor: pointer;
+    background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d; font-size: 0.74rem; font-weight: 700; width: 100%;
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  .pdi-defect-trigger:hover { border-color: #fbbf24; background: rgba(245, 158, 11, 0.25); }
+  .pdi-defect-trigger small { font-size: 0.66rem; color: #fde68a; font-weight: 500; }
+  .pdi-mini-photos { display: flex; gap: 5px; align-items: center; }
+  .pdi-mini-slot {
+    position: relative; width: 38px; height: 38px; border-radius: 7px;
+    background: var(--bg); border: 1.5px dashed var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 700; color: var(--muted);
+    cursor: pointer; overflow: hidden; flex-shrink: 0; outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s;
+  }
+  .pdi-mini-slot:hover, .pdi-mini-slot.drag-over { border-color: var(--cyan); color: #fff; background: rgba(34,211,238,0.1); }
+  .pdi-mini-slot:focus, .pdi-mini-slot.armed { border-style: solid; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34,211,238,0.28); color: #a5f3fc; }
+  .pdi-mini-slot.has-photo { border-style: solid; border-color: rgba(34, 211, 238, 0.5); }
+  .pdi-mini-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pdi-mini-del {
+    position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%;
+    background: rgba(10,14,23,0.86); color: #fca5a5; border: none; padding: 0;
+    font-size: 0.58rem; display: none; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .pdi-mini-slot.has-photo:hover .pdi-mini-del { display: flex; }
+  .pdi-strip-pills {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+  }
+  .s-pill-btn {
+    background: var(--bg); border: 1px solid var(--border-light); border-radius: 7px;
+    padding: 4px 2px; text-align: center; cursor: pointer; user-select: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 40px; font-size: 0.68rem; font-weight: 700; color: var(--muted);
+    transition: border-color 0.12s, background-color 0.12s, color 0.12s;
+  }
+  .s-pill-btn:hover { border-color: var(--cyan); color: #fff; }
+  .s-pill-btn small { font-size: 0.61rem; font-weight: 500; opacity: 0.85; line-height: 1.15; margin-top: 1px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-pill-btn.done { background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7; }
+  .s-pill-btn.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.55); color: #fde047; }
+  .s-pill-btn.alert { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; box-shadow: 0 0 0 1px rgba(34,211,238,0.25); }
+  .s-pill-btn.loc-neihu { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; }
+  .s-pill-btn.loc-sanhe { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.5); color: #fde047; }
+  .s-pill-btn.arrived { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; }
+  .pdi-float-tip {
+    position: fixed; z-index: 140; pointer-events: none; display: none;
+    background: #0d1424; border: 1px solid var(--cyan); border-radius: 11px;
+    padding: 10px 12px; max-width: 380px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  }
+  .pdi-float-photo {
+    position: fixed; z-index: 145; pointer-events: none; display: none;
+    background: #0d1424; border: 1px solid var(--cyan); border-radius: 11px;
+    padding: 6px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  }
+  .pdi-float-photo img { max-width: 280px; max-height: 240px; border-radius: 7px; display: block; }
   .brand-badge {
     display: inline-flex; align-items: center; font-size: 0.71rem; font-weight: 800;
     padding: 1px 7px; border-radius: 6px; letter-spacing: 0.4px; vertical-align: middle;
@@ -968,22 +1057,25 @@
         <button type="button" class="btn-cyan" style="height:100%; justify-content:center;" onclick="parseAndAddPdi()">智能解析並自動排程</button>
       </div>
 
-      <!-- 檢視篩選列與搜尋欄 -->
+      <!-- 檢視篩選列、版面切換與搜尋欄 -->
       <div class="filter-row" style="margin-bottom:14px; justify-content:space-between; gap:10px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
           <span class="filter-label">檢視清單：</span>
           <span class="f-chip active" data-pdiview="ACTIVE" onclick="setPdiViewMode('ACTIVE')">🔧 進行中車輛 (<span id="pdiTabActiveNum">0</span>)</span>
           <span class="f-chip purple-chip" data-pdiview="ARCHIVED" onclick="setPdiViewMode('ARCHIVED')">📦 已封存歷史紀錄 (<span id="pdiTabArchivedNum">0</span>)</span>
           <span class="f-chip" data-pdiview="ALL" onclick="setPdiViewMode('ALL')">📋 全部車輛 (<span id="pdiTabAllNum">0</span>)</span>
+          <span style="color:var(--border-light); margin:0 2px;">|</span>
+          <span class="f-chip active" data-pdilayout="LIST" onclick="setPdiLayoutMode('LIST')">☰ 長條列表</span>
+          <span class="f-chip" data-pdilayout="CARD" onclick="setPdiLayoutMode('CARD')">▦ 卡片檢視</span>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:1; justify-content:flex-end; min-width:240px;">
-          <input type="text" id="pdiSearchInput" style="max-width:360px; min-width:220px; padding:6px 11px; font-size:0.82rem;" placeholder="🔍 搜尋單號、VIN、工單、車型、營業所、業代或狀態..." oninput="debouncedPdiSearch(this.value)">
+          <input type="text" id="pdiSearchInput" style="max-width:340px; min-width:210px; padding:6px 11px; font-size:0.82rem;" placeholder="🔍 搜尋單號、VIN、工單、車型、營業所、業代或狀態..." oninput="debouncedPdiSearch(this.value)">
           <span class="pill pill-cyan" id="pdiSearchCountBadge" style="display:none;">符合 0 台</span>
           <button type="button" class="btn-sm" id="pdiSearchClearBtn" style="display:none;" onclick="clearPdiSearch()">清除</button>
         </div>
       </div>
 
-      <div class="pdi-list" id="pdiList"></div>
+      <div id="pdiList"></div>
     </div>
   </div>
 
@@ -1121,18 +1213,73 @@
   </div>
 </div>
 
-<!-- 修改 PDI 到車 / 通知 / 告知做完等時間彈窗 -->
+<!-- 編輯 PDI 整車完整資料與時間彈窗 -->
 <div class="modal-backdrop" id="pdiDateModal" onclick="if(event.target===this)closePdiDateModal()">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal" style="max-width:640px; max-height:90vh; overflow-y:auto;">
     <div class="card-header" style="margin-bottom:12px;">
       <div>
-        <div class="card-title" id="pdiDateModalTitle">修改車輛時間紀錄</div>
-        <div class="card-sub" id="pdiDateModalSub">可直接輸入日期/時間（如 2026/12/05 或 12/05 14:30），或用右側月曆快速挑選</div>
+        <div class="card-title" id="pdiDateModalTitle">編輯車輛完整資料</div>
+        <div class="card-sub" id="pdiDateModalSub">可修改單號、VIN、品牌、車型、營業所、瑕疵項目與所有時間（輸入 17 碼 VIN 會自動帶出後 8 碼與品牌）</div>
       </div>
       <button type="button" class="btn-sm" onclick="closePdiDateModal()">✕</button>
     </div>
 
-    <div class="form-group">
+    <div style="font-size:0.76rem; font-weight:700; color:var(--cyan); margin-bottom:8px;">一、車輛識別與基本資料</div>
+    <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px;">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>後 8 碼單號（trackingNo）</label>
+        <input type="text" id="pdiEditTrackingNo" placeholder="例如：TW260231" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>完整 17 碼 VIN 車身號碼</label>
+        <input type="text" id="pdiEditVin" placeholder="貼上 17 碼 VIN 會自動補齊後 8 碼與品牌" oninput="onEditVinInput(this.value)" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>品牌歸類</label>
+        <select id="pdiEditBrand">
+          <option value="">未分類</option>
+          <option value="JEEP">JEEP</option>
+          <option value="PEUGEOT">PEUGEOT</option>
+          <option value="CITROËN">CITROËN</option>
+          <option value="ALFA ROMEO">ALFA ROMEO</option>
+          <option value="FIAT">FIAT</option>
+          <option value="OPEL">OPEL</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>車型名稱</label>
+        <input type="text" id="pdiEditModel" placeholder="例如：WRANGLER RUBICON" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>所屬營業所（如 內湖 / 北基 / 松江）</label>
+        <input type="text" id="pdiEditOffice" placeholder="如 內湖、北基、松江" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>點檢 / 業代人員</label>
+        <input type="text" id="pdiEditPic" placeholder="如 劉政維" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>廠內工單號碼</label>
+        <input type="text" id="pdiEditWorkOrder" placeholder="如 W26120088（填寫即自動已開單）" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>車輛目前位置</label>
+        <select id="pdiEditLocation">
+          <option value="三禾">📍 車在三禾</option>
+          <option value="內湖">🏢 車在內湖</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border); margin:10px 0; padding-top:10px; font-size:0.76rem; font-weight:700; color:#fbbf24;">二、外觀瑕疵項目明細（每行一項，可自由修改或增刪）</div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <textarea id="pdiEditDefects" style="min-height:82px; font-size:0.82rem;" placeholder="每行輸入一項，例如：
+1.右前門漆粒
+2.引擎蓋刮痕"></textarea>
+    </div>
+
+    <div style="border-top:1px solid var(--border); margin:10px 0; padding-top:10px; font-size:0.76rem; font-weight:700; color:var(--emerald);">三、各階段時間紀錄（支援日期或日期＋時間，右側可月曆快選）</div>
+    <div class="form-group" style="margin-bottom:8px;">
       <label>① 到車時間（arrivalDate）</label>
       <div class="date-input-row">
         <input type="text" id="pdiEditArrival" placeholder="例如：2026/12/05 或 2026/12/05 10:30" onkeydown="if(event.key==='Enter')savePdiDates()">
@@ -1140,7 +1287,7 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <div class="form-group" style="margin-bottom:8px;">
       <label>③ 通知三禾施工時間（notifyDate，清空即取消已通知）</label>
       <div class="date-input-row">
         <input type="text" id="pdiEditNotify" placeholder="例如：12/05 或 12/05 14:00" onkeydown="if(event.key==='Enter')savePdiDates()">
@@ -1148,7 +1295,7 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <div class="form-group" style="margin-bottom:8px;">
       <label>④ 告知做完時間（informedDate，清空即取消已告知）</label>
       <div class="date-input-row">
         <input type="text" id="pdiEditInformed" placeholder="例如：12/07 或 12/07 16:30" onkeydown="if(event.key==='Enter')savePdiDates()">
@@ -1156,34 +1303,24 @@
       </div>
     </div>
 
-    <div style="border-top:1px solid var(--border); margin:12px 0; padding-top:10px; font-size:0.76rem; color:var(--muted);">其他節點時間與營業所微調（選填）：</div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>所屬營業所（如 內湖 / 北基 / 南港）</label>
-        <input type="text" id="pdiEditOffice" placeholder="如 內湖、北基、南港" onkeydown="if(event.key==='Enter')savePdiDates()">
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <label>點檢 / 業代人員</label>
-        <input type="text" id="pdiEditPic" placeholder="如 劉政維" onkeydown="if(event.key==='Enter')savePdiDates()">
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px;">
+      <div class="form-group" style="margin-bottom:6px;">
         <label>② 開單日期</label>
         <input type="text" id="pdiEditOpened" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
       </div>
-      <div class="form-group" style="margin-bottom:8px;">
+      <div class="form-group" style="margin-bottom:6px;">
         <label>三禾完工時間</label>
         <input type="text" id="pdiEditFinish" placeholder="如 12/07" onkeydown="if(event.key==='Enter')savePdiDates()">
       </div>
-      <div class="form-group" style="margin-bottom:8px;">
+      <div class="form-group" style="margin-bottom:6px;">
         <label>CIF 開立時間</label>
         <input type="text" id="pdiEditCif" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
       </div>
-      <div class="form-group" style="margin-bottom:8px;">
+      <div class="form-group" style="margin-bottom:6px;">
         <label>保固寫完時間</label>
         <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
       </div>
-      <div class="form-group" style="margin-bottom:8px;">
+      <div class="form-group" style="margin-bottom:6px;">
         <label>電腦已讀時間</label>
         <input type="text" id="pdiEditComputerRead" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
       </div>
@@ -1191,7 +1328,7 @@
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button type="button" onclick="closePdiDateModal()">取消</button>
-      <button type="button" class="btn-cyan" onclick="savePdiDates()">儲存時間修正</button>
+      <button type="button" class="btn-cyan" onclick="savePdiDates()">儲存全部修改</button>
     </div>
   </div>
 </div>
@@ -1214,8 +1351,13 @@
   </div>
 </div>
 
-<!-- 隱藏的共用照片選檔輸入框 -->
+<!-- 隱藏的共用照片選檔輸入框與懸浮預覽層 -->
 <input type="file" id="pdiPhotoFileInput" accept="image/*" style="display:none;" onchange="handlePdiPhotoFileChange(event)">
+<div class="pdi-float-tip" id="pdiFloatDefectTip"></div>
+<div class="pdi-float-photo" id="pdiFloatPhotoTip">
+  <img id="pdiFloatPhotoImg" alt="照片預覽">
+  <div id="pdiFloatPhotoCaption" style="font-size:0.71rem; color:var(--muted); margin-top:4px; text-align:center;"></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -1424,6 +1566,7 @@ const defaultState = {
   selectedReportKey: "neihu_2026-11",
   lastCloudUpdated: "",
   pdiViewMode: "ACTIVE",
+  pdiLayoutMode: "LIST",
   excludedParts202611: JSON.parse(JSON.stringify(DEFAULT_EXCLUDED_PARTS_2026_11)),
   projReportTitle: "內湖保養廠報表（已預載 1O0_1.xlsx 統計基準，匯入檔案可展開全部 826 台明細）",
   projFilters: { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" },
@@ -3161,6 +3304,82 @@ function setPdiViewMode(mode) {
   renderPdi();
 }
 
+function setPdiLayoutMode(layout) {
+  state.pdiLayoutMode = layout === "CARD" ? "CARD" : "LIST";
+  hidePdiDefectTip();
+  hidePdiPhotoTip();
+  saveState();
+  renderPdi();
+}
+
+function positionFloatingBox(boxEl, clientX, clientY) {
+  if (!boxEl) return;
+  const pad = 14;
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 800;
+  const bw = boxEl.offsetWidth || 300;
+  const bh = boxEl.offsetHeight || 180;
+  let left = clientX + pad;
+  let top = clientY + pad;
+  if (left + bw + 12 > vw) left = Math.max(10, clientX - bw - pad);
+  if (top + bh + 12 > vh) top = Math.max(10, vh - bh - 12);
+  boxEl.style.left = left + "px";
+  boxEl.style.top = top + "px";
+}
+
+function showPdiDefectTip(event, id) {
+  const item = state.pdiList.find(p => p.id === id);
+  const tip = document.getElementById("pdiFloatDefectTip");
+  if (!item || !tip) return;
+  const brandPrefix = item.brand ? `[${item.brand}] ` : "";
+  const defectsHtml = (item.defects && item.defects.length)
+    ? item.defects.map(d => `<span class="defect-tag">${escapePdiHtml(d)}</span>`).join("")
+    : `<span style="color:var(--muted); font-size:0.76rem;">無瑕疵紀錄</span>`;
+  tip.innerHTML = `
+    <div style="font-size:0.78rem; font-weight:700; color:var(--cyan); margin-bottom:6px;">
+      ${escapePdiHtml(item.trackingNo)} ｜ ${escapePdiHtml(brandPrefix + item.model)}（共 ${(item.defects || []).length} 項）
+    </div>
+    <div class="defect-tags">${defectsHtml}</div>
+    <div style="font-size:0.68rem; color:var(--muted); margin-top:6px;">點擊可直接編輯瑕疵明細</div>
+  `;
+  tip.style.display = "block";
+  positionFloatingBox(tip, event.clientX, event.clientY);
+}
+
+function movePdiDefectTip(event) {
+  const tip = document.getElementById("pdiFloatDefectTip");
+  if (tip && tip.style.display === "block") {
+    positionFloatingBox(tip, event.clientX, event.clientY);
+  }
+}
+
+function hidePdiDefectTip() {
+  const tip = document.getElementById("pdiFloatDefectTip");
+  if (tip) tip.style.display = "none";
+}
+
+function showPdiPhotoTip(event, id, slotIdx) {
+  const item = state.pdiList.find(p => p.id === id);
+  const tip = document.getElementById("pdiFloatPhotoTip");
+  if (!item || !item.photos || !item.photos[slotIdx] || !tip) return;
+  document.getElementById("pdiFloatPhotoImg").src = item.photos[slotIdx];
+  document.getElementById("pdiFloatPhotoCaption").textContent = `${item.trackingNo} ｜ 照片 ${slotIdx + 1}（點擊開大圖）`;
+  tip.style.display = "block";
+  positionFloatingBox(tip, event.clientX, event.clientY);
+}
+
+function movePdiPhotoTip(event) {
+  const tip = document.getElementById("pdiFloatPhotoTip");
+  if (tip && tip.style.display === "block") {
+    positionFloatingBox(tip, event.clientX, event.clientY);
+  }
+}
+
+function hidePdiPhotoTip() {
+  const tip = document.getElementById("pdiFloatPhotoTip");
+  if (tip) tip.style.display = "none";
+}
+
 function toggleArchivePdi(id) {
   const item = state.pdiList.find(p => p.id === id);
   if (!item) return;
@@ -3701,7 +3920,7 @@ function armPdiPhotoSlot(id, slotIdx, el) {
     return;
   }
   activePdiPhotoSlot = { id, slotIdx };
-  document.querySelectorAll(".pdi-photo-slot.armed").forEach(n => n.classList.remove("armed"));
+  document.querySelectorAll(".pdi-photo-slot.armed, .pdi-mini-slot.armed").forEach(n => n.classList.remove("armed"));
   if (el) {
     el.classList.add("armed");
     el.focus();
@@ -3839,13 +4058,41 @@ function applyPickerDate(inputId, isoVal, includeYear) {
   }
 }
 
+function onEditVinInput(rawVin) {
+  const cleaned = String(rawVin || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (cleaned.length === 17 && /^[A-HJ-NPR-Z0-9]{17}$/.test(cleaned)) {
+    const trackEl = document.getElementById("pdiEditTrackingNo");
+    if (trackEl && (!trackEl.value.trim() || trackEl.value.trim() === "單號待補")) {
+      trackEl.value = cleaned.slice(-8);
+    }
+    const brandEl = document.getElementById("pdiEditBrand");
+    const wmiBrand = detectBrandFromVin(cleaned);
+    if (brandEl && wmiBrand) {
+      brandEl.value = wmiBrand;
+    }
+  }
+}
+
 function openPdiDateModal(id, focusField) {
   const item = state.pdiList.find(p => p.id === id);
   if (!item) return;
+  hidePdiDefectTip();
+  hidePdiPhotoTip();
   editingPdiDateId = id;
   const brandPrefix = item.brand ? `[${item.brand}] ` : "";
-  document.getElementById("pdiDateModalTitle").textContent = `修改時間紀錄｜${item.trackingNo}`;
-  document.getElementById("pdiDateModalSub").textContent = `${brandPrefix}${item.model} — 可輸入日期或日期＋時間（如 12/05 14:30），或用右側月曆挑選`;
+  document.getElementById("pdiDateModalTitle").textContent = `編輯車輛完整資料｜${item.trackingNo}`;
+  document.getElementById("pdiDateModalSub").textContent = `${brandPrefix}${item.model} — 所有欄位皆可自由修改（貼入 17 碼 VIN 會自動補齊後 8 碼與品牌）`;
+
+  document.getElementById("pdiEditTrackingNo").value = item.trackingNo === "單號待補" ? "" : (item.trackingNo || "");
+  const isPlaceholderVin = !item.vin || item.vin === "待完工回報補登" || item.vin === "未附完整VIN" || item.vin === "待補完整VIN";
+  document.getElementById("pdiEditVin").value = isPlaceholderVin ? "" : item.vin;
+  document.getElementById("pdiEditBrand").value = item.brand || "";
+  document.getElementById("pdiEditModel").value = item.model || "";
+  document.getElementById("pdiEditOffice").value = item.salesOffice || "";
+  document.getElementById("pdiEditPic").value = item.pic || "";
+  document.getElementById("pdiEditWorkOrder").value = item.workOrderNo || "";
+  document.getElementById("pdiEditLocation").value = item.vehicleLocation === "內湖" ? "內湖" : "三禾";
+  document.getElementById("pdiEditDefects").value = Array.isArray(item.defects) ? item.defects.join("\n") : "";
 
   document.getElementById("pdiEditArrival").value = item.arrivalDate || "";
   document.getElementById("pdiEditArrivalPicker").value = toIsoDateValue(item.arrivalDate);
@@ -3853,8 +4100,6 @@ function openPdiDateModal(id, focusField) {
   document.getElementById("pdiEditNotifyPicker").value = toIsoDateValue(item.notifyDate);
   document.getElementById("pdiEditInformed").value = item.informedDate || "";
   document.getElementById("pdiEditInformedPicker").value = toIsoDateValue(item.informedDate);
-  document.getElementById("pdiEditOffice").value = item.salesOffice || "";
-  document.getElementById("pdiEditPic").value = item.pic || "";
   document.getElementById("pdiEditOpened").value = item.openedDate || "";
   document.getElementById("pdiEditFinish").value = item.finishDate || "";
   document.getElementById("pdiEditCif").value = item.cifDate || "";
@@ -3864,21 +4109,30 @@ function openPdiDateModal(id, focusField) {
   document.getElementById("pdiDateModal").classList.add("open");
 
   const focusMap = {
+    trackingNo: "pdiEditTrackingNo",
+    vin: "pdiEditVin",
+    brand: "pdiEditBrand",
+    model: "pdiEditModel",
+    office: "pdiEditOffice",
+    pic: "pdiEditPic",
+    workOrder: "pdiEditWorkOrder",
+    defects: "pdiEditDefects",
     arrival: "pdiEditArrival",
     notify: "pdiEditNotify",
     informed: "pdiEditInformed",
-    office: "pdiEditOffice",
-    pic: "pdiEditPic",
     opened: "pdiEditOpened",
     finish: "pdiEditFinish",
     cif: "pdiEditCif",
     warranty: "pdiEditWarranty",
     computerRead: "pdiEditComputerRead"
   };
-  const targetId = focusMap[focusField] || "pdiEditArrival";
+  const targetId = focusMap[focusField] || "pdiEditTrackingNo";
   setTimeout(() => {
     const el = document.getElementById(targetId);
-    if (el) { el.focus(); el.select(); }
+    if (el) {
+      el.focus();
+      if (typeof el.select === "function" && el.tagName === "INPUT") el.select();
+    }
   }, 20);
 }
 
@@ -3891,20 +4145,58 @@ function savePdiDates() {
   const item = state.pdiList.find(p => p.id === editingPdiDateId);
   if (!item) return closePdiDateModal();
 
+  const rawVin = document.getElementById("pdiEditVin").value.trim().toUpperCase().replace(/\s+/g, "");
+  let newTrackingNo = document.getElementById("pdiEditTrackingNo").value.trim().toUpperCase().replace(/\s+/g, "");
+  let newBrand = document.getElementById("pdiEditBrand").value.trim().toUpperCase();
+  const newModel = document.getElementById("pdiEditModel").value.trim();
+  const newOffice = document.getElementById("pdiEditOffice").value.trim();
+  const newPic = document.getElementById("pdiEditPic").value.trim();
+  const newWorkOrder = document.getElementById("pdiEditWorkOrder").value.trim().toUpperCase();
+  const newLocation = document.getElementById("pdiEditLocation").value === "內湖" ? "內湖" : "三禾";
+  const rawDefects = document.getElementById("pdiEditDefects").value;
+
   const newArrival = document.getElementById("pdiEditArrival").value.trim();
   const newNotify = document.getElementById("pdiEditNotify").value.trim();
   const newInformed = document.getElementById("pdiEditInformed").value.trim();
-  const newOffice = document.getElementById("pdiEditOffice").value.trim();
-  const newPic = document.getElementById("pdiEditPic").value.trim();
   const newOpened = document.getElementById("pdiEditOpened").value.trim();
   const newFinish = document.getElementById("pdiEditFinish").value.trim();
   const newCif = document.getElementById("pdiEditCif").value.trim();
   const newWarranty = document.getElementById("pdiEditWarranty").value.trim();
   const newComputerRead = document.getElementById("pdiEditComputerRead").value.trim();
 
-  item.arrivalDate = newArrival || item.arrivalDate;
+  // 若填入 17 碼 VIN，自動補齊後 8 碼與品牌（若未指定）
+  if (/^[A-HJ-NPR-Z0-9]{17}$/.test(rawVin)) {
+    item.vin = rawVin;
+    if (!newTrackingNo) newTrackingNo = rawVin.slice(-8);
+    if (!newBrand) newBrand = detectBrandFromVin(rawVin);
+  } else {
+    item.vin = rawVin || "待完工回報補登";
+  }
+
+  item.trackingNo = newTrackingNo || "單號待補";
+  item.brand = newBrand || detectPdiBrand(item.vin, newModel, item.trackingNo);
+  item.model = stripBrandPrefix(newModel, item.brand) || (item.brand ? "待確認車型" : "新車待確認車型");
   item.salesOffice = newOffice;
-  if (newPic) item.pic = newPic;
+  item.pic = newPic || "倉儲點檢員";
+  item.vehicleLocation = newLocation;
+
+  const prevWo = item.workOrderNo || "";
+  item.workOrderNo = newWorkOrder;
+  if (newWorkOrder && newWorkOrder !== prevWo) {
+    item.isOpened = true;
+    item.openedDate = newOpened || item.openedDate || getTodayMD();
+  } else if (!newWorkOrder && prevWo && !newOpened) {
+    item.isOpened = false;
+    item.openedDate = "";
+  } else if (newOpened !== (item.openedDate || "")) {
+    item.openedDate = newOpened;
+    item.isOpened = Boolean(newOpened) || Boolean(item.workOrderNo);
+  }
+
+  const parsedDefects = rawDefects.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  item.defects = parsedDefects;
+
+  item.arrivalDate = newArrival || item.arrivalDate;
 
   item.notifyDate = newNotify;
   item.isNotified = Boolean(newNotify);
@@ -3921,11 +4213,6 @@ function savePdiDates() {
 
   item.informedDate = newInformed;
   item.isInformed = Boolean(newInformed);
-
-  if (newOpened !== (item.openedDate || "")) {
-    item.openedDate = newOpened;
-    item.isOpened = Boolean(newOpened) || Boolean(item.workOrderNo);
-  }
 
   if (newCif !== (item.cifDate || "")) {
     item.cifDate = newCif;
@@ -3946,7 +4233,7 @@ function savePdiDates() {
   closePdiDateModal();
   saveState(true);
   renderPdi();
-  showToast(`已更新單號 ${item.trackingNo} 的時間紀錄`);
+  showToast(`已儲存單號【${item.trackingNo}】的全部修改`);
 }
 
 function setPdiStage(id, stageIdx) {
@@ -3999,8 +4286,11 @@ function copyPdiReport(id) {
 
 function renderPdi() {
   state.pdiList = normalizePdiList(state.pdiList);
+  hidePdiDefectTip();
+  hidePdiPhotoTip();
   const list = document.getElementById("pdiList");
   const mode = state.pdiViewMode || "ACTIVE";
+  const layoutMode = state.pdiLayoutMode || "LIST";
 
   const activeItems = state.pdiList.filter(p => !p.archived);
   const archivedItems = state.pdiList.filter(p => !!p.archived);
@@ -4026,6 +4316,9 @@ function renderPdi() {
 
   document.querySelectorAll("[data-pdiview]").forEach(el => {
     el.classList.toggle("active", el.getAttribute("data-pdiview") === mode);
+  });
+  document.querySelectorAll("[data-pdilayout]").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-pdilayout") === layoutMode);
   });
 
   const baseList = mode === "ACTIVE" ? activeItems : (mode === "ARCHIVED" ? archivedItems : state.pdiList);
@@ -4060,6 +4353,7 @@ function renderPdi() {
   }
 
   if (!displayList.length) {
+    list.className = "";
     const emptyMsg = kwTokens.length
       ? `找不到符合「${escapePdiHtml(pdiSearchQuery)}」的車輛紀錄，請嘗試其他關鍵字或切換檢視清單。`
       : (mode === "ARCHIVED" ? "目前尚無已封存的歷史車輛紀錄。" : "目前無進行中的 PDI 車輛，可於上方貼上訊息新增或切換檢視已封存紀錄。");
@@ -4067,6 +4361,166 @@ function renderPdi() {
     return;
   }
 
+  /* ---------- 模式 A：長條列表模式（預設，一頁可看多台、瑕疵與照片皆懸浮顯示） ---------- */
+  if (layoutMode === "LIST") {
+    list.className = "pdi-strip-wrap";
+    const rowsHtml = displayList.map(p => {
+      const grainCount = p.defects.filter(d => d.includes("漆粒") || d.includes("漆點")).length;
+      const scratchCount = p.defects.filter(d => d.includes("刮")).length;
+      const brandBadge = getBrandBadgeHtml(p.brand);
+      const needsInform = !p.isInformed && Boolean(p.finishDate);
+      const rowCls = [
+        p.archived ? "archived-row" : "",
+        (!p.archived && needsInform) ? "needs-inform-row" : ""
+      ].filter(Boolean).join(" ");
+
+      const shortArr = (p.arrivalDate || "").replace(/^20\d{2}\//, "") || "到車";
+      const renderMiniPhoto = (slotIdx) => {
+        const src = (p.photos && p.photos[slotIdx]) ? p.photos[slotIdx] : "";
+        const isArmed = activePdiPhotoSlot && activePdiPhotoSlot.id === p.id && activePdiPhotoSlot.slotIdx === slotIdx;
+        if (src) {
+          return `
+            <div class="pdi-mini-slot has-photo" tabindex="0"
+              onclick="openPdiPhotoLightbox('${p.id}', ${slotIdx})"
+              onmouseenter="showPdiPhotoTip(event, '${p.id}', ${slotIdx})"
+              onmousemove="movePdiPhotoTip(event)"
+              onmouseleave="hidePdiPhotoTip()"
+              onpaste="handlePdiPhotoPaste(event, '${p.id}', ${slotIdx})"
+              ondragover="handlePdiPhotoDragOver(event, this)"
+              ondragleave="handlePdiPhotoDragLeave(this)"
+              ondrop="handlePdiPhotoDrop(event, '${p.id}', ${slotIdx}, this)"
+              title="懸浮看大圖 / 點擊開燈箱 / Ctrl+V 替換">
+              <img src="${src}" alt="照片 ${slotIdx + 1}">
+              <button type="button" class="pdi-mini-del" onclick="removePdiPhoto(event, '${p.id}', ${slotIdx})" title="移除">✕</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="pdi-mini-slot ${isArmed ? 'armed' : ''}" tabindex="0"
+            onclick="armPdiPhotoSlot('${p.id}', ${slotIdx}, this)"
+            ondblclick="triggerPdiPhotoFilePick(event, '${p.id}', ${slotIdx})"
+            onpaste="handlePdiPhotoPaste(event, '${p.id}', ${slotIdx})"
+            ondragover="handlePdiPhotoDragOver(event, this)"
+            ondragleave="handlePdiPhotoDragLeave(this)"
+            ondrop="handlePdiPhotoDrop(event, '${p.id}', ${slotIdx}, this)"
+            title="點一下按 Ctrl+V 貼上照片 ${slotIdx + 1}（雙擊選檔或拖曳圖片）">
+            +${slotIdx + 1}
+          </div>
+        `;
+      };
+
+      const statusMiniTag = p.archived
+        ? `<span class="pill pill-purple" style="font-size:0.64rem; padding:1px 6px;">封存</span>`
+        : (p.isInformed
+            ? `<span class="pill pill-emerald" style="font-size:0.64rem; padding:1px 6px;">✓已結</span>`
+            : (p.finishDate ? `<span class="pill pill-cyan" style="font-size:0.64rem; padding:1px 6px;">🔧待告知</span>` : ""));
+
+      return `
+        <div class="pdi-strip-row ${rowCls}">
+          <div style="min-width:0; cursor:pointer;" onclick="openPdiDateModal('${p.id}', 'trackingNo')" title="點擊編輯單號、VIN、品牌與車型">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-weight:700; font-size:0.86rem;">
+              <span style="color:var(--cyan); font-variant-numeric:tabular-nums;">${escapePdiHtml(p.trackingNo)}</span>
+              ${brandBadge}
+              <span style="color:#f3f4f6;">${escapePdiHtml(p.model)}</span>
+              ${statusMiniTag}
+            </div>
+            <div style="font-size:0.71rem; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              VIN: <span style="color:#cbd5e1;">${escapePdiHtml(p.vin || "待補完整VIN")}</span>
+            </div>
+          </div>
+
+          <div style="min-width:0; cursor:pointer;" onclick="openPdiDateModal('${p.id}', 'office')" title="點擊修改營業所與業代">
+            <div>${p.salesOffice ? `<span class="pill pill-purple" style="font-size:0.69rem; padding:1px 7px;">${escapePdiHtml(p.salesOffice)}所</span>` : `<span style="color:var(--muted); font-size:0.74rem;">未標所</span>`}</div>
+            <div style="font-size:0.75rem; color:#d1d5db; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapePdiHtml(p.pic)}</div>
+          </div>
+
+          <div class="pdi-strip-wo ${p.workOrderNo ? 'has-wo' : ''}">
+            <input type="text" value="${escapePdiHtml(p.workOrderNo)}" placeholder="貼工單號"
+              onchange="updatePdiWorkOrder('${p.id}', this.value)"
+              onkeydown="if(event.key==='Enter'){this.blur();}">
+            <button type="button" class="btn-sm" style="padding:3px 6px; font-size:0.71rem;" onclick="copyPdiWorkOrder('${p.id}')" title="複製工單號碼">📋</button>
+          </div>
+
+          <div>
+            <div class="pdi-defect-trigger"
+              onmouseenter="showPdiDefectTip(event, '${p.id}')"
+              onmousemove="movePdiDefectTip(event)"
+              onmouseleave="hidePdiDefectTip()"
+              onclick="openPdiDateModal('${p.id}', 'defects')">
+              <span>⚠️ ${p.defects.length} 項明細</span>
+              <small>漆${grainCount} / 刮${scratchCount} · 懸浮看</small>
+            </div>
+          </div>
+
+          <div class="pdi-mini-photos">
+            ${renderMiniPhoto(0)}
+            ${renderMiniPhoto(1)}
+          </div>
+
+          <div class="pdi-strip-pills">
+            <div class="s-pill-btn ${p.vehicleLocation === '內湖' ? 'loc-neihu' : 'loc-sanhe'}" onclick="togglePdiLocation('${p.id}')" title="點擊切換：車在三禾 / 車在內湖">
+              <span>${p.vehicleLocation === '內湖' ? '🏢內湖' : '📍三禾'}</span>
+              <small>切換</small>
+            </div>
+            <div class="s-pill-btn arrived" onclick="openPdiDateModal('${p.id}', 'arrival')" title="點擊修改到車時間">
+              <span>①到車</span>
+              <small>${escapePdiHtml(shortArr)}</small>
+            </div>
+            <div class="s-pill-btn ${p.isOpened ? 'done' : 'warn'}" onclick="togglePdiOpened('${p.id}')" title="點擊切換是否已開單">
+              <span>${p.isOpened ? '✓開單' : '②待開'}</span>
+              <small>${escapePdiHtml(p.isOpened ? (p.openedDate || '已開') : '未開')}</small>
+            </div>
+            <div class="s-pill-btn ${p.isNotified ? 'done' : ''}" onclick="togglePdiNotified('${p.id}')" title="點擊切換是否已通知三禾（點編輯可改時間）">
+              <span>${p.isNotified ? '✓通知' : '③通知'}</span>
+              <small>${escapePdiHtml(p.isNotified ? (p.notifyDate || '已通') : '未通')}</small>
+            </div>
+            <div class="s-pill-btn ${p.isInformed ? 'done' : (needsInform ? 'alert' : '')}" onclick="togglePdiInformed('${p.id}')" title="點擊切換是否已告知做完">
+              <span>${p.isInformed ? '✓告知' : (needsInform ? '④待告' : '④告知')}</span>
+              <small>${escapePdiHtml(p.isInformed ? (p.informedDate || '已告') : (p.finishDate ? '完' + p.finishDate : '未告'))}</small>
+            </div>
+            <div class="s-pill-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點擊切換 CIF 是否已開">
+              <span>${p.isCifOpened ? '✓CIF' : 'CIF'}</span>
+              <small>${escapePdiHtml(p.isCifOpened ? (p.cifDate || '已開') : '未開')}</small>
+            </div>
+            <div class="s-pill-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固是否已寫完">
+              <span>${p.isWarrantyDone ? '✓保固' : '保固'}</span>
+              <small>${escapePdiHtml(p.isWarrantyDone ? (p.warrantyDate || '寫完') : '未寫')}</small>
+            </div>
+            <div class="s-pill-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點擊切換電腦是否已讀">
+              <span>${p.isComputerRead ? '✓電腦' : '電腦'}</span>
+              <small>${escapePdiHtml(p.isComputerRead ? (p.computerReadDate || '已讀') : '未讀')}</small>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:nowrap;">
+            <button type="button" class="btn-sm" style="padding:4px 7px;" onclick="openPdiDateModal('${p.id}', 'trackingNo')" title="編輯整車所有欄位">✎編輯</button>
+            <button type="button" class="btn-sm btn-archive" style="padding:4px 6px;" onclick="toggleArchivePdi('${p.id}')" title="${p.archived ? '還原' : '封存'}">${p.archived ? '還' : '封'}</button>
+            <button type="button" class="btn-sm" style="padding:4px 6px;" onclick="copyPdiReport('${p.id}')" title="複製完整報告">複</button>
+            <button type="button" class="btn-sm btn-danger" style="padding:4px 6px;" onclick="removePdi('${p.id}')" title="刪除">✕</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    list.innerHTML = `
+      <div class="pdi-strip-table">
+        <div class="pdi-strip-head">
+          <div>單號 / 品牌 / 車型 / VIN（點此可編輯）</div>
+          <div>營業所 / 業代</div>
+          <div>廠內工單號碼</div>
+          <div>瑕疵明細（懸浮）</div>
+          <div>照片（懸浮/貼上）</div>
+          <div>狀態一鍵快切（位置 / 四階段 / CIF / 保固 / 電腦）</div>
+          <div style="text-align:right;">操作</div>
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+    return;
+  }
+
+  /* ---------- 模式 B：卡片檢視模式（保留原版完整視覺卡片） ---------- */
+  list.className = "pdi-list";
   list.innerHTML = displayList.map(p => {
     const grainCount = p.defects.filter(d => d.includes("漆粒") || d.includes("漆點")).length;
     const scratchCount = p.defects.filter(d => d.includes("刮")).length;
@@ -4189,7 +4643,7 @@ function renderPdi() {
           </div>
           <div class="pdi-card-right">
             <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-              <button type="button" class="btn-sm" onclick="openPdiDateModal('${p.id}', 'arrival')" title="修正到車、通知與告知做完時間">✎ 改時間</button>
+              <button type="button" class="btn-sm" onclick="openPdiDateModal('${p.id}', 'trackingNo')" title="編輯整車所有資料與時間">✎ 編輯</button>
               <button type="button" class="btn-sm btn-archive" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
               <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
               <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
