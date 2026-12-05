@@ -453,6 +453,11 @@
   }
   .quick-date-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .s-pill-btn.done { background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7; }
+  .s-pill-btn.done-red {
+    background: rgba(239, 68, 68, 0.26); border-color: #ef4444; color: #fecaca;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.38);
+  }
+  .s-pill-btn.done-red:hover { background: rgba(239, 68, 68, 0.36); border-color: #f87171; color: #fff; }
   .s-pill-btn.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.55); color: #fde047; }
   .s-pill-btn.alert { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; box-shadow: 0 0 0 1px rgba(34,211,238,0.25); }
   .s-pill-btn.loc-neihu { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; }
@@ -547,6 +552,12 @@
     background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7;
   }
   .pdi-extra-btn.done:hover { background: rgba(16, 185, 129, 0.24); border-color: #34d399; }
+  .pdi-extra-btn.done-red {
+    background: rgba(239, 68, 68, 0.24); border-color: #ef4444; color: #fecaca;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+  }
+  .pdi-extra-btn.done-red:hover { background: rgba(239, 68, 68, 0.34); border-color: #f87171; }
+  .pdi-extra-btn.done-red .pdi-extra-date { color: #fca5a5; }
   .pdi-extra-btn.loc-neihu {
     background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc;
   }
@@ -1067,7 +1078,7 @@
       </div>
 
       <!-- 檢視篩選列、版面切換與搜尋欄 -->
-      <div class="filter-row" style="margin-bottom:14px; justify-content:space-between; gap:10px;">
+      <div class="filter-row" style="margin-bottom:8px; justify-content:space-between; gap:10px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
           <span class="filter-label">檢視清單：</span>
           <span class="f-chip active" data-pdiview="ACTIVE" onclick="setPdiViewMode('ACTIVE')">🔧 進行中車輛 (<span id="pdiTabActiveNum">0</span>)</span>
@@ -1082,6 +1093,17 @@
           <span class="pill pill-cyan" id="pdiSearchCountBadge" style="display:none;">符合 0 台</span>
           <button type="button" class="btn-sm" id="pdiSearchClearBtn" style="display:none;" onclick="clearPdiSearch()">清除</button>
         </div>
+      </div>
+
+      <!-- 快捷待辦篩選列 -->
+      <div class="filter-row" style="margin-bottom:14px;">
+        <span class="filter-label">快捷篩選：</span>
+        <span class="f-chip active" data-pdiquick="ALL" onclick="setPdiQuickFilter('ALL')">全部 (<span id="pdiQfAll">0</span>)</span>
+        <span class="f-chip danger-chip" data-pdiquick="NO_WARRANTY" onclick="setPdiQuickFilter('NO_WARRANTY')">🛡️ 保固未做 (<span id="pdiQfNoWarranty">0</span>)</span>
+        <span class="f-chip amber-chip" data-pdiquick="NO_COMPUTER" onclick="setPdiQuickFilter('NO_COMPUTER')">💻 電腦未接 (<span id="pdiQfNoComputer">0</span>)</span>
+        <span class="f-chip amber-chip" data-pdiquick="NOT_INFORMED" onclick="setPdiQuickFilter('NOT_INFORMED')">📢 未做完/未告知 (<span id="pdiQfNotInformed">0</span>)</span>
+        <span class="f-chip" data-pdiquick="FINISHED_UNINFORMED" onclick="setPdiQuickFilter('FINISHED_UNINFORMED')">🔧 已完工待告知 (<span id="pdiQfFinishedUninformed">0</span>)</span>
+        <span class="f-chip amber-chip" data-pdiquick="UNOPENED" onclick="setPdiQuickFilter('UNOPENED')">⚠️ 待開單 (<span id="pdiQfUnopened">0</span>)</span>
       </div>
 
       <div id="pdiList"></div>
@@ -1335,17 +1357,17 @@
         </div>
       </div>
       <div class="form-group" style="margin-bottom:6px;">
-        <label>保固寫完時間</label>
-        <div class="date-input-row">
-          <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
-          <input type="date" id="pdiEditWarrantyPicker" style="width:124px;" onchange="applyPickerDate('pdiEditWarranty', this.value, false)">
-        </div>
-      </div>
-      <div class="form-group" style="margin-bottom:6px;">
         <label>電腦已讀時間</label>
         <div class="date-input-row">
           <input type="text" id="pdiEditComputerRead" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
           <input type="date" id="pdiEditComputerReadPicker" style="width:124px;" onchange="applyPickerDate('pdiEditComputerRead', this.value, false)">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:6px;">
+        <label>保固寫完時間</label>
+        <div class="date-input-row">
+          <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+          <input type="date" id="pdiEditWarrantyPicker" style="width:124px;" onchange="applyPickerDate('pdiEditWarranty', this.value, false)">
         </div>
       </div>
     </div>
@@ -1633,6 +1655,7 @@ const defaultState = {
   lastCloudUpdated: "",
   pdiViewMode: "ACTIVE",
   pdiLayoutMode: "LIST",
+  pdiQuickFilter: "ALL",
   excludedParts202611: JSON.parse(JSON.stringify(DEFAULT_EXCLUDED_PARTS_2026_11)),
   projReportTitle: "內湖保養廠報表（已預載 1O0_1.xlsx 統計基準，匯入檔案可展開全部 826 台明細）",
   projFilters: { status: "PENDING", code: "ALL", dept: "ALL", auth: "ALL", kw: "" },
@@ -3478,6 +3501,12 @@ function setPdiLayoutMode(layout) {
   renderPdi();
 }
 
+function setPdiQuickFilter(filterKey) {
+  state.pdiQuickFilter = filterKey || "ALL";
+  saveState();
+  renderPdi();
+}
+
 function positionFloatingBox(boxEl, clientX, clientY) {
   if (!boxEl) return;
   const pad = 14;
@@ -4564,7 +4593,7 @@ function copyPdiReport(id) {
     `後8碼單號：${p.trackingNo} ｜ 品牌歸類：${p.brand || "未分類"} ｜ 車型：${p.model}`,
     `完整 VIN：${p.vin || "待完工回報補登"}`,
     `所屬營業所：${officeText} ｜ 點檢/業代：${p.pic} ｜ 到車時間：${p.arrivalDate || "-"}`,
-    `是否已開單：${openedText} ｜ CIF：${cifText} ｜ 保固：${warrantyText} ｜ 電腦：${computerText}`,
+    `是否已開單：${openedText} ｜ CIF：${cifText} ｜ 電腦：${computerText} ｜ 保固：${warrantyText}`,
     `通知施工時間：${notifyText} ｜ 三禾完工時間：${finishText}`,
     `是否已告知做完：${informText}`,
     `處理項目(${p.defects.length}項)：${p.defects.join(" ")}`
@@ -4580,6 +4609,7 @@ function renderPdi() {
   const list = document.getElementById("pdiList");
   const mode = state.pdiViewMode || "ACTIVE";
   const layoutMode = state.pdiLayoutMode || "LIST";
+  const quickFilter = state.pdiQuickFilter || "ALL";
 
   const activeItems = state.pdiList.filter(p => !p.archived);
   const archivedItems = state.pdiList.filter(p => !!p.archived);
@@ -4609,10 +4639,37 @@ function renderPdi() {
   document.querySelectorAll("[data-pdilayout]").forEach(el => {
     el.classList.toggle("active", el.getAttribute("data-pdilayout") === layoutMode);
   });
+  document.querySelectorAll("[data-pdiquick]").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-pdiquick") === quickFilter);
+  });
 
   const baseList = mode === "ACTIVE" ? activeItems : (mode === "ARCHIVED" ? archivedItems : state.pdiList);
+
+  // 更新快捷篩選計數
+  const qfCounts = {
+    pdiQfAll: baseList.length,
+    pdiQfNoWarranty: baseList.filter(p => !p.isWarrantyDone).length,
+    pdiQfNoComputer: baseList.filter(p => !p.isComputerRead).length,
+    pdiQfNotInformed: baseList.filter(p => !p.isInformed).length,
+    pdiQfFinishedUninformed: baseList.filter(p => Boolean(p.finishDate) && !p.isInformed).length,
+    pdiQfUnopened: baseList.filter(p => !p.isOpened).length
+  };
+  Object.entries(qfCounts).forEach(([elId, cnt]) => {
+    const el = document.getElementById(elId);
+    if (el) el.textContent = cnt;
+  });
+
+  const quickFiltered = baseList.filter(p => {
+    if (quickFilter === "NO_WARRANTY") return !p.isWarrantyDone;
+    if (quickFilter === "NO_COMPUTER") return !p.isComputerRead;
+    if (quickFilter === "NOT_INFORMED") return !p.isInformed;
+    if (quickFilter === "FINISHED_UNINFORMED") return Boolean(p.finishDate) && !p.isInformed;
+    if (quickFilter === "UNOPENED") return !p.isOpened;
+    return true;
+  });
+
   const kwTokens = pdiSearchQuery.toLowerCase().split(/\s+/).filter(Boolean);
-  const displayList = kwTokens.length ? baseList.filter(p => {
+  const displayList = kwTokens.length ? quickFiltered.filter(p => {
     const haystack = [
       p.trackingNo, p.vin, p.workOrderNo, p.brand, p.model,
       p.salesOffice, p.salesOffice ? (p.salesOffice + "所") : "",
@@ -4620,21 +4677,21 @@ function renderPdi() {
       p.arrivalDate, p.notifyDate, p.finishDate, p.informedDate,
       p.isOpened ? "已開單" : "待開單",
       p.isCifOpened ? "cif已開" : "未開cif",
-      p.isWarrantyDone ? "保固已寫完" : "保固未寫",
-      p.isComputerRead ? "電腦已讀" : "電腦未讀",
-      p.isInformed ? "已告知做完" : (p.finishDate ? "三禾已完工待告知" : ""),
+      p.isComputerRead ? "電腦已讀" : "電腦未讀 電腦未接",
+      p.isWarrantyDone ? "保固已寫完" : "保固未寫 保固未做",
+      p.isInformed ? "已告知做完" : (p.finishDate ? "三禾已完工待告知 未告知" : "未做完 未告知"),
       (p.defects || []).join(" ")
     ].join(" ").toLowerCase();
     return kwTokens.every(tok => haystack.includes(tok));
-  }) : baseList;
+  }) : quickFiltered;
 
   const searchBadge = document.getElementById("pdiSearchCountBadge");
   const searchClearBtn = document.getElementById("pdiSearchClearBtn");
   if (searchBadge && searchClearBtn) {
-    if (kwTokens.length) {
+    if (kwTokens.length || quickFilter !== "ALL") {
       searchBadge.style.display = "inline-block";
       searchBadge.textContent = `符合 ${displayList.length} / ${baseList.length} 台`;
-      searchClearBtn.style.display = "inline-flex";
+      searchClearBtn.style.display = kwTokens.length ? "inline-flex" : "none";
     } else {
       searchBadge.style.display = "none";
       searchClearBtn.style.display = "none";
@@ -4644,8 +4701,10 @@ function renderPdi() {
   if (!displayList.length) {
     list.className = "";
     const emptyMsg = kwTokens.length
-      ? `找不到符合「${escapePdiHtml(pdiSearchQuery)}」的車輛紀錄，請嘗試其他關鍵字或切換檢視清單。`
-      : (mode === "ARCHIVED" ? "目前尚無已封存的歷史車輛紀錄。" : "目前無進行中的 PDI 車輛，可於上方貼上訊息新增或切換檢視已封存紀錄。");
+      ? `找不到符合「${escapePdiHtml(pdiSearchQuery)}」的車輛紀錄，請嘗試其他關鍵字或切換篩選條件。`
+      : (quickFilter !== "ALL"
+          ? "目前此篩選條件下沒有待處理的車輛，可點「全部」檢視完整清單。"
+          : (mode === "ARCHIVED" ? "目前尚無已封存的歷史車輛紀錄。" : "目前無進行中的 PDI 車輛，可於上方貼上訊息新增或切換檢視已封存紀錄。"));
     list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:12px;">${emptyMsg}</div>`;
     return;
   }
@@ -4771,13 +4830,13 @@ function renderPdi() {
               <span>${p.isCifOpened ? '✓CIF' : 'CIF'}</span>
               <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'cif')" title="單獨設定 CIF 開立時間">${escapePdiHtml(p.isCifOpened ? (p.cifDate || '設時間') : '✎設日')}</small>
             </div>
-            <div class="s-pill-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點上方切換保固；點下方日期單獨改保固時間">
-              <span>${p.isWarrantyDone ? '✓保固' : '保固'}</span>
-              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'warranty')" title="單獨設定保固寫完時間">${escapePdiHtml(p.isWarrantyDone ? (p.warrantyDate || '設時間') : '✎設日')}</small>
-            </div>
             <div class="s-pill-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點上方切換電腦；點下方日期單獨改電腦時間">
               <span>${p.isComputerRead ? '✓電腦' : '電腦'}</span>
               <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'computerRead')" title="單獨設定電腦已讀時間">${escapePdiHtml(p.isComputerRead ? (p.computerReadDate || '設時間') : '✎設日')}</small>
+            </div>
+            <div class="s-pill-btn ${p.isWarrantyDone ? 'done-red' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點上方切換保固（亮紅燈）；點下方日期單獨改保固時間">
+              <span>${p.isWarrantyDone ? '✓保固' : '保固'}</span>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'warranty')" title="單獨設定保固寫完時間">${escapePdiHtml(p.isWarrantyDone ? (p.warrantyDate || '設時間') : '✎設日')}</small>
             </div>
           </div>
 
@@ -4799,7 +4858,7 @@ function renderPdi() {
           <div>廠內工單號碼</div>
           <div>瑕疵明細（懸浮）</div>
           <div>照片（懸浮/貼上）</div>
-          <div>狀態一鍵快切（位置 / 四階段 / CIF / 保固 / 電腦）</div>
+          <div>狀態一鍵快切（位置 / 四階段 / CIF / 電腦 / 保固）</div>
           <div style="text-align:right;">操作</div>
         </div>
         ${rowsHtml}
@@ -4828,8 +4887,8 @@ function renderPdi() {
       : `<span class="pill pill-amber">⚠️ 待開單</span>`;
 
     const cifBadge = p.isCifOpened ? `<span class="pill pill-emerald">✓ CIF 已開</span>` : "";
-    const warrantyBadge = p.isWarrantyDone ? `<span class="pill pill-emerald">✓ 保固已寫完</span>` : "";
     const computerBadge = p.isComputerRead ? `<span class="pill pill-emerald">✓ 電腦已讀</span>` : "";
+    const warrantyBadge = p.isWarrantyDone ? `<span class="pill pill-danger">✓ 保固已寫完</span>` : "";
 
     let statusBadge = "";
     if (p.archived) {
@@ -4920,8 +4979,8 @@ function renderPdi() {
               ${openBadge}
               ${statusBadge}
               ${cifBadge}
-              ${warrantyBadge}
               ${computerBadge}
+              ${warrantyBadge}
             </div>
             <div style="font-size:0.79rem; color:var(--muted); margin-top:6px; display:flex; flex-wrap:wrap; gap:10px;">
               <span>VIN: <strong style="color:#f3f4f6;">${escapePdiHtml(p.vin || "待完工回報補登")}</strong></span>
@@ -4984,13 +5043,13 @@ function renderPdi() {
             <span>${p.isCifOpened ? '✓ CIF 已開' : '📄 開立 CIF'}</span>
             <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'cif')" title="單獨設定 CIF 時間">✎ ${p.isCifOpened ? escapePdiHtml(p.cifDate || '已開立') : '設時間'}</span>
           </div>
-          <div class="pdi-extra-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固（點下方日期可單獨改時間）">
-            <span>${p.isWarrantyDone ? '✓ 保固已寫完' : '🛡️ 寫保固'}</span>
-            <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'warranty')" title="單獨設定保固時間">✎ ${p.isWarrantyDone ? escapePdiHtml(p.warrantyDate || '已寫完') : '設時間'}</span>
-          </div>
           <div class="pdi-extra-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點擊切換電腦（點下方日期可單獨改時間）">
             <span>${p.isComputerRead ? '✓ 電腦已讀' : '💻 讀電腦'}</span>
             <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'computerRead')" title="單獨設定電腦已讀時間">✎ ${p.isComputerRead ? escapePdiHtml(p.computerReadDate || '已讀取') : '設時間'}</span>
+          </div>
+          <div class="pdi-extra-btn ${p.isWarrantyDone ? 'done-red' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固（亮紅燈；點下方日期可單獨改時間）">
+            <span>${p.isWarrantyDone ? '✓ 保固已寫完' : '🛡️ 寫保固'}</span>
+            <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'warranty')" title="單獨設定保固時間">✎ ${p.isWarrantyDone ? escapePdiHtml(p.warrantyDate || '已寫完') : '設時間'}</span>
           </div>
         </div>
       </div>
@@ -5333,8 +5392,8 @@ function exportAestheticPdiExcel() {
           <th style="width:95px;">到車時間</th>
           <th style="width:125px;">是否已開單（含日期）</th>
           <th style="width:120px;">CIF 狀態（含日期）</th>
-          <th style="width:125px;">保固狀態（含日期）</th>
           <th style="width:125px;">電腦已讀（含日期）</th>
+          <th style="width:125px;">保固狀態（含日期）</th>
           <th style="width:95px;">通知施工時間</th>
           <th style="width:95px;">三禾完工時間</th>
           <th style="width:145px;">是否已告知做完</th>
@@ -5376,8 +5435,8 @@ function exportAestheticPdiExcel() {
               <td style="text-align:center;">${escapePdiHtml(p.arrivalDate || '-')}</td>
               <td style="text-align:center;" class="${p.isOpened ? 'row-actual' : 'cell-gold'}">${escapePdiHtml(openedCell)}</td>
               <td style="text-align:center;" class="${p.isCifOpened ? 'row-actual' : ''}">${escapePdiHtml(cifCell)}</td>
-              <td style="text-align:center;" class="${p.isWarrantyDone ? 'row-actual' : ''}">${escapePdiHtml(warrantyCell)}</td>
               <td style="text-align:center;" class="${p.isComputerRead ? 'row-actual' : ''}">${escapePdiHtml(computerCell)}</td>
+              <td style="text-align:center;" class="${p.isWarrantyDone ? 'row-actual' : ''}">${escapePdiHtml(warrantyCell)}</td>
               <td style="text-align:center;">${escapePdiHtml(notifyCell)}</td>
               <td style="text-align:center;">${escapePdiHtml(finishCell)}</td>
               <td style="text-align:center;" class="${p.isInformed ? 'row-actual' : (p.finishDate ? 'cell-gold' : '')}">${escapePdiHtml(informCell)}</td>
