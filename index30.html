@@ -442,7 +442,16 @@
     transition: border-color 0.12s, background-color 0.12s, color 0.12s;
   }
   .s-pill-btn:hover { border-color: var(--cyan); color: #fff; }
-  .s-pill-btn small { font-size: 0.61rem; font-weight: 500; opacity: 0.85; line-height: 1.15; margin-top: 1px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-pill-btn small { font-size: 0.61rem; font-weight: 500; opacity: 0.9; line-height: 1.15; margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-date-chip {
+    display: inline-block; padding: 1px 4px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(148, 163, 184, 0.32);
+    cursor: pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .s-date-chip:hover {
+    background: rgba(34, 211, 238, 0.25); border-color: var(--cyan); color: #fff !important;
+  }
+  .quick-date-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .s-pill-btn.done { background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7; }
   .s-pill-btn.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.55); color: #fde047; }
   .s-pill-btn.alert { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; box-shadow: 0 0 0 1px rgba(34,211,238,0.25); }
@@ -1303,32 +1312,89 @@
       </div>
     </div>
 
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
       <div class="form-group" style="margin-bottom:6px;">
         <label>② 開單日期</label>
-        <input type="text" id="pdiEditOpened" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <div class="date-input-row">
+          <input type="text" id="pdiEditOpened" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
+          <input type="date" id="pdiEditOpenedPicker" style="width:124px;" onchange="applyPickerDate('pdiEditOpened', this.value, false)">
+        </div>
       </div>
       <div class="form-group" style="margin-bottom:6px;">
         <label>三禾完工時間</label>
-        <input type="text" id="pdiEditFinish" placeholder="如 12/07" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <div class="date-input-row">
+          <input type="text" id="pdiEditFinish" placeholder="如 12/07" onkeydown="if(event.key==='Enter')savePdiDates()">
+          <input type="date" id="pdiEditFinishPicker" style="width:124px;" onchange="applyPickerDate('pdiEditFinish', this.value, false)">
+        </div>
       </div>
       <div class="form-group" style="margin-bottom:6px;">
         <label>CIF 開立時間</label>
-        <input type="text" id="pdiEditCif" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <div class="date-input-row">
+          <input type="text" id="pdiEditCif" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
+          <input type="date" id="pdiEditCifPicker" style="width:124px;" onchange="applyPickerDate('pdiEditCif', this.value, false)">
+        </div>
       </div>
       <div class="form-group" style="margin-bottom:6px;">
         <label>保固寫完時間</label>
-        <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <div class="date-input-row">
+          <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+          <input type="date" id="pdiEditWarrantyPicker" style="width:124px;" onchange="applyPickerDate('pdiEditWarranty', this.value, false)">
+        </div>
       </div>
       <div class="form-group" style="margin-bottom:6px;">
         <label>電腦已讀時間</label>
-        <input type="text" id="pdiEditComputerRead" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <div class="date-input-row">
+          <input type="text" id="pdiEditComputerRead" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+          <input type="date" id="pdiEditComputerReadPicker" style="width:124px;" onchange="applyPickerDate('pdiEditComputerRead', this.value, false)">
+        </div>
       </div>
     </div>
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button type="button" onclick="closePdiDateModal()">取消</button>
       <button type="button" class="btn-cyan" onclick="savePdiDates()">儲存全部修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 單一節點獨立時間設定小視窗（僅修改該單一項目，不影響其他時間） -->
+<div class="modal-backdrop" id="pdiSingleTimeModal" onclick="if(event.target===this)closeSingleTimeModal()">
+  <div class="modal" style="max-width:420px;">
+    <div class="card-header" style="margin-bottom:10px;">
+      <div>
+        <div class="card-title" id="pdiSingleTimeTitle">設定單項時間</div>
+        <div class="card-sub" id="pdiSingleTimeSub">僅修改此單一欄位，不影響其他項目時間</div>
+      </div>
+      <button type="button" class="btn-sm" onclick="closeSingleTimeModal()">✕</button>
+    </div>
+
+    <div class="form-group" style="margin-bottom:10px;">
+      <label id="pdiSingleTimeLabel">日期與時間</label>
+      <input type="text" id="pdiSingleTimeText" placeholder="例如：12/03 或 12/03 14:30" onkeydown="if(event.key==='Enter')saveSingleTime()">
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>快選日期（月曆）</label>
+        <input type="date" id="pdiSingleTimeDatePicker" style="color-scheme:dark;" onchange="syncSingleTimeFromPickers()">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>快選時分（選填）</label>
+        <input type="time" id="pdiSingleTimeClockPicker" style="color-scheme:dark;" onchange="syncSingleTimeFromPickers()">
+      </div>
+    </div>
+
+    <div class="quick-date-btns">
+      <button type="button" class="btn-sm" onclick="setSingleTimeQuick(-2)">前天</button>
+      <button type="button" class="btn-sm" onclick="setSingleTimeQuick(-1)">昨天</button>
+      <button type="button" class="btn-sm" onclick="setSingleTimeQuick(0, false)">今天</button>
+      <button type="button" class="btn-sm" onclick="setSingleTimeQuick(0, true)">現在(含時分)</button>
+      <button type="button" class="btn-sm btn-danger" onclick="clearSingleTimeField()">清空</button>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button type="button" onclick="closeSingleTimeModal()">取消</button>
+      <button type="button" class="btn-cyan" onclick="saveSingleTime()">套用此項時間</button>
     </div>
   </div>
 </div>
@@ -1688,16 +1754,108 @@ function loadLocalState() {
   return fresh;
 }
 
+const IDB_NAME = "NeihuNangangOpsDB";
+const IDB_STORE = "appState";
+let _idbAvailable = true;
+let _quotaWarnedOnce = false;
+
+function openStateDB() {
+  return new Promise((resolve, reject) => {
+    if (!_idbAvailable || typeof indexedDB === "undefined") {
+      return reject(new Error("IndexedDB unavailable"));
+    }
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        _idbAvailable = false;
+        reject(new Error("IndexedDB timeout"));
+      }
+    }, 800);
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => {
+        if (!settled) { settled = true; clearTimeout(timer); resolve(req.result); }
+        else { try { req.result.close(); } catch (e) {} }
+      };
+      req.onerror = () => {
+        if (!settled) { settled = true; clearTimeout(timer); _idbAvailable = false; reject(req.error || new Error("IDB open error")); }
+      };
+      req.onblocked = () => {
+        if (!settled) { settled = true; clearTimeout(timer); reject(new Error("IDB blocked")); }
+      };
+    } catch (e) {
+      if (!settled) { settled = true; clearTimeout(timer); _idbAvailable = false; reject(e); }
+    }
+  });
+}
+
+async function saveToIndexedDB(dataObj) {
+  try {
+    const db = await openStateDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(dataObj, STORAGE_KEY);
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  } catch (e) {
+    return false;
+  }
+}
+
+async function loadFromIndexedDB() {
+  try {
+    const db = await openStateDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+      req.onsuccess = () => { db.close(); resolve(req.result || null); };
+      req.onerror = () => { db.close(); reject(req.error); };
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+function buildLightMirrorForLocalStorage(fullState) {
+  return Object.assign({}, fullState, {
+    _isLightMirror: true,
+    pdiList: (fullState.pdiList || []).map(p => Object.assign({}, p, { photos: ["", ""] }))
+  });
+}
+
 let _saveTimer = null;
 function saveState(immediate = false) {
   clearTimeout(_saveTimer);
-  const doSave = () => {
+  const doSave = async () => {
+    state._savedAt = Date.now();
+    // 1. 優先寫入大容量 IndexedDB（可存數百 MB，完整保存所有報表與照片）
+    const idbOk = await saveToIndexedDB(state);
+
+    // 2. 同步備份至 localStorage（若超過 5MB 瀏覽器上限則自動改存純文字精簡鏡像）
+    let lsOk = false;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      lsOk = true;
     } catch (e) {
-      if (e && (e.name === "QuotaExceededError" || e.code === 22)) {
-        showToast("本機儲存空間接近上限，建議刪除舊照片或先匯出 data.json 備份");
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightMirrorForLocalStorage(state)));
+        lsOk = true;
+      } catch (e2) {
+        // localStorage 已達 5MB 上限；若 IndexedDB 成功則靜默略過
       }
+    }
+
+    if (!idbOk && !lsOk && !_quotaWarnedOnce) {
+      _quotaWarnedOnce = true;
+      showToast("本機快取空間已達瀏覽器 5MB 上限，請先按右上角「匯出雲端 data.json」保存資料");
     }
   };
   if (immediate) doSave();
@@ -3274,7 +3432,15 @@ function normalizePdiItem(raw) {
 
 function normalizePdiList(list) {
   if (!Array.isArray(list)) return [];
-  return list.map(normalizePdiItem);
+  const seenIds = new Set();
+  return list.map((raw, idx) => {
+    const item = normalizePdiItem(raw);
+    if (!item.id || seenIds.has(item.id)) {
+      item.id = "PDI-" + Date.now() + "-" + idx + "-" + Math.floor(Math.random() * 10000);
+    }
+    seenIds.add(item.id);
+    return item;
+  });
 }
 
 let pdiSearchQuery = "";
@@ -3864,7 +4030,7 @@ let activePdiPhotoSlot = null;
 let pickingPdiPhotoTarget = null;
 let lightboxPdiPhotoTarget = null;
 
-function compressPdiImageBlob(blob, maxDim = 520, quality = 0.74) {
+function compressPdiImageBlob(blob, maxDim = 420, quality = 0.65) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("讀取圖片失敗"));
@@ -4101,10 +4267,15 @@ function openPdiDateModal(id, focusField) {
   document.getElementById("pdiEditInformed").value = item.informedDate || "";
   document.getElementById("pdiEditInformedPicker").value = toIsoDateValue(item.informedDate);
   document.getElementById("pdiEditOpened").value = item.openedDate || "";
+  document.getElementById("pdiEditOpenedPicker").value = toIsoDateValue(item.openedDate);
   document.getElementById("pdiEditFinish").value = item.finishDate || "";
+  document.getElementById("pdiEditFinishPicker").value = toIsoDateValue(item.finishDate);
   document.getElementById("pdiEditCif").value = item.cifDate || "";
+  document.getElementById("pdiEditCifPicker").value = toIsoDateValue(item.cifDate);
   document.getElementById("pdiEditWarranty").value = item.warrantyDate || "";
+  document.getElementById("pdiEditWarrantyPicker").value = toIsoDateValue(item.warrantyDate);
   document.getElementById("pdiEditComputerRead").value = item.computerReadDate || "";
+  document.getElementById("pdiEditComputerReadPicker").value = toIsoDateValue(item.computerReadDate);
 
   document.getElementById("pdiDateModal").classList.add("open");
 
@@ -4234,6 +4405,124 @@ function savePdiDates() {
   saveState(true);
   renderPdi();
   showToast(`已儲存單號【${item.trackingNo}】的全部修改`);
+}
+
+let singleTimeTarget = null;
+
+function getSingleTimeMeta(fieldKey) {
+  const map = {
+    arrival: { label: "① 到車時間", dateKey: "arrivalDate", flagKey: "", includeYear: true },
+    opened: { label: "② 開單時間", dateKey: "openedDate", flagKey: "isOpened", includeYear: false },
+    notify: { label: "③ 通知三禾施工時間", dateKey: "notifyDate", flagKey: "isNotified", includeYear: false },
+    finish: { label: "三禾完工時間", dateKey: "finishDate", flagKey: "", includeYear: false },
+    informed: { label: "④ 告知做完時間", dateKey: "informedDate", flagKey: "isInformed", includeYear: false },
+    cif: { label: "CIF 開立時間", dateKey: "cifDate", flagKey: "isCifOpened", includeYear: false },
+    warranty: { label: "保固寫完時間", dateKey: "warrantyDate", flagKey: "isWarrantyDone", includeYear: false },
+    computerRead: { label: "電腦已讀時間", dateKey: "computerReadDate", flagKey: "isComputerRead", includeYear: false }
+  };
+  return map[fieldKey] || null;
+}
+
+function openSingleTimeModal(id, fieldKey) {
+  const item = state.pdiList.find(p => p.id === id);
+  const meta = getSingleTimeMeta(fieldKey);
+  if (!item || !meta) return;
+  hidePdiDefectTip();
+  hidePdiPhotoTip();
+  singleTimeTarget = { id, fieldKey };
+
+  const curVal = String(item[meta.dateKey] || "").trim();
+  const timeMatch = curVal.match(/(\d{1,2}):(\d{2})/);
+  const curClock = timeMatch ? `${String(timeMatch[1]).padStart(2, "0")}:${timeMatch[2]}` : "";
+
+  document.getElementById("pdiSingleTimeTitle").textContent = `設定「${meta.label}」`;
+  document.getElementById("pdiSingleTimeSub").textContent = `單號 ${item.trackingNo}（${item.model}）— 僅更新此項目，不影響其他欄位時間`;
+  document.getElementById("pdiSingleTimeLabel").textContent = `${meta.label}（可直接輸入日期或時分，或用下方快選）`;
+  document.getElementById("pdiSingleTimeText").value = curVal;
+  document.getElementById("pdiSingleTimeDatePicker").value = toIsoDateValue(curVal);
+  document.getElementById("pdiSingleTimeClockPicker").value = curClock;
+
+  document.getElementById("pdiSingleTimeModal").classList.add("open");
+  setTimeout(() => {
+    const el = document.getElementById("pdiSingleTimeText");
+    if (el) { el.focus(); el.select(); }
+  }, 20);
+}
+
+function closeSingleTimeModal() {
+  singleTimeTarget = null;
+  document.getElementById("pdiSingleTimeModal").classList.remove("open");
+}
+
+function syncSingleTimeFromPickers() {
+  if (!singleTimeTarget) return;
+  const meta = getSingleTimeMeta(singleTimeTarget.fieldKey);
+  if (!meta) return;
+  const dVal = document.getElementById("pdiSingleTimeDatePicker").value;
+  const tVal = document.getElementById("pdiSingleTimeClockPicker").value;
+  let dateStr = "";
+  if (dVal) {
+    const p = dVal.split("-");
+    dateStr = meta.includeYear ? `${p[0]}/${p[1]}/${p[2]}` : `${p[1]}/${p[2]}`;
+  } else {
+    dateStr = meta.includeYear ? getTodayYMD() : getTodayMD();
+  }
+  document.getElementById("pdiSingleTimeText").value = tVal ? `${dateStr} ${tVal}` : dateStr;
+}
+
+function setSingleTimeQuick(offsetDays, withClock = false) {
+  if (!singleTimeTarget) return;
+  const meta = getSingleTimeMeta(singleTimeTarget.fieldKey);
+  if (!meta) return;
+  const dt = new Date();
+  dt.setDate(dt.getDate() + offsetDays);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  const iso = `${y}-${m}-${d}`;
+  const dateStr = meta.includeYear ? `${y}/${m}/${d}` : `${m}/${d}`;
+  let clockStr = "";
+  if (withClock) {
+    clockStr = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+  }
+  document.getElementById("pdiSingleTimeDatePicker").value = iso;
+  document.getElementById("pdiSingleTimeClockPicker").value = clockStr;
+  document.getElementById("pdiSingleTimeText").value = clockStr ? `${dateStr} ${clockStr}` : dateStr;
+}
+
+function clearSingleTimeField() {
+  document.getElementById("pdiSingleTimeText").value = "";
+  document.getElementById("pdiSingleTimeDatePicker").value = "";
+  document.getElementById("pdiSingleTimeClockPicker").value = "";
+}
+
+function saveSingleTime() {
+  if (!singleTimeTarget) return closeSingleTimeModal();
+  const item = state.pdiList.find(p => p.id === singleTimeTarget.id);
+  const meta = getSingleTimeMeta(singleTimeTarget.fieldKey);
+  if (!item || !meta) return closeSingleTimeModal();
+
+  const val = document.getElementById("pdiSingleTimeText").value.trim();
+
+  // 嚴格只更新使用者指定的這一個欄位，完全不碰其他時間！
+  item[meta.dateKey] = val;
+  if (meta.flagKey) {
+    item[meta.flagKey] = Boolean(val);
+  }
+  if (singleTimeTarget.fieldKey === "notify") {
+    if (val && !item.finishDate) item.estDispatchDate = addDaysStr(val, 3);
+    else if (!val && !item.finishDate) item.estDispatchDate = "";
+  } else if (singleTimeTarget.fieldKey === "finish") {
+    if (val) item.estDispatchDate = addDaysStr(val, 1);
+  }
+
+  item.stage = computePdiStage(item);
+  closeSingleTimeModal();
+  saveState(true);
+  renderPdi();
+  showToast(val
+    ? `已獨立更新 ${item.trackingNo} 的「${meta.label}」為 ${val}`
+    : `已清空 ${item.trackingNo} 的「${meta.label}」`);
 }
 
 function setPdiStage(id, stageIdx) {
@@ -4462,33 +4751,33 @@ function renderPdi() {
               <span>${p.vehicleLocation === '內湖' ? '🏢內湖' : '📍三禾'}</span>
               <small>切換</small>
             </div>
-            <div class="s-pill-btn arrived" onclick="openPdiDateModal('${p.id}', 'arrival')" title="點擊修改到車時間">
+            <div class="s-pill-btn arrived" onclick="openSingleTimeModal('${p.id}', 'arrival')" title="點擊單獨設定到車時間">
               <span>①到車</span>
-              <small>${escapePdiHtml(shortArr)}</small>
+              <small class="s-date-chip">✎${escapePdiHtml(shortArr)}</small>
             </div>
-            <div class="s-pill-btn ${p.isOpened ? 'done' : 'warn'}" onclick="togglePdiOpened('${p.id}')" title="點擊切換是否已開單">
+            <div class="s-pill-btn ${p.isOpened ? 'done' : 'warn'}" onclick="togglePdiOpened('${p.id}')" title="點上方切換開單；點下方日期單獨改開單時間">
               <span>${p.isOpened ? '✓開單' : '②待開'}</span>
-              <small>${escapePdiHtml(p.isOpened ? (p.openedDate || '已開') : '未開')}</small>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'opened')" title="單獨設定開單時間">${escapePdiHtml(p.isOpened ? (p.openedDate || '設時間') : '✎設日')}</small>
             </div>
-            <div class="s-pill-btn ${p.isNotified ? 'done' : ''}" onclick="togglePdiNotified('${p.id}')" title="點擊切換是否已通知三禾（點編輯可改時間）">
+            <div class="s-pill-btn ${p.isNotified ? 'done' : ''}" onclick="togglePdiNotified('${p.id}')" title="點上方切換通知；點下方日期單獨改通知時間">
               <span>${p.isNotified ? '✓通知' : '③通知'}</span>
-              <small>${escapePdiHtml(p.isNotified ? (p.notifyDate || '已通') : '未通')}</small>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'notify')" title="單獨設定通知三禾時間">${escapePdiHtml(p.isNotified ? (p.notifyDate || '設時間') : '✎設日')}</small>
             </div>
-            <div class="s-pill-btn ${p.isInformed ? 'done' : (needsInform ? 'alert' : '')}" onclick="togglePdiInformed('${p.id}')" title="點擊切換是否已告知做完">
+            <div class="s-pill-btn ${p.isInformed ? 'done' : (needsInform ? 'alert' : '')}" onclick="togglePdiInformed('${p.id}')" title="點上方切換告知；點下方日期單獨改告知時間">
               <span>${p.isInformed ? '✓告知' : (needsInform ? '④待告' : '④告知')}</span>
-              <small>${escapePdiHtml(p.isInformed ? (p.informedDate || '已告') : (p.finishDate ? '完' + p.finishDate : '未告'))}</small>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'informed')" title="單獨設定告知做完時間">${escapePdiHtml(p.isInformed ? (p.informedDate || '設時間') : (p.finishDate ? '完' + p.finishDate : '✎設日'))}</small>
             </div>
-            <div class="s-pill-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點擊切換 CIF 是否已開">
+            <div class="s-pill-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點上方切換 CIF；點下方日期單獨改 CIF 時間">
               <span>${p.isCifOpened ? '✓CIF' : 'CIF'}</span>
-              <small>${escapePdiHtml(p.isCifOpened ? (p.cifDate || '已開') : '未開')}</small>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'cif')" title="單獨設定 CIF 開立時間">${escapePdiHtml(p.isCifOpened ? (p.cifDate || '設時間') : '✎設日')}</small>
             </div>
-            <div class="s-pill-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固是否已寫完">
+            <div class="s-pill-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點上方切換保固；點下方日期單獨改保固時間">
               <span>${p.isWarrantyDone ? '✓保固' : '保固'}</span>
-              <small>${escapePdiHtml(p.isWarrantyDone ? (p.warrantyDate || '寫完') : '未寫')}</small>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'warranty')" title="單獨設定保固寫完時間">${escapePdiHtml(p.isWarrantyDone ? (p.warrantyDate || '設時間') : '✎設日')}</small>
             </div>
-            <div class="s-pill-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點擊切換電腦是否已讀">
+            <div class="s-pill-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點上方切換電腦；點下方日期單獨改電腦時間">
               <span>${p.isComputerRead ? '✓電腦' : '電腦'}</span>
-              <small>${escapePdiHtml(p.isComputerRead ? (p.computerReadDate || '已讀') : '未讀')}</small>
+              <small class="s-date-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'computerRead')" title="單獨設定電腦已讀時間">${escapePdiHtml(p.isComputerRead ? (p.computerReadDate || '設時間') : '✎設日')}</small>
             </div>
           </div>
 
@@ -4668,21 +4957,21 @@ function renderPdi() {
         <div class="defect-tags">${p.defects.map(d => `<span class="defect-tag">${escapePdiHtml(d)}</span>`).join("")}</div>
 
         <div class="timeline">
-          <div class="step step-arrived" onclick="openPdiDateModal('${p.id}', 'arrival')" title="點擊修改到車時間">
+          <div class="step step-arrived" onclick="openSingleTimeModal('${p.id}', 'arrival')" title="點擊單獨修改到車時間">
             <div>① 車輛已到</div>
             <div class="step-date"><span class="step-edit-chip">✎ ${escapePdiHtml(p.arrivalDate || "設定時間")}</span></div>
           </div>
-          <div class="step ${s1Cls}" onclick="togglePdiOpened('${p.id}')" title="點擊切換是否已開單">
+          <div class="step ${s1Cls}" onclick="togglePdiOpened('${p.id}')" title="點擊切換是否已開單（點下方日期可單獨改時間）">
             <div>${s1Label}</div>
-            <div class="step-date">${escapePdiHtml(s1Sub)}</div>
+            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'opened')" title="單獨設定開單時間">✎ ${escapePdiHtml(s1Sub)}</span></div>
           </div>
-          <div class="step ${s2Cls}" onclick="togglePdiNotified('${p.id}')" title="點擊切換是否已通知三禾施工（點下方日期可改時間）">
+          <div class="step ${s2Cls}" onclick="togglePdiNotified('${p.id}')" title="點擊切換是否已通知三禾施工（點下方日期可單獨改時間）">
             <div>${s2Label}</div>
-            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openPdiDateModal('${p.id}', 'notify')" title="點擊修正通知三禾時間">✎ ${escapePdiHtml(s2Sub)}</span></div>
+            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'notify')" title="單獨設定通知三禾時間">✎ ${escapePdiHtml(s2Sub)}</span></div>
           </div>
-          <div class="step ${s3Cls}" onclick="togglePdiInformed('${p.id}')" title="點擊切換是否已告知相關人員完工（點下方日期可改時間）">
+          <div class="step ${s3Cls}" onclick="togglePdiInformed('${p.id}')" title="點擊切換是否已告知相關人員完工（點下方日期可單獨改時間）">
             <div>${s3Label}</div>
-            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openPdiDateModal('${p.id}', 'informed')" title="點擊修正告知做完時間">✎ ${escapePdiHtml(s3Sub)}</span></div>
+            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'informed')" title="單獨設定告知做完時間">✎ ${escapePdiHtml(s3Sub)}</span></div>
           </div>
         </div>
 
@@ -4691,17 +4980,17 @@ function renderPdi() {
             <span>${p.vehicleLocation === '內湖' ? '🏢 車在內湖' : '📍 車在三禾'}</span>
             <span class="pdi-extra-date">${p.vehicleLocation === '內湖' ? '點此切三禾' : '點此切內湖'}</span>
           </div>
-          <div class="pdi-extra-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點擊切換 CIF 是否已開立">
+          <div class="pdi-extra-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點擊切換 CIF（點下方日期可單獨改時間）">
             <span>${p.isCifOpened ? '✓ CIF 已開' : '📄 開立 CIF'}</span>
-            <span class="pdi-extra-date">${p.isCifOpened ? escapePdiHtml(p.cifDate || '已開立') : '尚未開立'}</span>
+            <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'cif')" title="單獨設定 CIF 時間">✎ ${p.isCifOpened ? escapePdiHtml(p.cifDate || '已開立') : '設時間'}</span>
           </div>
-          <div class="pdi-extra-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固是否已寫完">
+          <div class="pdi-extra-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固（點下方日期可單獨改時間）">
             <span>${p.isWarrantyDone ? '✓ 保固已寫完' : '🛡️ 寫保固'}</span>
-            <span class="pdi-extra-date">${p.isWarrantyDone ? escapePdiHtml(p.warrantyDate || '已寫完') : '尚未撰寫'}</span>
+            <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'warranty')" title="單獨設定保固時間">✎ ${p.isWarrantyDone ? escapePdiHtml(p.warrantyDate || '已寫完') : '設時間'}</span>
           </div>
-          <div class="pdi-extra-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點擊切換電腦是否已讀取">
+          <div class="pdi-extra-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點擊切換電腦（點下方日期可單獨改時間）">
             <span>${p.isComputerRead ? '✓ 電腦已讀' : '💻 讀電腦'}</span>
-            <span class="pdi-extra-date">${p.isComputerRead ? escapePdiHtml(p.computerReadDate || '已讀取') : '尚未讀取'}</span>
+            <span class="pdi-extra-date step-edit-chip" onclick="event.stopPropagation(); openSingleTimeModal('${p.id}', 'computerRead')" title="單獨設定電腦已讀時間">✎ ${p.isComputerRead ? escapePdiHtml(p.computerReadDate || '已讀取') : '設時間'}</span>
           </div>
         </div>
       </div>
@@ -5135,8 +5424,31 @@ function importBackupJSON(event) {
 }
 
 async function initApp() {
+  // 先立即渲染當前畫面，確保零等待
   updateTopNavBadges();
   switchTab(state.activeTab || "proj");
+
+  // 再非同步檢查大容量 IndexedDB 是否有較新/完整資料（含照片與完整報表）
+  const idbState = await loadFromIndexedDB();
+  if (idbState && idbState.plants) {
+    const localTs = Number(state._savedAt) || 0;
+    const idbTs = Number(idbState._savedAt) || 0;
+    if (state._isLightMirror || idbTs >= localTs || localTs === 0) {
+      const keepTab = state.activeTab || idbState.activeTab || "proj";
+      state = idbState;
+      if (!state.excludedParts202611) {
+        state.excludedParts202611 = JSON.parse(JSON.stringify(DEFAULT_EXCLUDED_PARTS_2026_11));
+      }
+      state.pdiList = normalizePdiList(state.pdiList);
+      state.activeTab = keepTab;
+      invalidateAllTabs();
+      updateTopNavBadges();
+      switchTab(keepTab);
+    }
+  } else {
+    saveToIndexedDB(state);
+  }
+
   const updated = await syncFromCloudDataJson();
   if (updated) {
     invalidateAllTabs();
