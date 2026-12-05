@@ -318,6 +318,59 @@
   .pdi-card.pdi-needs-inform {
     border-color: rgba(34, 211, 238, 0.55);
   }
+  .pdi-card-right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0;
+  }
+  .pdi-photo-slots {
+    display: flex; gap: 8px; align-items: center; justify-content: flex-end;
+  }
+  .pdi-photo-slot {
+    position: relative; width: 84px; height: 84px; border-radius: 9px;
+    background: var(--bg); border: 1.5px dashed var(--border-light);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; overflow: hidden; user-select: none; color: var(--muted);
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  @media (max-width: 540px) { .pdi-photo-slot { width: 68px; height: 68px; } }
+  .pdi-photo-slot:hover, .pdi-photo-slot.drag-over {
+    border-color: var(--cyan); background: rgba(34, 211, 238, 0.08); color: #e5e7eb;
+  }
+  .pdi-photo-slot:focus, .pdi-photo-slot.armed {
+    border-style: solid; border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25); color: #a5f3fc;
+  }
+  .pdi-photo-slot.has-photo {
+    border-style: solid; border-color: rgba(34, 211, 238, 0.45);
+  }
+  .pdi-photo-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .pdi-photo-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 4px; line-height: 1.2; pointer-events: none;
+  }
+  .pdi-photo-placeholder span { font-size: 0.66rem; }
+  .pdi-photo-pick {
+    position: absolute; bottom: 2px; right: 2px;
+    font-size: 0.6rem; padding: 1px 4px; border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85); color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.35); line-height: 1.25;
+  }
+  .pdi-photo-pick:hover { background: #0891b2; color: #fff; }
+  .pdi-photo-del {
+    position: absolute; top: 3px; right: 3px; width: 19px; height: 19px;
+    border-radius: 50%; background: rgba(10, 14, 23, 0.82); color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.55); font-size: 0.68rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    padding: 0; line-height: 1;
+  }
+  .pdi-photo-del:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .pdi-lightbox-img {
+    max-width: 100%; max-height: 70vh; border-radius: 10px;
+    border: 1px solid var(--border-light); display: block; margin: 0 auto;
+    background: #000;
+  }
   .brand-badge {
     display: inline-flex; align-items: center; font-size: 0.71rem; font-weight: 800;
     padding: 1px 7px; border-radius: 6px; letter-spacing: 0.4px; vertical-align: middle;
@@ -381,13 +434,14 @@
   .step-edit-chip:hover {
     background: rgba(34, 211, 238, 0.18); border-color: var(--cyan); color: #fff !important;
   }
-  .pdi-extra-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  @media (max-width: 540px) { .pdi-extra-actions { grid-template-columns: 1fr; } }
+  .pdi-extra-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 680px) { .pdi-extra-actions { grid-template-columns: repeat(2, 1fr); } }
   .pdi-extra-btn {
     background: var(--bg); border: 1px solid var(--border-light); border-radius: 8px;
-    padding: 7px 9px; cursor: pointer; font-size: 0.77rem; font-weight: 700;
-    color: var(--text); user-select: none;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 7px 5px; cursor: pointer; font-size: 0.74rem; font-weight: 700;
+    color: var(--text); user-select: none; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 46px;
     transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
   .pdi-extra-btn:hover { border-color: var(--cyan); background: #131d2f; }
@@ -914,12 +968,19 @@
         <button type="button" class="btn-cyan" style="height:100%; justify-content:center;" onclick="parseAndAddPdi()">智能解析並自動排程</button>
       </div>
 
-      <!-- 檢視篩選列：進行中 vs 已封存歷史 -->
-      <div class="filter-row" style="margin-bottom:14px;">
-        <span class="filter-label">檢視清單：</span>
-        <span class="f-chip active" data-pdiview="ACTIVE" onclick="setPdiViewMode('ACTIVE')">🔧 進行中車輛 (<span id="pdiTabActiveNum">0</span>)</span>
-        <span class="f-chip purple-chip" data-pdiview="ARCHIVED" onclick="setPdiViewMode('ARCHIVED')">📦 已封存歷史紀錄 (<span id="pdiTabArchivedNum">0</span>)</span>
-        <span class="f-chip" data-pdiview="ALL" onclick="setPdiViewMode('ALL')">📋 全部車輛 (<span id="pdiTabAllNum">0</span>)</span>
+      <!-- 檢視篩選列與搜尋欄 -->
+      <div class="filter-row" style="margin-bottom:14px; justify-content:space-between; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+          <span class="filter-label">檢視清單：</span>
+          <span class="f-chip active" data-pdiview="ACTIVE" onclick="setPdiViewMode('ACTIVE')">🔧 進行中車輛 (<span id="pdiTabActiveNum">0</span>)</span>
+          <span class="f-chip purple-chip" data-pdiview="ARCHIVED" onclick="setPdiViewMode('ARCHIVED')">📦 已封存歷史紀錄 (<span id="pdiTabArchivedNum">0</span>)</span>
+          <span class="f-chip" data-pdiview="ALL" onclick="setPdiViewMode('ALL')">📋 全部車輛 (<span id="pdiTabAllNum">0</span>)</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:1; justify-content:flex-end; min-width:240px;">
+          <input type="text" id="pdiSearchInput" style="max-width:360px; min-width:220px; padding:6px 11px; font-size:0.82rem;" placeholder="🔍 搜尋單號、VIN、工單、車型、營業所、業代或狀態..." oninput="debouncedPdiSearch(this.value)">
+          <span class="pill pill-cyan" id="pdiSearchCountBadge" style="display:none;">符合 0 台</span>
+          <button type="button" class="btn-sm" id="pdiSearchClearBtn" style="display:none;" onclick="clearPdiSearch()">清除</button>
+        </div>
       </div>
 
       <div class="pdi-list" id="pdiList"></div>
@@ -1122,6 +1183,10 @@
         <label>保固寫完時間</label>
         <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
       </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>電腦已讀時間</label>
+        <input type="text" id="pdiEditComputerRead" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
     </div>
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
@@ -1130,6 +1195,27 @@
     </div>
   </div>
 </div>
+
+<!-- PDI 照片放大檢視燈箱 -->
+<div class="modal-backdrop" id="pdiPhotoLightbox" onclick="if(event.target===this)closePdiPhotoLightbox()">
+  <div class="modal" style="max-width:680px;">
+    <div class="card-header" style="margin-bottom:12px;">
+      <div class="card-title" id="pdiPhotoLightboxTitle">車輛辨識照片</div>
+      <button type="button" class="btn-sm" onclick="closePdiPhotoLightbox()">✕</button>
+    </div>
+    <img id="pdiPhotoLightboxImg" class="pdi-lightbox-img" alt="車輛辨識照片">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+      <span style="font-size:0.76rem; color:var(--muted);">提示：點選卡片上的照片格子後按 Ctrl+V 可隨時貼上或替換照片</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-sm btn-danger" onclick="deleteActiveLightboxPhoto()">刪除此照片</button>
+        <button type="button" class="btn-sm btn-cyan" onclick="closePdiPhotoLightbox()">關閉</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 隱藏的共用照片選檔輸入框 -->
+<input type="file" id="pdiPhotoFileInput" accept="image/*" style="display:none;" onchange="handlePdiPhotoFileChange(event)">
 
 <div class="toast" id="toast"></div>
 
@@ -1463,7 +1549,13 @@ let _saveTimer = null;
 function saveState(immediate = false) {
   clearTimeout(_saveTimer);
   const doSave = () => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      if (e && (e.name === "QuotaExceededError" || e.code === 22)) {
+        showToast("本機儲存空間接近上限，建議刪除舊照片或先匯出 data.json 備份");
+      }
+    }
   };
   if (immediate) doSave();
   else _saveTimer = setTimeout(doSave, 250);
@@ -3019,6 +3111,17 @@ function normalizePdiItem(raw) {
   p.isCifOpened = typeof p.isCifOpened === "boolean" ? p.isCifOpened : Boolean(p.cifDate);
   p.warrantyDate = typeof p.warrantyDate === "string" ? p.warrantyDate.trim() : "";
   p.isWarrantyDone = typeof p.isWarrantyDone === "boolean" ? p.isWarrantyDone : Boolean(p.warrantyDate);
+  p.computerReadDate = typeof p.computerReadDate === "string" ? p.computerReadDate.trim() : "";
+  p.isComputerRead = typeof p.isComputerRead === "boolean" ? p.isComputerRead : Boolean(p.computerReadDate);
+
+  if (!Array.isArray(p.photos)) {
+    p.photos = ["", ""];
+  } else {
+    p.photos = [
+      typeof p.photos[0] === "string" ? p.photos[0] : "",
+      typeof p.photos[1] === "string" ? p.photos[1] : ""
+    ];
+  }
 
   p.archived = Boolean(p.archived);
   p.archivedAt = typeof p.archivedAt === "string" ? p.archivedAt : "";
@@ -3029,6 +3132,27 @@ function normalizePdiItem(raw) {
 function normalizePdiList(list) {
   if (!Array.isArray(list)) return [];
   return list.map(normalizePdiItem);
+}
+
+let pdiSearchQuery = "";
+let _pdiSearchTimer = null;
+
+function debouncedPdiSearch(val) {
+  clearTimeout(_pdiSearchTimer);
+  _pdiSearchTimer = setTimeout(() => {
+    pdiSearchQuery = String(val || "").trim();
+    renderPdi();
+  }, 150);
+}
+
+function clearPdiSearch() {
+  pdiSearchQuery = "";
+  const input = document.getElementById("pdiSearchInput");
+  if (input) {
+    input.value = "";
+    input.focus();
+  }
+  renderPdi();
 }
 
 function setPdiViewMode(mode) {
@@ -3505,6 +3629,193 @@ function togglePdiWarranty(id) {
     : `單號 ${item.trackingNo} 已取消「保固已寫完」標記`);
 }
 
+function togglePdiComputerRead(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.isComputerRead = !item.isComputerRead;
+  item.computerReadDate = item.isComputerRead ? getTodayMD() : "";
+  saveState(true);
+  renderPdi();
+  showToast(item.isComputerRead
+    ? `單號 ${item.trackingNo} 已標記「✓ 電腦已讀」（${item.computerReadDate}）`
+    : `單號 ${item.trackingNo} 已取消「電腦已讀」標記`);
+}
+
+let activePdiPhotoSlot = null;
+let pickingPdiPhotoTarget = null;
+let lightboxPdiPhotoTarget = null;
+
+function compressPdiImageBlob(blob, maxDim = 520, quality = 0.74) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("讀取圖片失敗"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("非有效圖片格式"));
+      img.onload = () => {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) return resolve(reader.result);
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        } catch (err) {
+          resolve(reader.result);
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function setPdiPhotoFromBlob(id, slotIdx, blob) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item || !blob) return;
+  normalizePdiItem(item);
+  try {
+    const dataUrl = await compressPdiImageBlob(blob);
+    item.photos[slotIdx] = dataUrl;
+    activePdiPhotoSlot = null;
+    saveState(true);
+    renderPdi();
+    showToast(`單號 ${item.trackingNo} 已貼上「辨識照片 ${slotIdx + 1}」`);
+  } catch (err) {
+    showToast("貼上照片失敗：" + (err.message || "格式不支援"));
+  }
+}
+
+function armPdiPhotoSlot(id, slotIdx, el) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  normalizePdiItem(item);
+  if (item.photos[slotIdx]) {
+    openPdiPhotoLightbox(id, slotIdx);
+    return;
+  }
+  activePdiPhotoSlot = { id, slotIdx };
+  document.querySelectorAll(".pdi-photo-slot.armed").forEach(n => n.classList.remove("armed"));
+  if (el) {
+    el.classList.add("armed");
+    el.focus();
+  }
+  showToast(`已選取 ${item.trackingNo}「照片 ${slotIdx + 1}」，請按 Ctrl+V 直接貼上圖片（或點右下角「選檔」）`);
+}
+
+function extractImageBlobFromDataTransfer(dt) {
+  if (!dt) return null;
+  if (dt.items && dt.items.length) {
+    for (let i = 0; i < dt.items.length; i++) {
+      const it = dt.items[i];
+      if (it.kind === "file" && it.type && it.type.startsWith("image/")) {
+        return it.getAsFile();
+      }
+    }
+  }
+  if (dt.files && dt.files.length) {
+    for (let i = 0; i < dt.files.length; i++) {
+      const f = dt.files[i];
+      if (f.type && f.type.startsWith("image/")) return f;
+    }
+  }
+  return null;
+}
+
+function handlePdiPhotoPaste(event, id, slotIdx) {
+  const blob = extractImageBlobFromDataTransfer(event.clipboardData);
+  if (!blob) return;
+  event.preventDefault();
+  event.stopPropagation();
+  setPdiPhotoFromBlob(id, slotIdx, blob);
+}
+
+function handlePdiPhotoDragOver(event, el) {
+  event.preventDefault();
+  if (el) el.classList.add("drag-over");
+}
+
+function handlePdiPhotoDragLeave(el) {
+  if (el) el.classList.remove("drag-over");
+}
+
+function handlePdiPhotoDrop(event, id, slotIdx, el) {
+  event.preventDefault();
+  event.stopPropagation();
+  if (el) el.classList.remove("drag-over");
+  const blob = extractImageBlobFromDataTransfer(event.dataTransfer);
+  if (!blob) return showToast("請拖曳圖片檔案到此照片格");
+  setPdiPhotoFromBlob(id, slotIdx, blob);
+}
+
+function triggerPdiPhotoFilePick(event, id, slotIdx) {
+  event.stopPropagation();
+  pickingPdiPhotoTarget = { id, slotIdx };
+  const input = document.getElementById("pdiPhotoFileInput");
+  if (input) {
+    input.value = "";
+    input.click();
+  }
+}
+
+function handlePdiPhotoFileChange(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file || !pickingPdiPhotoTarget) return;
+  const { id, slotIdx } = pickingPdiPhotoTarget;
+  pickingPdiPhotoTarget = null;
+  setPdiPhotoFromBlob(id, slotIdx, file);
+  event.target.value = "";
+}
+
+function removePdiPhoto(event, id, slotIdx) {
+  if (event) event.stopPropagation();
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  normalizePdiItem(item);
+  item.photos[slotIdx] = "";
+  saveState(true);
+  renderPdi();
+  showToast(`已移除 ${item.trackingNo} 的照片 ${slotIdx + 1}`);
+}
+
+function openPdiPhotoLightbox(id, slotIdx) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item || !item.photos || !item.photos[slotIdx]) return;
+  lightboxPdiPhotoTarget = { id, slotIdx };
+  const brandPrefix = item.brand ? `[${item.brand}] ` : "";
+  document.getElementById("pdiPhotoLightboxTitle").textContent = `${item.trackingNo} ｜ ${brandPrefix}${item.model}（照片 ${slotIdx + 1}）`;
+  document.getElementById("pdiPhotoLightboxImg").src = item.photos[slotIdx];
+  document.getElementById("pdiPhotoLightbox").classList.add("open");
+}
+
+function closePdiPhotoLightbox() {
+  lightboxPdiPhotoTarget = null;
+  document.getElementById("pdiPhotoLightbox").classList.remove("open");
+}
+
+function deleteActiveLightboxPhoto() {
+  if (!lightboxPdiPhotoTarget) return closePdiPhotoLightbox();
+  const { id, slotIdx } = lightboxPdiPhotoTarget;
+  closePdiPhotoLightbox();
+  removePdiPhoto(null, id, slotIdx);
+}
+
+document.addEventListener("paste", (event) => {
+  if (!activePdiPhotoSlot) return;
+  const activeEl = document.activeElement;
+  if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA")) return;
+  const blob = extractImageBlobFromDataTransfer(event.clipboardData);
+  if (!blob) return;
+  event.preventDefault();
+  setPdiPhotoFromBlob(activePdiPhotoSlot.id, activePdiPhotoSlot.slotIdx, blob);
+});
+
 let editingPdiDateId = null;
 
 function toIsoDateValue(rawStr) {
@@ -3548,6 +3859,7 @@ function openPdiDateModal(id, focusField) {
   document.getElementById("pdiEditFinish").value = item.finishDate || "";
   document.getElementById("pdiEditCif").value = item.cifDate || "";
   document.getElementById("pdiEditWarranty").value = item.warrantyDate || "";
+  document.getElementById("pdiEditComputerRead").value = item.computerReadDate || "";
 
   document.getElementById("pdiDateModal").classList.add("open");
 
@@ -3560,7 +3872,8 @@ function openPdiDateModal(id, focusField) {
     opened: "pdiEditOpened",
     finish: "pdiEditFinish",
     cif: "pdiEditCif",
-    warranty: "pdiEditWarranty"
+    warranty: "pdiEditWarranty",
+    computerRead: "pdiEditComputerRead"
   };
   const targetId = focusMap[focusField] || "pdiEditArrival";
   setTimeout(() => {
@@ -3587,6 +3900,7 @@ function savePdiDates() {
   const newFinish = document.getElementById("pdiEditFinish").value.trim();
   const newCif = document.getElementById("pdiEditCif").value.trim();
   const newWarranty = document.getElementById("pdiEditWarranty").value.trim();
+  const newComputerRead = document.getElementById("pdiEditComputerRead").value.trim();
 
   item.arrivalDate = newArrival || item.arrivalDate;
   item.salesOffice = newOffice;
@@ -3623,6 +3937,11 @@ function savePdiDates() {
     item.isWarrantyDone = Boolean(newWarranty);
   }
 
+  if (newComputerRead !== (item.computerReadDate || "")) {
+    item.computerReadDate = newComputerRead;
+    item.isComputerRead = Boolean(newComputerRead);
+  }
+
   item.stage = computePdiStage(item);
   closePdiDateModal();
   saveState(true);
@@ -3656,6 +3975,7 @@ function copyPdiReport(id) {
   const openedText = p.isOpened ? `✓ 已開單${p.openedDate ? " (" + p.openedDate + ")" : ""}` : "⚠️ 待開單";
   const cifText = p.isCifOpened ? `✓ CIF 已開${p.cifDate ? " (" + p.cifDate + ")" : ""}` : "尚未開立";
   const warrantyText = p.isWarrantyDone ? `✓ 保固已寫完${p.warrantyDate ? " (" + p.warrantyDate + ")" : ""}` : "尚未撰寫";
+  const computerText = p.isComputerRead ? `✓ 電腦已讀${p.computerReadDate ? " (" + p.computerReadDate + ")" : ""}` : "尚未讀取";
   const notifyText = p.isNotified ? (p.notifyDate ? `${p.notifyDate} 已通知` : "已通知") : "尚未通知";
   const finishText = p.finishDate ? `${p.finishDate} 完工` : (p.estDispatchDate ? `預計 ${p.estDispatchDate}` : "尚未完工");
   const informText = p.isInformed
@@ -3668,13 +3988,13 @@ function copyPdiReport(id) {
     `後8碼單號：${p.trackingNo} ｜ 品牌歸類：${p.brand || "未分類"} ｜ 車型：${p.model}`,
     `完整 VIN：${p.vin || "待完工回報補登"}`,
     `所屬營業所：${officeText} ｜ 點檢/業代：${p.pic} ｜ 到車時間：${p.arrivalDate || "-"}`,
-    `是否已開單：${openedText} ｜ CIF：${cifText} ｜ 保固：${warrantyText}`,
+    `是否已開單：${openedText} ｜ CIF：${cifText} ｜ 保固：${warrantyText} ｜ 電腦：${computerText}`,
     `通知施工時間：${notifyText} ｜ 三禾完工時間：${finishText}`,
     `是否已告知做完：${informText}`,
     `處理項目(${p.defects.length}項)：${p.defects.join(" ")}`
   ].join("\n");
 
-  copyTextToClipboard(msg, "已複製完整 PDI 進度報告（含車輛位置、營業所、工單、CIF 與保固）");
+  copyTextToClipboard(msg, "已複製完整 PDI 進度報告（含車輛位置、營業所、工單、CIF、保固與電腦已讀）");
 }
 
 function renderPdi() {
@@ -3708,10 +4028,41 @@ function renderPdi() {
     el.classList.toggle("active", el.getAttribute("data-pdiview") === mode);
   });
 
-  const displayList = mode === "ACTIVE" ? activeItems : (mode === "ARCHIVED" ? archivedItems : state.pdiList);
+  const baseList = mode === "ACTIVE" ? activeItems : (mode === "ARCHIVED" ? archivedItems : state.pdiList);
+  const kwTokens = pdiSearchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const displayList = kwTokens.length ? baseList.filter(p => {
+    const haystack = [
+      p.trackingNo, p.vin, p.workOrderNo, p.brand, p.model,
+      p.salesOffice, p.salesOffice ? (p.salesOffice + "所") : "",
+      p.pic, p.vehicleLocation, "車在" + p.vehicleLocation,
+      p.arrivalDate, p.notifyDate, p.finishDate, p.informedDate,
+      p.isOpened ? "已開單" : "待開單",
+      p.isCifOpened ? "cif已開" : "未開cif",
+      p.isWarrantyDone ? "保固已寫完" : "保固未寫",
+      p.isComputerRead ? "電腦已讀" : "電腦未讀",
+      p.isInformed ? "已告知做完" : (p.finishDate ? "三禾已完工待告知" : ""),
+      (p.defects || []).join(" ")
+    ].join(" ").toLowerCase();
+    return kwTokens.every(tok => haystack.includes(tok));
+  }) : baseList;
+
+  const searchBadge = document.getElementById("pdiSearchCountBadge");
+  const searchClearBtn = document.getElementById("pdiSearchClearBtn");
+  if (searchBadge && searchClearBtn) {
+    if (kwTokens.length) {
+      searchBadge.style.display = "inline-block";
+      searchBadge.textContent = `符合 ${displayList.length} / ${baseList.length} 台`;
+      searchClearBtn.style.display = "inline-flex";
+    } else {
+      searchBadge.style.display = "none";
+      searchClearBtn.style.display = "none";
+    }
+  }
 
   if (!displayList.length) {
-    const emptyMsg = mode === "ARCHIVED" ? "目前尚無已封存的歷史車輛紀錄。" : "目前無進行中的 PDI 車輛，可於上方貼上訊息新增或切換檢視已封存紀錄。";
+    const emptyMsg = kwTokens.length
+      ? `找不到符合「${escapePdiHtml(pdiSearchQuery)}」的車輛紀錄，請嘗試其他關鍵字或切換檢視清單。`
+      : (mode === "ARCHIVED" ? "目前尚無已封存的歷史車輛紀錄。" : "目前無進行中的 PDI 車輛，可於上方貼上訊息新增或切換檢視已封存紀錄。");
     list.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:12px;">${emptyMsg}</div>`;
     return;
   }
@@ -3735,6 +4086,7 @@ function renderPdi() {
 
     const cifBadge = p.isCifOpened ? `<span class="pill pill-emerald">✓ CIF 已開</span>` : "";
     const warrantyBadge = p.isWarrantyDone ? `<span class="pill pill-emerald">✓ 保固已寫完</span>` : "";
+    const computerBadge = p.isComputerRead ? `<span class="pill pill-emerald">✓ 電腦已讀</span>` : "";
 
     let statusBadge = "";
     if (p.archived) {
@@ -3774,9 +4126,44 @@ function renderPdi() {
       (!p.archived && needsInform) ? "pdi-needs-inform" : ""
     ].filter(Boolean).join(" ");
 
+    const renderPhotoSlot = (slotIdx) => {
+      const src = (p.photos && p.photos[slotIdx]) ? p.photos[slotIdx] : "";
+      const isArmed = activePdiPhotoSlot && activePdiPhotoSlot.id === p.id && activePdiPhotoSlot.slotIdx === slotIdx;
+      if (src) {
+        return `
+          <div class="pdi-photo-slot has-photo" tabindex="0"
+            onclick="openPdiPhotoLightbox('${p.id}', ${slotIdx})"
+            onpaste="handlePdiPhotoPaste(event, '${p.id}', ${slotIdx})"
+            ondragover="handlePdiPhotoDragOver(event, this)"
+            ondragleave="handlePdiPhotoDragLeave(this)"
+            ondrop="handlePdiPhotoDrop(event, '${p.id}', ${slotIdx}, this)"
+            title="點擊放大檢視照片 ${slotIdx + 1}（或拖曳/Ctrl+V 替換）">
+            <img class="pdi-photo-img" src="${src}" alt="照片 ${slotIdx + 1}">
+            <button type="button" class="pdi-photo-del" onclick="removePdiPhoto(event, '${p.id}', ${slotIdx})" title="移除照片">✕</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="pdi-photo-slot ${isArmed ? 'armed' : ''}" tabindex="0"
+          onclick="armPdiPhotoSlot('${p.id}', ${slotIdx}, this)"
+          onpaste="handlePdiPhotoPaste(event, '${p.id}', ${slotIdx})"
+          ondragover="handlePdiPhotoDragOver(event, this)"
+          ondragleave="handlePdiPhotoDragLeave(this)"
+          ondrop="handlePdiPhotoDrop(event, '${p.id}', ${slotIdx}, this)"
+          title="點一下後按 Ctrl+V 直接貼上照片 ${slotIdx + 1}，或拖曳圖片至此">
+          <div class="pdi-photo-placeholder">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="opacity:0.75; margin-bottom:2px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>照片 ${slotIdx + 1}</span>
+            <span style="font-size:0.6rem; opacity:0.8;">點此 Ctrl+V</span>
+          </div>
+          <span class="pdi-photo-pick" onclick="triggerPdiPhotoFilePick(event, '${p.id}', ${slotIdx})" title="從電腦選擇圖片">選檔</span>
+        </div>
+      `;
+    };
+
     return `
       <div class="pdi-card ${cardExtraCls}">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.96rem; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
               <span style="color:var(--cyan); font-variant-numeric:tabular-nums;">${escapePdiHtml(p.trackingNo)}</span>
@@ -3791,6 +4178,7 @@ function renderPdi() {
               ${statusBadge}
               ${cifBadge}
               ${warrantyBadge}
+              ${computerBadge}
             </div>
             <div style="font-size:0.79rem; color:var(--muted); margin-top:6px; display:flex; flex-wrap:wrap; gap:10px;">
               <span>VIN: <strong style="color:#f3f4f6;">${escapePdiHtml(p.vin || "待完工回報補登")}</strong></span>
@@ -3799,11 +4187,17 @@ function renderPdi() {
               <span>共 ${p.defects.length} 項（漆粒 ${grainCount} / 刮痕 ${scratchCount}）</span>
             </div>
           </div>
-          <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
-            <button type="button" class="btn-sm" onclick="openPdiDateModal('${p.id}', 'arrival')" title="修正到車、通知與告知做完時間">✎ 改時間</button>
-            <button type="button" class="btn-sm btn-archive" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
-            <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
-            <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
+          <div class="pdi-card-right">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="btn-sm" onclick="openPdiDateModal('${p.id}', 'arrival')" title="修正到車、通知與告知做完時間">✎ 改時間</button>
+              <button type="button" class="btn-sm btn-archive" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
+              <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
+              <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
+            </div>
+            <div class="pdi-photo-slots">
+              ${renderPhotoSlot(0)}
+              ${renderPhotoSlot(1)}
+            </div>
           </div>
         </div>
 
@@ -3841,7 +4235,7 @@ function renderPdi() {
         <div class="pdi-extra-actions">
           <div class="pdi-extra-btn ${p.vehicleLocation === '內湖' ? 'loc-neihu' : 'loc-sanhe'}" onclick="togglePdiLocation('${p.id}')" title="點擊切換車輛目前位置（內湖 / 三禾）">
             <span>${p.vehicleLocation === '內湖' ? '🏢 車在內湖' : '📍 車在三禾'}</span>
-            <span class="pdi-extra-date">${p.vehicleLocation === '內湖' ? '切至三禾' : '切至內湖'}</span>
+            <span class="pdi-extra-date">${p.vehicleLocation === '內湖' ? '點此切三禾' : '點此切內湖'}</span>
           </div>
           <div class="pdi-extra-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點擊切換 CIF 是否已開立">
             <span>${p.isCifOpened ? '✓ CIF 已開' : '📄 開立 CIF'}</span>
@@ -3850,6 +4244,10 @@ function renderPdi() {
           <div class="pdi-extra-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固是否已寫完">
             <span>${p.isWarrantyDone ? '✓ 保固已寫完' : '🛡️ 寫保固'}</span>
             <span class="pdi-extra-date">${p.isWarrantyDone ? escapePdiHtml(p.warrantyDate || '已寫完') : '尚未撰寫'}</span>
+          </div>
+          <div class="pdi-extra-btn ${p.isComputerRead ? 'done' : ''}" onclick="togglePdiComputerRead('${p.id}')" title="點擊切換電腦是否已讀取">
+            <span>${p.isComputerRead ? '✓ 電腦已讀' : '💻 讀電腦'}</span>
+            <span class="pdi-extra-date">${p.isComputerRead ? escapePdiHtml(p.computerReadDate || '已讀取') : '尚未讀取'}</span>
           </div>
         </div>
       </div>
@@ -4193,6 +4591,7 @@ function exportAestheticPdiExcel() {
           <th style="width:125px;">是否已開單（含日期）</th>
           <th style="width:120px;">CIF 狀態（含日期）</th>
           <th style="width:125px;">保固狀態（含日期）</th>
+          <th style="width:125px;">電腦已讀（含日期）</th>
           <th style="width:95px;">通知施工時間</th>
           <th style="width:95px;">三禾完工時間</th>
           <th style="width:145px;">是否已告知做完</th>
@@ -4211,6 +4610,9 @@ function exportAestheticPdiExcel() {
           const warrantyCell = p.isWarrantyDone
             ? `保固已寫完${p.warrantyDate ? " (" + p.warrantyDate + ")" : ""}`
             : "未撰寫";
+          const computerCell = p.isComputerRead
+            ? `電腦已讀${p.computerReadDate ? " (" + p.computerReadDate + ")" : ""}`
+            : "未讀取";
           const notifyCell = p.isNotified ? (p.notifyDate || "已通知") : "未通知";
           const finishCell = p.finishDate || (p.isNotified ? "施工中" : "未施工");
           const informCell = p.isInformed
@@ -4232,6 +4634,7 @@ function exportAestheticPdiExcel() {
               <td style="text-align:center;" class="${p.isOpened ? 'row-actual' : 'cell-gold'}">${escapePdiHtml(openedCell)}</td>
               <td style="text-align:center;" class="${p.isCifOpened ? 'row-actual' : ''}">${escapePdiHtml(cifCell)}</td>
               <td style="text-align:center;" class="${p.isWarrantyDone ? 'row-actual' : ''}">${escapePdiHtml(warrantyCell)}</td>
+              <td style="text-align:center;" class="${p.isComputerRead ? 'row-actual' : ''}">${escapePdiHtml(computerCell)}</td>
               <td style="text-align:center;">${escapePdiHtml(notifyCell)}</td>
               <td style="text-align:center;">${escapePdiHtml(finishCell)}</td>
               <td style="text-align:center;" class="${p.isInformed ? 'row-actual' : (p.finishDate ? 'cell-gold' : '')}">${escapePdiHtml(informCell)}</td>
