@@ -305,8 +305,8 @@
 
   .pdi-input-box { display: grid; grid-template-columns: 1fr 210px; gap: 12px; margin-bottom: 16px; }
   @media (max-width: 768px) { .pdi-input-box { grid-template-columns: 1fr; } }
-  .pdi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 14px; }
-  @media (max-width: 500px) { .pdi-list { grid-template-columns: 1fr; } }
+  .pdi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 14px; }
+  @media (max-width: 540px) { .pdi-list { grid-template-columns: 1fr; } }
   .pdi-card {
     background: var(--card-inner); border: 1px solid var(--border); border-radius: 14px;
     padding: 15px; display: flex; flex-direction: column; gap: 10px;
@@ -315,21 +315,101 @@
     border-color: rgba(168, 85, 247, 0.4);
     background: rgba(22, 31, 48, 0.72);
   }
+  .pdi-card.pdi-needs-inform {
+    border-color: rgba(34, 211, 238, 0.55);
+  }
+  .brand-badge {
+    display: inline-flex; align-items: center; font-size: 0.71rem; font-weight: 800;
+    padding: 1px 7px; border-radius: 6px; letter-spacing: 0.4px; vertical-align: middle;
+  }
+  .brand-jeep { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); }
+  .brand-peugeot { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+  .brand-citroen { background: rgba(6, 182, 212, 0.18); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.45); }
+  .brand-alfa { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.48); }
+  .brand-other { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+  .pdi-wo-box {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+    background: var(--bg); border: 1px solid var(--border-light);
+    border-radius: 9px; padding: 6px 9px;
+  }
+  .pdi-wo-box.has-wo {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.06);
+  }
+  .pdi-wo-label {
+    font-size: 0.76rem; font-weight: 700; color: var(--muted); white-space: nowrap; flex-shrink: 0;
+  }
+  .pdi-wo-input {
+    flex: 1; min-width: 0; padding: 4px 9px; font-size: 0.82rem; font-weight: 600;
+    border-radius: 7px; letter-spacing: 0.3px;
+  }
   .defect-tags { display: flex; flex-wrap: wrap; gap: 5px; }
   .defect-tag {
     font-size: 0.75rem; background: var(--amber-bg); color: #fcd34d;
     border: 1px solid rgba(245,158,11,0.28); padding: 2px 8px; border-radius: 6px;
   }
   .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 540px) { .timeline { grid-template-columns: repeat(2, 1fr); } }
   .step {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 4px; text-align: center; cursor: pointer; font-size: 0.75rem;
-    user-select: none;
+    background: var(--bg); border: 1px solid var(--border-light); border-radius: 8px;
+    padding: 8px 5px; text-align: center; cursor: pointer; font-size: 0.75rem; font-weight: 600;
+    user-select: none; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; min-height: 54px; transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
-  .step:hover { border-color: var(--cyan); }
-  .step.done { background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7; }
-  .step.active { background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; font-weight: 700; }
-  .step-date { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
+  .step:hover { border-color: var(--cyan); background: #131d2f; }
+  .step.step-arrived { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; cursor: pointer; }
+  .step.step-arrived:hover { border-color: var(--cyan); background: rgba(16, 185, 129, 0.16); }
+  .step.done { background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7; font-weight: 700; }
+  .step.done:hover { background: rgba(16, 185, 129, 0.24); border-color: #34d399; }
+  .step.step-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.55); color: #fde047; font-weight: 700; }
+  .step.step-warn:hover { background: rgba(245, 158, 11, 0.22); border-color: #fbbf24; }
+  .step.active, .step.step-alert {
+    background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc; font-weight: 700;
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.22);
+  }
+  .step.step-alert:hover { background: rgba(34, 211, 238, 0.24); }
+  .step-date { font-size: 0.68rem; color: var(--muted); margin-top: 3px; line-height: 1.25; font-weight: 500; word-break: break-all; }
+  .step.done .step-date { color: #a7f3d0; }
+  .step.step-warn .step-date { color: #fcd34d; }
+  .step.step-alert .step-date { color: #67e8f9; }
+  .step-edit-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 6px; border-radius: 5px; margin-top: 2px;
+    background: rgba(255, 255, 255, 0.05); border: 1px dashed rgba(148, 163, 184, 0.35);
+    cursor: pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .step-edit-chip:hover {
+    background: rgba(34, 211, 238, 0.18); border-color: var(--cyan); color: #fff !important;
+  }
+  .pdi-extra-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  @media (max-width: 540px) { .pdi-extra-actions { grid-template-columns: 1fr; } }
+  .pdi-extra-btn {
+    background: var(--bg); border: 1px solid var(--border-light); border-radius: 8px;
+    padding: 7px 9px; cursor: pointer; font-size: 0.77rem; font-weight: 700;
+    color: var(--text); user-select: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .pdi-extra-btn:hover { border-color: var(--cyan); background: #131d2f; }
+  .pdi-extra-btn.done {
+    background: var(--emerald-bg); border-color: var(--emerald); color: #6ee7b7;
+  }
+  .pdi-extra-btn.done:hover { background: rgba(16, 185, 129, 0.24); border-color: #34d399; }
+  .pdi-extra-btn.loc-neihu {
+    background: var(--cyan-bg); border-color: var(--cyan); color: #a5f3fc;
+  }
+  .pdi-extra-btn.loc-neihu:hover { background: rgba(34, 211, 238, 0.24); }
+  .pdi-extra-btn.loc-sanhe {
+    background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.5); color: #fde047;
+  }
+  .pdi-extra-btn.loc-sanhe:hover { background: rgba(245, 158, 11, 0.22); }
+  .pdi-extra-date { font-size: 0.69rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .pdi-extra-btn.done .pdi-extra-date { color: #a7f3d0; }
+  .pdi-extra-btn.loc-neihu .pdi-extra-date { color: #67e8f9; }
+  .pdi-extra-btn.loc-sanhe .pdi-extra-date { color: #fcd34d; }
+  .date-input-row { display: flex; gap: 6px; align-items: center; }
+  .date-input-row input[type="text"] { flex: 1; min-width: 0; }
+  .date-input-row input[type="date"] { width: 138px; flex-shrink: 0; padding: 7px 8px; font-size: 0.8rem; color-scheme: dark; }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.72);
@@ -814,22 +894,23 @@
             <div class="card-title">
               新車 PDI 與三禾倉儲外觀施工智能追蹤
               <span class="pill pill-cyan" id="pdiCountBadge">0 台進行中</span>
+              <span class="pill pill-amber" id="pdiUnopenedBadge" style="display:none;">⚠️ 待開單 0 台</span>
               <span class="pill pill-purple" id="pdiArchivedBadge">0 台已封存</span>
             </div>
-            <div class="card-sub">支援全品牌 17 碼車身號碼（ALFA / PEUGEOT / CITROËN / JEEP 等），自動擷取「VIN 後八碼」作為追蹤單號並智能合併完工回報</div>
+            <div class="card-sub">智慧鎖定 VIN 後 8 碼（嚴格排除車型英文字誤判）並自動歸類 JEEP / PEUGEOT / CITROËN / ALFA ROMEO；支援廠內工單補登與四階段防漏單切換</div>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn-sm" onclick="fillPdiSample(1)">範例1：到車（認VIN後8碼）</button>
-          <button type="button" class="btn-sm" onclick="fillPdiSample(2)">範例2：完工（依後8碼自動合併）</button>
+          <button type="button" class="btn-sm" onclick="fillPdiSample(1)">範例1：到車（後8碼＋防誤判）</button>
+          <button type="button" class="btn-sm" onclick="fillPdiSample(2)">範例2：完工（17碼自動合併）</button>
           <button type="button" class="btn-sm btn-cyan" onclick="exportAestheticPdiExcel()">匯出完整 PDI 歷史 Excel (.xls)</button>
         </div>
       </div>
 
       <div class="pdi-input-box">
-        <textarea id="pdiRawInput" placeholder="直接貼上 LINE 群組訊息（不限品牌，自動以車身號碼後八碼為單號）：
-• 到車格式（如：2026/11/27 到車 GIULIA SPRINT ZAREAFGN8S7697375 🆔北基劉繼隆➡️1.引擎蓋漆粒... 11/27通知三禾施工）
-• 完工格式（如：11/28完工 ZAREAFGN8S7697375 或直接寫後八碼 S7697375 1.引擎蓋漆粒...）"></textarea>
+        <textarea id="pdiRawInput" placeholder="直接貼上 LINE 群組訊息（自動取 VIN 後八碼為主單號、識別四大品牌，並自動從人名前擷取營業所）：
+• 到車格式（如：2026/12/05 到車 WRANGLER SAHARA TW260261 🆔內湖劉政維➡️1.右前葉刮痕 2.引擎蓋漆粒 12/05通知三禾施工）
+• 完工格式（如：12/07完工 1C4HJXDG8TW260261 或只貼後八碼 TW260261，系統自動回填 17 碼 VIN 並推進為「三禾已完工（待告知）」）"></textarea>
         <button type="button" class="btn-cyan" style="height:100%; justify-content:center;" onclick="parseAndAddPdi()">智能解析並自動排程</button>
       </div>
 
@@ -975,6 +1056,77 @@
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button type="button" onclick="closeTaskModal()">取消</button>
       <button type="button" class="btn-cyan" onclick="saveTaskForm()">儲存變更</button>
+    </div>
+  </div>
+</div>
+
+<!-- 修改 PDI 到車 / 通知 / 告知做完等時間彈窗 -->
+<div class="modal-backdrop" id="pdiDateModal" onclick="if(event.target===this)closePdiDateModal()">
+  <div class="modal" style="max-width:520px;">
+    <div class="card-header" style="margin-bottom:12px;">
+      <div>
+        <div class="card-title" id="pdiDateModalTitle">修改車輛時間紀錄</div>
+        <div class="card-sub" id="pdiDateModalSub">可直接輸入日期/時間（如 2026/12/05 或 12/05 14:30），或用右側月曆快速挑選</div>
+      </div>
+      <button type="button" class="btn-sm" onclick="closePdiDateModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>① 到車時間（arrivalDate）</label>
+      <div class="date-input-row">
+        <input type="text" id="pdiEditArrival" placeholder="例如：2026/12/05 或 2026/12/05 10:30" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <input type="date" id="pdiEditArrivalPicker" onchange="applyPickerDate('pdiEditArrival', this.value, true)">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>③ 通知三禾施工時間（notifyDate，清空即取消已通知）</label>
+      <div class="date-input-row">
+        <input type="text" id="pdiEditNotify" placeholder="例如：12/05 或 12/05 14:00" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <input type="date" id="pdiEditNotifyPicker" onchange="applyPickerDate('pdiEditNotify', this.value, false)">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>④ 告知做完時間（informedDate，清空即取消已告知）</label>
+      <div class="date-input-row">
+        <input type="text" id="pdiEditInformed" placeholder="例如：12/07 或 12/07 16:30" onkeydown="if(event.key==='Enter')savePdiDates()">
+        <input type="date" id="pdiEditInformedPicker" onchange="applyPickerDate('pdiEditInformed', this.value, false)">
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border); margin:12px 0; padding-top:10px; font-size:0.76rem; color:var(--muted);">其他節點時間與營業所微調（選填）：</div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>所屬營業所（如 內湖 / 北基 / 南港）</label>
+        <input type="text" id="pdiEditOffice" placeholder="如 內湖、北基、南港" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>點檢 / 業代人員</label>
+        <input type="text" id="pdiEditPic" placeholder="如 劉政維" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>② 開單日期</label>
+        <input type="text" id="pdiEditOpened" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>三禾完工時間</label>
+        <input type="text" id="pdiEditFinish" placeholder="如 12/07" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>CIF 開立時間</label>
+        <input type="text" id="pdiEditCif" placeholder="如 12/05" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>保固寫完時間</label>
+        <input type="text" id="pdiEditWarranty" placeholder="如 12/06" onkeydown="if(event.key==='Enter')savePdiDates()">
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button type="button" onclick="closePdiDateModal()">取消</button>
+      <button type="button" class="btn-cyan" onclick="savePdiDates()">儲存時間修正</button>
     </div>
   </div>
 </div>
@@ -1257,14 +1409,22 @@ const defaultState = {
   ],
   pdiList: [
     {
-      id: "PDI-1", trackingNo: "TW260251", vin: "待完工回報補登", model: "新車待確認車型", pic: "劉政維",
-      arrivalDate: "2026/11/27", notifyDate: "11/27", finishDate: "", estDispatchDate: "11/30",
+      id: "PDI-1", trackingNo: "TW260251", vin: "待完工回報補登", brand: "JEEP", model: "待確認車型", salesOffice: "", pic: "劉政維",
+      vehicleLocation: "三禾",
+      workOrderNo: "", isOpened: false, openedDate: "",
+      isCifOpened: false, cifDate: "", isWarrantyDone: false, warrantyDate: "",
+      arrivalDate: "2026/11/27", isNotified: true, notifyDate: "11/27", finishDate: "", estDispatchDate: "11/30",
+      isInformed: false, informedDate: "",
       defects: ["1.右前葉刮痕", "2.右前門護定漆粒", "3.右前防滾龍漆粒", "4.右後防滾龍漆粒", "5.左後門漆粒", "6.左前門護定漆粒", "7.左前防滾龍漆粒", "8.左前葉黑漆點"],
       stage: 1, archived: false, archivedAt: ""
     },
     {
-      id: "PDI-2", trackingNo: "S7697375", vin: "ZAREAFGN8S7697375", model: "ALFA GIULIA SPRINT", pic: "北基劉繼隆",
-      arrivalDate: "2026/11/27", notifyDate: "11/27", finishDate: "11/28", estDispatchDate: "11/28",
+      id: "PDI-2", trackingNo: "S7697375", vin: "ZAREAFGN8S7697375", brand: "ALFA ROMEO", model: "GIULIA SPRINT", salesOffice: "北基", pic: "劉繼隆",
+      vehicleLocation: "三禾",
+      workOrderNo: "", isOpened: false, openedDate: "",
+      isCifOpened: false, cifDate: "", isWarrantyDone: false, warrantyDate: "",
+      arrivalDate: "2026/11/27", isNotified: true, notifyDate: "11/27", finishDate: "11/28", estDispatchDate: "11/29",
+      isInformed: false, informedDate: "",
       defects: ["1.引擎蓋漆粒", "2.前保險桿漆粒", "3.左前門內漆粒", "4.左後門漆粒", "5.後箱蓋漆粒", "8.右後葉漆粒", "7.車頂漆粒", "9.右B柱漆粒", "10.右前門內漆粒", "11.右A柱漆粒"],
       stage: 2, archived: false, archivedAt: ""
     }
@@ -1290,10 +1450,13 @@ function loadLocalState() {
       if (!parsed.excludedParts202611) {
         parsed.excludedParts202611 = JSON.parse(JSON.stringify(DEFAULT_EXCLUDED_PARTS_2026_11));
       }
+      parsed.pdiList = normalizePdiList(parsed.pdiList);
       return parsed;
     }
   } catch (e) {}
-  return JSON.parse(JSON.stringify(defaultState));
+  const fresh = JSON.parse(JSON.stringify(defaultState));
+  fresh.pdiList = normalizePdiList(fresh.pdiList);
+  return fresh;
 }
 
 let _saveTimer = null;
@@ -1324,6 +1487,7 @@ async function syncFromCloudDataJson() {
         if (!state.excludedParts202611) {
           state.excludedParts202611 = JSON.parse(JSON.stringify(DEFAULT_EXCLUDED_PARTS_2026_11));
         }
+        state.pdiList = normalizePdiList(state.pdiList);
         state.activeTab = keepTab;
         saveState(true);
         const ts = cloudData.lastCloudUpdated ? ` (${cloudData.lastCloudUpdated})` : "";
@@ -2475,17 +2639,396 @@ function renderDualPlantMatrix() {
   document.getElementById("dualPlantMatrix").innerHTML = html;
 }
 
-/* ================= 4. PDI 全品牌 VIN 後八碼單號引擎 ＋ 智能比對合併 ================= */
+/* ================= 4. PDI 全品牌 VIN 後八碼單號引擎 ＋ 智能比對合併 ＋ 防漏單四階段 ================= */
+function escapePdiHtml(str) {
+  return String(str === undefined || str === null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function copyTextToClipboard(text, successMsg) {
+  const onDone = () => showToast(successMsg || "已複製到剪貼簿");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onDone).catch(() => {
+      fallbackCopyText(text, onDone);
+    });
+  } else {
+    fallbackCopyText(text, onDone);
+  }
+}
+
+function fallbackCopyText(text, onDone) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (onDone) onDone();
+  } catch (e) {
+    showToast("複製失敗，請手動選取文字複製");
+  }
+}
+
+function getTodayMD() {
+  const now = new Date();
+  return `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function getTodayYMD() {
+  const now = new Date();
+  return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+}
+
 function detectBrandFromVin(vin) {
   if (!vin || vin.length < 3) return "";
-  const wmi = vin.slice(0, 3).toUpperCase();
-  if (wmi === "ZAR") return "ALFA ROMEO";
+  const cleaned = String(vin).trim().toUpperCase();
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(cleaned)) return "";
+  const wmi = cleaned.slice(0, 3);
+  if (wmi === "1C4" || wmi === "ZAC") return "JEEP";
   if (wmi === "VR3" || wmi === "VF3") return "PEUGEOT";
   if (wmi === "VR7" || wmi === "VF7") return "CITROËN";
-  if (wmi === "1C4" || wmi === "ZAC") return "JEEP";
+  if (wmi === "ZAR") return "ALFA ROMEO";
   if (wmi === "ZFA") return "FIAT";
   if (wmi === "W0V" || wmi === "VXK") return "OPEL";
   return "";
+}
+
+function extractVinAndTrackingNo(text) {
+  const upper = String(text || "").toUpperCase();
+  const tokens = upper.match(/[A-Z0-9]+/g) || [];
+
+  // 1. 優先擷取 17 碼完整 VIN（ISO 3779 排除 I/O/Q，且同時包含英文字母與數字），強制取後 8 碼
+  const vin17 = tokens.find(t => t.length === 17 && /^[A-HJ-NPR-Z0-9]{17}$/.test(t) && /[A-Z]/.test(t) && /\d/.test(t)) || "";
+  if (vin17) {
+    return { vin: vin17, trackingNo: vin17.slice(-8) };
+  }
+
+  // 2. 無 17 碼時，比對「英數混合且包含數字的 8 碼字串」，嚴格排除純英文字母（如 WRANGLER / BERLINGO）與純數字
+  const tail8Candidates = tokens.filter(t =>
+    t.length === 8 &&
+    /^[A-HJ-NPR-Z0-9]{8}$/.test(t) &&
+    /[A-Z]/.test(t) &&
+    /\d/.test(t)
+  );
+
+  if (tail8Candidates.length > 0) {
+    // 優先挑選尾端為 4 碼以上數字之標準 VIN 後八碼字軌（如 TW260261 / S7697375 / V4000865 / VJ015260）
+    const preferred = tail8Candidates.find(t => /\d{4,}$/.test(t)) || tail8Candidates[0];
+    return { vin: "", trackingNo: preferred };
+  }
+
+  // 3. 備援：僅在未命中標準 8 碼時，才檢查非常規長度 TW 流水號
+  const twFallback = tokens.find(t => /^TW\d{5,8}$/.test(t)) || "";
+  return { vin: "", trackingNo: twFallback };
+}
+
+function detectPdiBrand(vin, text, trackingNo) {
+  // 1. 優先依 17 碼完整 VIN 的 WMI 判定
+  const byWmi = detectBrandFromVin(vin);
+  if (byWmi) return byWmi;
+
+  // 2. 依車型 / 品牌關鍵字判定（先剔除 VIN、後8碼與日期，避免 1C4 等字串誤觸 C4）
+  let cleanText = String(text || "");
+  if (vin && vin.length === 17) cleanText = cleanText.replace(new RegExp(vin, "gi"), " ");
+  if (trackingNo) cleanText = cleanText.replace(new RegExp(trackingNo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+  cleanText = cleanText.replace(/\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2}/g, " ");
+
+  if (/(?<![A-Z0-9])(JEEP|WRANGLER|SAHARA|RUBICON|COMPASS|GLADIATOR|AVENGER|CHEROKEE|RENEGADE)(?![A-Z0-9])/i.test(cleanText) || /吉普/.test(cleanText)) {
+    return "JEEP";
+  }
+  if (/(?<![A-Z0-9])(ALFA\s*ROMEO|ALFA|GIULIA|STELVIO|TONALE|JUNIOR)(?![A-Z0-9])/i.test(cleanText) || /愛快/.test(cleanText)) {
+    return "ALFA ROMEO";
+  }
+  if (/(?<![A-Z0-9])(CITRO[EË]N|BERLINGO|C3|C4X?|C5X?|C5\s*AIRCROSS|AIRCROSS|SPACETOURER)(?![A-Z0-9])/i.test(cleanText) || /雪鐵龍/.test(cleanText)) {
+    return "CITROËN";
+  }
+  if (/(?<![A-Z0-9])(PEUGEOT|208|2008|308|3008|408|508|5008|RIFTER|TRAVELLER|PARTNER)(?![A-Z0-9])/i.test(cleanText) || /寶獅/.test(cleanText)) {
+    return "PEUGEOT";
+  }
+  if (/(?<![A-Z0-9])(FIAT|500E)(?![A-Z0-9])/i.test(cleanText)) {
+    return "FIAT";
+  }
+  if (/(?<![A-Z0-9])(OPEL|MOKKA|GRANDLAND|ASTRA|CORSA)(?![A-Z0-9])/i.test(cleanText)) {
+    return "OPEL";
+  }
+
+  // 3. 依後八碼常見字軌輔助判定（TW/RW/SW -> JEEP；S7/R7 -> ALFA ROMEO）
+  const tNo = String(trackingNo || "").trim().toUpperCase();
+  if (/^(TW|RW|SW)[A-HJ-NPR-Z0-9]{6}$/.test(tNo)) return "JEEP";
+  if (/^(S7|R7)[A-HJ-NPR-Z0-9]{6}$/.test(tNo)) return "ALFA ROMEO";
+
+  return "";
+}
+
+function stripBrandPrefix(model, brand) {
+  let m = String(model || "").trim();
+  if (!m || !brand) return m;
+  const patterns = {
+    "JEEP": /^JEEP\s+/i,
+    "PEUGEOT": /^PEUGEOT\s+/i,
+    "CITROËN": /^CITRO[EË]N\s+/i,
+    "ALFA ROMEO": /^(?:ALFA\s*ROMEO|ALFA)\s+/i,
+    "FIAT": /^FIAT\s+/i,
+    "OPEL": /^OPEL\s+/i
+  };
+  const rx = patterns[brand];
+  if (rx) {
+    const stripped = m.replace(rx, "").trim();
+    if (stripped) m = stripped;
+  }
+  return m;
+}
+
+function getKnownSalesOffices() {
+  return [
+    "內湖", "南港", "北基", "松江", "濱江", "民生", "士林", "北投", "大安", "信義", "文山", "汐止",
+    "板橋", "中和", "永和", "新莊", "三重", "土城", "新店", "林口", "淡水", "樹林", "蘆洲", "五股", "泰山",
+    "基隆", "宜蘭", "羅東", "桃園", "中壢", "平鎮", "八德", "龜山", "楊梅", "南崁",
+    "新竹", "竹北", "頭份", "苗栗", "台中", "文心", "豐原", "大里", "沙鹿", "北屯", "南屯", "西屯",
+    "彰化", "員林", "南投", "雲林", "斗六", "嘉義", "台南", "永康", "仁德",
+    "高雄", "左營", "鳳山", "民族", "博愛", "屏東", "花蓮", "台東",
+    "尚鵬", "台北", "新北", "雙北", "桃竹", "中區", "南區", "東區", "北區"
+  ];
+}
+
+function splitOfficeAndPic(rawStr) {
+  let s = String(rawStr || "").trim().replace(/^[\s\-|:：,，、/]+|[\s\-|:：,，、/]+$/g, "");
+  if (!s) return { salesOffice: "", pic: "" };
+
+  // 1. 若有明確分隔符（空白、-、/、：、|），如「內湖 劉政維」、「北基-劉繼隆」、「內湖所 劉政維」
+  const sepMatch = s.match(/^([^\s\-/:：|｜]+?)(?:營業所|展示中心|展間|服務廠|保養廠|據點|所)?[\s\-/:：|｜]+([^\s\-/:：|｜]+)$/);
+  if (sepMatch) {
+    const left = sepMatch[1].trim();
+    const right = sepMatch[2].trim();
+    if (left.length >= 2 && left.length <= 5 && right.length >= 2 && right.length <= 5 && !/^\d+$/.test(left)) {
+      return { salesOffice: left, pic: right };
+    }
+  }
+
+  // 2. 若明確帶有「營業所/展間/所」字樣接續人名（如「內湖所劉政維」、「北基營業所劉繼隆」）
+  const suffixMatch = s.match(/^([\u4e00-\u9fff]{2,4})(?:營業所|展示中心|展間|服務廠|保養廠|據點|所)([\u4e00-\u9fffA-Za-z]{2,4})$/);
+  if (suffixMatch) {
+    return { salesOffice: suffixMatch[1], pic: suffixMatch[2] };
+  }
+
+  // 3. 比對常見營業所清單（無空白直連，如「北基劉繼隆」、「內湖劉政維」、「南港王小明」）
+  const offices = getKnownSalesOffices();
+  for (const off of offices) {
+    if (s.startsWith(off) && s.length > off.length) {
+      const rest = s.slice(off.length).replace(/^(?:營業所|展示中心|展間|服務廠|保養廠|據點|所)/, "").trim();
+      if (rest.length >= 2 && rest.length <= 4 && !/^(到車|完工|通知|施工|三禾|點檢|資料)/.test(rest)) {
+        return { salesOffice: off, pic: rest };
+      }
+    }
+  }
+
+  // 4. 通用兩字營業所推斷：5 個連續中文字（前 2 字為營業所 ＋ 後 3 字為人名，如「草屯張志豪」）
+  if (/^[\u4e00-\u9fff]{5}$/.test(s)) {
+    return { salesOffice: s.slice(0, 2), pic: s.slice(2) };
+  }
+
+  // 5. 若僅為「XX所」無姓名
+  const officeOnly = s.match(/^([\u4e00-\u9fff]{2,4})(?:營業所|所)$/);
+  if (officeOnly) {
+    return { salesOffice: officeOnly[1], pic: "" };
+  }
+
+  return { salesOffice: "", pic: s };
+}
+
+function extractOfficeAndPic(text) {
+  const src = String(text || "");
+
+  // 優先抓取 🆔 後方的「營業所 + 人名」（允許中間有一個空白或連接符，例如 🆔內湖 劉政維 或 🆔北基劉繼隆）
+  const idMatch = src.match(/🆔\s*([^➡️\n\r]+?)(?=\s*(?:➡️|\d+\.|通知三禾|三禾施工|到車|完工|$|\n|\r))/);
+  if (idMatch && idMatch[1]) {
+    const rawMatched = idMatch[1].trim();
+    const parsed = splitOfficeAndPic(rawMatched);
+    return {
+      salesOffice: parsed.salesOffice,
+      pic: parsed.pic || rawMatched,
+      rawMatched,
+      found: true
+    };
+  }
+
+  // 若未加 🆔，掃描「已知營業所(可含所/空白) + 2~3字中文人名」
+  const officesPattern = getKnownSalesOffices().join("|");
+  const noEmojiRx = new RegExp(`(${officesPattern})(?:營業所|展示中心|展間|服務廠|保養廠|所)?[\\s\\-/:：]?([\\u4e00-\\u9fff]{2,3})(?=[\\s➡️,，。\\n\\r]|\\d+\\.|$)`);
+  const cleanedForName = src.replace(/通知三禾施工|通知三禾|三禾施工|三禾倉儲|內湖保養廠|南港保養廠|內湖服務廠|南港服務廠|車在內湖|車在三禾/g, " ");
+  const fallbackMatch = cleanedForName.match(noEmojiRx);
+  if (fallbackMatch) {
+    const off = fallbackMatch[1];
+    const name = fallbackMatch[2];
+    if (!/^(到車|完工|通知|施工|三禾|點檢|資料|新車|外觀|保固|工單|開單|告知|營業|服務|保養|展間|展示|倉儲|客戶|車主|牌照)/.test(name)) {
+      return {
+        salesOffice: off,
+        pic: name,
+        rawMatched: fallbackMatch[0].trim(),
+        found: true
+      };
+    }
+  }
+
+  return { salesOffice: "", pic: "", rawMatched: "", found: false };
+}
+
+function extractPdiModel(text, vin, trackingNo, brand, rawPicToken) {
+  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let model = "";
+
+  const cleanLineToModel = (line) => {
+    let s = line;
+    s = s.replace(/🆔.*$/g, "");
+    s = s.replace(/➡️.*$/g, "");
+    s = s.replace(/\d+\.[^0-9\n\r]+/g, " ");
+    if (rawPicToken) s = s.replace(new RegExp(rawPicToken.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+    if (vin) s = s.replace(new RegExp(vin, "gi"), " ");
+    if (trackingNo) s = s.replace(new RegExp(trackingNo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+    s = s.replace(/\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2}/g, " ");
+    s = s.replace(/通知三禾施工|通知三禾|三禾施工|三禾|到車|完工|資料已傳|新車點檢|外觀點檢|已告知|已開單|車在內湖|車在三禾/g, " ");
+    s = s.replace(/[\s]+/g, " ").replace(/^[\s\-|:：,，、.。]+|[\s\-|:：,，、.。]+$/g, "").trim();
+    return s;
+  };
+
+  for (const line of lines) {
+    const upperLine = line.toUpperCase();
+    const hasAnchor = (vin && upperLine.includes(vin)) || (trackingNo && upperLine.includes(trackingNo)) || /到車|完工/.test(line);
+    if (hasAnchor) {
+      const candidate = cleanLineToModel(line);
+      if (candidate && candidate.length <= 40 && !/^[\d\W]+$/.test(candidate)) {
+        model = candidate;
+        break;
+      }
+    }
+  }
+
+  if (!model) {
+    let searchPool = String(text || "");
+    if (vin) searchPool = searchPool.replace(new RegExp(vin, "gi"), " ");
+    if (trackingNo) searchPool = searchPool.replace(new RegExp(trackingNo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+    searchPool = searchPool.replace(/\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2}/g, " ");
+    const kwMatch = searchPool.match(/(?<![A-Z0-9])(WRANGLER(?:\s+(?:SAHARA|RUBICON|SPORT|UNLIMITED|4XE))?|SAHARA|RUBICON|COMPASS(?:\s+[A-Z0-9]+)?|GLADIATOR|GIULIA(?:\s+(?:SPRINT|VELOCE|QV|TI))?|STELVIO(?:\s+(?:SPRINT|VELOCE|QV))?|TONALE(?:\s+[A-Z0-9]+)?|JUNIOR|BERLINGO(?:\s*(?:XL|MAX|FEEL|長軸|短軸))?|C5\s*AIRCROSS|C5\s*X|C4\s*X|C3(?:\s*AIRCROSS)?|C4|C5|RIFTER|(?:208|2008|308|3008|408|508|5008)(?:\s+(?:GT|ALLURE|HYBRID|PACK|CIELO))?|AVENGER|500E)(?![A-Z0-9])/i);
+    if (kwMatch) model = kwMatch[0].toUpperCase().replace(/\s+/g, " ").trim();
+  }
+
+  model = stripBrandPrefix(model, brand);
+  if (!model) return brand ? "待確認車型" : "新車待確認車型";
+  return model;
+}
+
+function getBrandBadgeHtml(brand) {
+  if (!brand) return "";
+  const clsMap = {
+    "JEEP": "brand-jeep",
+    "PEUGEOT": "brand-peugeot",
+    "CITROËN": "brand-citroen",
+    "ALFA ROMEO": "brand-alfa"
+  };
+  const cls = clsMap[brand] || "brand-other";
+  return `<span class="brand-badge ${cls}">[${escapePdiHtml(brand)}]</span>`;
+}
+
+function isGenericPdiModel(model) {
+  return !model || model === "新車待確認車型" || model === "待確認車型" || /^(JEEP|PEUGEOT|CITROËN|ALFA ROMEO|FIAT|OPEL)\s*新車$/i.test(model);
+}
+
+function computePdiStage(item) {
+  if (item.isInformed) return 3;
+  if (item.finishDate) return 2;
+  if (item.isNotified || item.isOpened) return 1;
+  return 0;
+}
+
+function getPdiStatusSummary(p) {
+  if (p.archived) return `📦 已封存 (${p.archivedAt || "歷史"})`;
+  if (p.isInformed) return "✓ 已告知做完・可封存";
+  if (p.finishDate) return "🔧 三禾已完工（待告知）";
+  if (p.isNotified) return "🛠️ 三禾施工中";
+  return "📋 到車待通知施工";
+}
+
+function normalizePdiItem(raw) {
+  const p = (raw && typeof raw === "object") ? raw : {};
+  p.id = p.id || ("PDI-" + Date.now() + "-" + Math.floor(Math.random() * 1000));
+  p.defects = Array.isArray(p.defects) ? p.defects : [];
+  p.vin = typeof p.vin === "string" ? p.vin.trim() : "";
+
+  const isFullVin = /^[A-HJ-NPR-Z0-9]{17}$/i.test(p.vin);
+  if (isFullVin) p.vin = p.vin.toUpperCase();
+
+  let tNo = typeof p.trackingNo === "string" ? p.trackingNo.trim().toUpperCase() : "";
+  const isPureLetters = /^[A-Z]+$/.test(tNo);
+  if ((!tNo || tNo === "單號待補" || isPureLetters) && isFullVin) {
+    tNo = p.vin.slice(-8);
+  }
+  p.trackingNo = tNo || "單號待補";
+
+  p.brand = typeof p.brand === "string" && p.brand.trim()
+    ? p.brand.trim().toUpperCase()
+    : detectPdiBrand(isFullVin ? p.vin : "", p.model || "", p.trackingNo);
+
+  p.model = stripBrandPrefix(p.model || "", p.brand) || (p.brand ? "待確認車型" : "新車待確認車型");
+  p.salesOffice = typeof p.salesOffice === "string" ? p.salesOffice.trim() : "";
+  p.pic = typeof p.pic === "string" ? p.pic.trim() : "";
+  if (!p.salesOffice && p.pic && p.pic !== "倉儲點檢員" && p.pic !== "三禾倉儲") {
+    const splitPic = splitOfficeAndPic(p.pic);
+    if (splitPic.salesOffice) {
+      p.salesOffice = splitPic.salesOffice;
+      if (splitPic.pic) p.pic = splitPic.pic;
+    }
+  }
+  if (!p.pic) p.pic = "倉儲點檢員";
+  p.vehicleLocation = (p.vehicleLocation === "內湖" || p.vehicleLocation === "三禾") ? p.vehicleLocation : "三禾";
+  p.arrivalDate = p.arrivalDate || "";
+
+  // 向下相容平滑初始化：工單號碼與四階段欄位
+  p.workOrderNo = typeof p.workOrderNo === "string" ? p.workOrderNo.trim().toUpperCase() : "";
+  p.openedDate = typeof p.openedDate === "string" ? p.openedDate.trim() : "";
+  const legacyStage = Number(p.stage) || 0;
+
+  if (typeof p.isOpened !== "boolean") {
+    p.isOpened = Boolean(p.workOrderNo) || Boolean(p.openedDate) || legacyStage >= 3;
+  }
+
+  p.notifyDate = (typeof p.notifyDate === "string" && p.notifyDate.trim() !== "-") ? p.notifyDate.trim() : "";
+  p.finishDate = typeof p.finishDate === "string" ? p.finishDate.trim() : "";
+
+  if (typeof p.isNotified !== "boolean") {
+    p.isNotified = Boolean(p.notifyDate) || Boolean(p.finishDate) || legacyStage >= 1;
+  }
+
+  p.estDispatchDate = typeof p.estDispatchDate === "string" ? p.estDispatchDate.trim() : "";
+  if (p.isNotified && p.notifyDate && !p.estDispatchDate && !p.finishDate) {
+    p.estDispatchDate = addDaysStr(p.notifyDate, 3);
+  }
+
+  if (typeof p.isInformed !== "boolean") {
+    p.isInformed = legacyStage >= 3;
+  }
+  p.informedDate = typeof p.informedDate === "string" ? p.informedDate.trim() : "";
+
+  p.cifDate = typeof p.cifDate === "string" ? p.cifDate.trim() : "";
+  p.isCifOpened = typeof p.isCifOpened === "boolean" ? p.isCifOpened : Boolean(p.cifDate);
+  p.warrantyDate = typeof p.warrantyDate === "string" ? p.warrantyDate.trim() : "";
+  p.isWarrantyDone = typeof p.isWarrantyDone === "boolean" ? p.isWarrantyDone : Boolean(p.warrantyDate);
+
+  p.archived = Boolean(p.archived);
+  p.archivedAt = typeof p.archivedAt === "string" ? p.archivedAt : "";
+  p.stage = computePdiStage(p);
+  return p;
+}
+
+function normalizePdiList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(normalizePdiItem);
 }
 
 function setPdiViewMode(mode) {
@@ -2498,8 +3041,9 @@ function toggleArchivePdi(id) {
   const item = state.pdiList.find(p => p.id === id);
   if (!item) return;
   item.archived = !item.archived;
-  item.archivedAt = item.archived ? state.simDate : "";
-  saveState();
+  item.archivedAt = item.archived ? getTodayYMD().replace(/\//g, "-") : "";
+  saveState(true);
+  updateTopNavBadges();
   renderPdi();
   if (item.archived) {
     showToast(`已將單號 ${item.trackingNo} 封存（已從進行中清單隱藏，匯出 Excel 仍可查閱歷史）`);
@@ -2510,22 +3054,31 @@ function toggleArchivePdi(id) {
 
 function fillPdiSample(num) {
   const el = document.getElementById("pdiRawInput");
-  if (num === 1) el.value = `2026/11/30 到車 PEUGEOT 408 GT\nVR3F45GXVRY889412 🆔劉政維➡️1.前保桿漆粒 2.左前門內漆粒 3.右後葉漆粒\n11/30通知三禾施工`;
-  else el.value = `12/02完工\nPEUGEOT 408 GT  VR3F45GXVRY889412\n1.前保桿漆粒 2.左前門內漆粒 3.右後葉漆粒`;
+  if (num === 1) {
+    el.value = `2026/12/05 到車 WRANGLER SAHARA\nTW260261 🆔內湖劉政維➡️1.右前葉刮痕 2.引擎蓋漆粒 3.左後門漆粒\n12/05通知三禾施工`;
+  } else {
+    el.value = `12/07完工\nWRANGLER SAHARA 1C4HJXDG8TW260261\n1.右前葉刮痕 2.引擎蓋漆粒 3.左後門漆粒`;
+  }
 }
 
 function addDaysStr(mdStr, days) {
-  const parts = mdStr.split("/");
-  if (parts.length < 2) return "預計+3日";
-  const m = parseInt(parts[parts.length - 2], 10), d = parseInt(parts[parts.length - 1], 10);
-  const dt = new Date(2026, m - 1, d + days);
-  return `${dt.getMonth() + 1}/${dt.getDate()}`;
+  const mMatch = String(mdStr || "").match(/(?:(\d{4})[\/-])?(\d{1,2})[\/-](\d{1,2})/);
+  if (!mMatch) return "預計+3日";
+  const y = mMatch[1] ? parseInt(mMatch[1], 10) : new Date().getFullYear();
+  const m = parseInt(mMatch[2], 10);
+  const d = parseInt(mMatch[3], 10);
+  if (isNaN(m) || isNaN(d)) return "預計+3日";
+  const dt = new Date(y, m - 1, d + days);
+  return `${String(dt.getMonth() + 1).padStart(2, "0")}/${String(dt.getDate()).padStart(2, "0")}`;
 }
 
 function calcDefectSimilarity(listA, listB) {
-  const cleanA = listA.map(s => s.replace(/^\d+\./, "").trim()), cleanB = listB.map(s => s.replace(/^\d+\./, "").trim());
+  const cleanA = (listA || []).map(s => s.replace(/^\d+\./, "").trim());
+  const cleanB = (listB || []).map(s => s.replace(/^\d+\./, "").trim());
   let matchCount = 0;
-  cleanB.forEach(itemB => { if (cleanA.some(itemA => itemA === itemB || itemA.includes(itemB.slice(0, 4)))) matchCount++; });
+  cleanB.forEach(itemB => {
+    if (cleanA.some(itemA => itemA === itemB || (itemB.length >= 4 && itemA.includes(itemB.slice(0, 4))))) matchCount++;
+  });
   return matchCount;
 }
 
@@ -2536,51 +3089,40 @@ function parseAndAddPdi() {
   const defectMatches = text.match(/\d+\.[^0-9\n\r]+/g) || [];
   const defects = defectMatches.map(s => s.trim());
 
-  // 1. 擷取 17 碼 VIN（不限品牌：ZAR / VR3 / VR7 / 1C4 / ZFA / W0V 等）並自動取「後八碼」為單號
-  const vinMatch = text.toUpperCase().match(/\b[A-HJ-NPR-Z0-9]{17}\b/);
-  const vin = vinMatch ? vinMatch[0] : "";
+  // 1. 智慧 VIN 後八碼解析（17 碼強制取後 8 碼；無 17 碼則比對含數字的 8 碼英數混合，嚴格排除純英文單字）
+  const { vin, trackingNo: derivedTrackingNo } = extractVinAndTrackingNo(text);
   const vinTail8 = vin ? vin.slice(-8) : "";
 
-  // 2. 支援直接輸入 8 碼車身後八碼單號（例如 S7697375）或傳統 TW 單號
-  const tail8OnlyMatch = !vin ? text.toUpperCase().match(/\b[A-HJ-NPR-Z0-9]{8}\b/) : null;
-  const twMatch = text.toUpperCase().match(/\bTW\d+\b/);
-  const derivedTrackingNo = vinTail8 || (tail8OnlyMatch ? tail8OnlyMatch[0] : "") || (twMatch ? twMatch[0] : "");
+  // 2. 智慧擷取「營業所 ＋ 人名」（自動識別人名前的 2 字營業所，例如「內湖劉政維」、「北基劉繼隆」、「內湖 劉政維」）
+  const picInfo = extractOfficeAndPic(text);
+  const parsedOffice = picInfo.salesOffice;
+  const parsedPic = picInfo.pic;
 
-  // 3. 判斷是否為「完工回報」（僅在明確出現「完工」關鍵字時判定為完工，不再誤判到車 VIN）
+  // 3. 四大品牌自動歸類與車型擷取
+  const detectedBrand = detectPdiBrand(vin, text, derivedTrackingNo);
+  const model = extractPdiModel(text, vin, derivedTrackingNo, detectedBrand, picInfo.rawMatched);
+
+  // 4. 判斷是否為「完工回報」、車輛位置關鍵字與擷取日期
   const isCompletion = /完工/.test(text);
   const finishMatch = text.match(/(\d{1,2}\/\d{1,2})\s*完工/);
   const arrMatch = text.match(/(\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2})\s*到車/);
   const notifyMatch = text.match(/(\d{1,2}\/\d{1,2})\s*通知三禾/);
-  const picMatch = text.match(/🆔\s*([^\s➡️\n\r]+)/);
+  const explicitLocation = /(車在內湖|已回內湖|進內湖廠|送回內湖|回內湖)/.test(text)
+    ? "內湖"
+    : (/(車在三禾|在三禾)/.test(text) ? "三禾" : "");
 
-  // 4. 智能提取車型與品牌
-  let model = "";
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  for (const line of lines) {
-    if (vin && line.toUpperCase().includes(vin)) {
-      const cleaned = line.replace(new RegExp(vin, "i"), "").replace(/\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2}/g, "").replace(/到車|完工|資料已傳/g, "").trim();
-      if (cleaned) { model = cleaned; break; }
-    }
-  }
-  if (!model) {
-    const brandModelMatch = text.match(/\b(ALFA\s*ROMEO|GIULIA(?:\s*SPRINT|\s*VELOCE|\s*QV)?|STELVIO|TONALE|JUNIOR|PEUGEOT\s*\d{3,4}(?:\s*GT|\s*HYBRID)?|2008|3008|408|5008|BERLINGO|RIFTER|C3|C4|C5\s*AIRCROSS|WRANGLER|COMPASS|AVENGER|500E)\b/i);
-    if (brandModelMatch) model = brandModelMatch[0].toUpperCase();
-  }
-  const inferredBrand = detectBrandFromVin(vin);
-  if (!model && inferredBrand) model = `${inferredBrand} 新車`;
-  else if (model && inferredBrand && !model.toUpperCase().includes(inferredBrand)) model = `${inferredBrand} ${model}`;
-  if (!model) model = "新車待確認車型";
-
-  // 5. 依「VIN 後八碼」或「完整 VIN」或「TW單號」比對既有追蹤卡
+  // 5. 依 VIN 後八碼進行雙向比對合併（相容 17 碼 VIN 與 8 碼單號互認）
   let existing = null;
-  if (vinTail8) {
-    existing = state.pdiList.find(p => (p.vin && p.vin.slice(-8) === vinTail8) || p.trackingNo === vinTail8);
-  }
-  if (!existing && derivedTrackingNo) {
-    existing = state.pdiList.find(p => p.trackingNo === derivedTrackingNo || (p.vin && p.vin.slice(-8) === derivedTrackingNo));
+  const matchKey = vinTail8 || derivedTrackingNo;
+  if (matchKey) {
+    existing = state.pdiList.find(p => {
+      const pTrack = String(p.trackingNo || "").toUpperCase();
+      const pVinTail = (p.vin && /^[A-HJ-NPR-Z0-9]{17}$/i.test(p.vin)) ? p.vin.slice(-8).toUpperCase() : "";
+      return pTrack === matchKey || (pVinTail && pVinTail === matchKey);
+    });
   }
   if (!existing && isCompletion && defects.length > 0) {
-    const candidates = state.pdiList.filter(p => !p.archived && p.stage < 2);
+    const candidates = state.pdiList.filter(p => !p.archived && !p.finishDate);
     let bestScore = 0;
     candidates.forEach(c => {
       const score = calcDefectSimilarity(c.defects, defects);
@@ -2589,69 +3131,124 @@ function parseAndAddPdi() {
   }
 
   if (isCompletion) {
-    const finishDate = finishMatch ? finishMatch[1] : state.simDate.slice(5).replace("-", "/");
+    const finishDate = finishMatch ? finishMatch[1] : getTodayMD();
     if (existing) {
-      if (vin) existing.vin = vin;
+      if (vin) {
+        existing.vin = vin;
+        const wmiBrand = detectBrandFromVin(vin);
+        if (wmiBrand) existing.brand = wmiBrand;
+      }
       if (derivedTrackingNo) existing.trackingNo = derivedTrackingNo;
-      if (model !== "新車待確認車型") existing.model = model;
+      if (!existing.brand && detectedBrand) existing.brand = detectedBrand;
+      if (!isGenericPdiModel(model) && (isGenericPdiModel(existing.model) || model.length > existing.model.length)) {
+        existing.model = stripBrandPrefix(model, existing.brand);
+      }
+      if (parsedOffice) existing.salesOffice = parsedOffice;
+      if (parsedPic && (existing.pic === "倉儲點檢員" || existing.pic === "三禾倉儲")) existing.pic = parsedPic;
+      if (explicitLocation) existing.vehicleLocation = explicitLocation;
       existing.finishDate = finishDate;
       existing.estDispatchDate = addDaysStr(finishDate, 1);
+      if (!existing.isNotified) {
+        existing.isNotified = true;
+        if (!existing.notifyDate) existing.notifyDate = finishDate;
+      }
       if (defects.length) existing.defects = defects;
-      existing.stage = 2;
       existing.archived = false;
-      showToast(`完工合併成功！已依後八碼單號【${existing.trackingNo}】更新為「三禾已完工・待PDI」`);
+      existing.stage = computePdiStage(existing);
+      const vinNote = vin ? "（已自動回填完整 17 碼 VIN）" : "";
+      showToast(`完工合併成功！單號【${existing.trackingNo}】已更新為「🔧 三禾已完工（待告知）」${vinNote}`);
     } else {
-      state.pdiList.unshift({
+      const newItem = normalizePdiItem({
         id: "PDI-" + Date.now(),
         trackingNo: derivedTrackingNo || "單號待補",
         vin: vin || "未附完整VIN",
+        brand: detectedBrand,
         model,
-        pic: picMatch ? picMatch[1] : "三禾倉儲",
+        salesOffice: parsedOffice,
+        pic: parsedPic || "三禾倉儲",
+        vehicleLocation: explicitLocation || "三禾",
+        workOrderNo: "",
+        isOpened: false,
+        openedDate: "",
+        isCifOpened: false,
+        cifDate: "",
+        isWarrantyDone: false,
+        warrantyDate: "",
         arrivalDate: "倉儲在庫",
-        notifyDate: "-",
+        isNotified: true,
+        notifyDate: finishDate,
         finishDate,
         estDispatchDate: addDaysStr(finishDate, 1),
+        isInformed: false,
+        informedDate: "",
         defects: defects.length ? defects : ["依群組回報項目全數處理完成"],
-        stage: 2,
         archived: false,
         archivedAt: ""
       });
-      showToast(`已建立完工車輛單號【${derivedTrackingNo || "單號待補"}】`);
+      state.pdiList.unshift(newItem);
+      const offNote = newItem.salesOffice ? `｜${newItem.salesOffice}所` : "";
+      showToast(`已建立完工車輛【${newItem.brand ? "[" + newItem.brand + "] " : ""}${newItem.trackingNo}${offNote}】（🔧 三禾已完工・待告知）`);
     }
   } else {
-    const arrivalDate = arrMatch ? arrMatch[1] : state.simDate.replace(/-/g, "/");
-    const notifyDate = notifyMatch ? notifyMatch[1] : arrivalDate.slice(-5);
-    const pic = picMatch ? picMatch[1] : "倉儲點檢員";
+    const arrivalDate = arrMatch ? arrMatch[1] : getTodayYMD();
+    const hasNotifyInMsg = Boolean(notifyMatch);
+    const notifyDate = notifyMatch ? notifyMatch[1] : "";
+    const pic = parsedPic || "倉儲點檢員";
 
     if (existing) {
-      if (vin) existing.vin = vin;
+      if (vin) {
+        existing.vin = vin;
+        const wmiBrand = detectBrandFromVin(vin);
+        if (wmiBrand) existing.brand = wmiBrand;
+      }
       if (derivedTrackingNo) existing.trackingNo = derivedTrackingNo;
-      if (model !== "新車待確認車型") existing.model = model;
-      if (picMatch) existing.pic = pic;
+      if (!existing.brand && detectedBrand) existing.brand = detectedBrand;
+      if (!isGenericPdiModel(model)) existing.model = stripBrandPrefix(model, existing.brand);
+      if (parsedOffice) existing.salesOffice = parsedOffice;
+      if (picInfo.found && parsedPic) existing.pic = parsedPic;
+      if (explicitLocation) existing.vehicleLocation = explicitLocation;
       existing.arrivalDate = arrivalDate;
-      existing.notifyDate = notifyDate;
-      existing.estDispatchDate = addDaysStr(notifyDate, 3);
+      if (hasNotifyInMsg) {
+        existing.isNotified = true;
+        existing.notifyDate = notifyDate;
+        existing.estDispatchDate = addDaysStr(notifyDate, 3);
+      }
       if (defects.length) existing.defects = defects;
-      if (notifyMatch && existing.stage < 1) existing.stage = 1;
       existing.archived = false;
+      existing.stage = computePdiStage(existing);
       showToast(`已更新單號【${existing.trackingNo}】到車與施工排程`);
     } else {
-      state.pdiList.unshift({
+      const newItem = normalizePdiItem({
         id: "PDI-" + Date.now(),
         trackingNo: derivedTrackingNo || "單號待補",
-        vin: vin || "待補完整VIN",
+        vin: vin || "待完工回報補登",
+        brand: detectedBrand,
         model,
+        salesOffice: parsedOffice,
         pic,
+        vehicleLocation: explicitLocation || "三禾",
+        workOrderNo: "",
+        isOpened: false,
+        openedDate: "",
+        isCifOpened: false,
+        cifDate: "",
+        isWarrantyDone: false,
+        warrantyDate: "",
         arrivalDate,
+        isNotified: hasNotifyInMsg,
         notifyDate,
         finishDate: "",
-        estDispatchDate: addDaysStr(notifyDate, 3),
+        estDispatchDate: hasNotifyInMsg ? addDaysStr(notifyDate, 3) : "",
+        isInformed: false,
+        informedDate: "",
         defects: defects.length ? defects : ["外觀常規點檢"],
-        stage: notifyMatch ? 1 : 0,
         archived: false,
         archivedAt: ""
       });
-      showToast(`已建立追蹤卡！單號自動識別為後八碼【${derivedTrackingNo || "單號待補"}】`);
+      state.pdiList.unshift(newItem);
+      const brandLabel = newItem.brand ? `[${newItem.brand}] ` : "";
+      const offLabel = newItem.salesOffice ? `（${newItem.salesOffice}所）` : "";
+      showToast(`已建立追蹤卡！${brandLabel}主單號(後8碼)：【${newItem.trackingNo}】${offLabel}`);
     }
   }
 
@@ -2661,12 +3258,242 @@ function parseAndAddPdi() {
   renderPdi();
 }
 
-function setPdiStage(id, stageIdx) {
+function updatePdiWorkOrder(id, rawVal) {
   const item = state.pdiList.find(p => p.id === id);
   if (!item) return;
-  item.stage = stageIdx;
-  saveState();
+  const val = String(rawVal || "").trim().toUpperCase();
+  item.workOrderNo = val;
+  if (val) {
+    item.isOpened = true;
+    if (!item.openedDate) item.openedDate = getTodayMD();
+    showToast(`單號 ${item.trackingNo} 已補登工單【${val}】，自動標記為「✓ 已開單」`);
+  } else {
+    item.isOpened = false;
+    item.openedDate = "";
+    showToast(`單號 ${item.trackingNo} 已清空工單號碼，恢復為「⚠️ 待開單」`);
+  }
+  item.stage = computePdiStage(item);
+  saveState(true);
   renderPdi();
+}
+
+function copyPdiWorkOrder(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  if (!item.workOrderNo) {
+    return showToast("尚未填寫廠內工單號碼");
+  }
+  copyTextToClipboard(item.workOrderNo, `已複製廠內工單號碼：${item.workOrderNo}`);
+}
+
+function togglePdiOpened(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.isOpened = !item.isOpened;
+  item.openedDate = item.isOpened ? getTodayMD() : "";
+  item.stage = computePdiStage(item);
+  saveState(true);
+  renderPdi();
+  showToast(item.isOpened
+    ? `單號 ${item.trackingNo} 已標記「✓ 已開單」（${item.openedDate}）`
+    : `單號 ${item.trackingNo} 已切換回「⚠️ 待開單」`);
+}
+
+function togglePdiNotified(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.isNotified = !item.isNotified;
+  if (item.isNotified) {
+    item.notifyDate = getTodayMD();
+    item.estDispatchDate = addDaysStr(item.notifyDate, 3);
+    showToast(`單號 ${item.trackingNo} 已記錄「✓ 已通知施工」（${item.notifyDate}，預計完工 ${item.estDispatchDate}）`);
+  } else {
+    item.notifyDate = "";
+    if (!item.finishDate) item.estDispatchDate = "";
+    showToast(`單號 ${item.trackingNo} 已取消「已通知施工」標記`);
+  }
+  item.stage = computePdiStage(item);
+  saveState(true);
+  renderPdi();
+}
+
+function togglePdiInformed(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.isInformed = !item.isInformed;
+  item.informedDate = item.isInformed ? getTodayMD() : "";
+  item.stage = computePdiStage(item);
+  saveState(true);
+  renderPdi();
+  showToast(item.isInformed
+    ? `單號 ${item.trackingNo} 已標記「✓ 已告知做完」（${item.informedDate}），完成閉環`
+    : `單號 ${item.trackingNo} 已取消「已告知做完」標記`);
+}
+
+function togglePdiLocation(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.vehicleLocation = item.vehicleLocation === "內湖" ? "三禾" : "內湖";
+  saveState(true);
+  renderPdi();
+  showToast(item.vehicleLocation === "內湖"
+    ? `單號 ${item.trackingNo} 已切換為「🏢 車在內湖」`
+    : `單號 ${item.trackingNo} 已切換為「📍 車在三禾」`);
+}
+
+function togglePdiCif(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.isCifOpened = !item.isCifOpened;
+  item.cifDate = item.isCifOpened ? getTodayMD() : "";
+  saveState(true);
+  renderPdi();
+  showToast(item.isCifOpened
+    ? `單號 ${item.trackingNo} 已標記「✓ CIF 已開」（${item.cifDate}）`
+    : `單號 ${item.trackingNo} 已取消「CIF 已開」標記`);
+}
+
+function togglePdiWarranty(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  item.isWarrantyDone = !item.isWarrantyDone;
+  item.warrantyDate = item.isWarrantyDone ? getTodayMD() : "";
+  saveState(true);
+  renderPdi();
+  showToast(item.isWarrantyDone
+    ? `單號 ${item.trackingNo} 已標記「✓ 保固已寫完」（${item.warrantyDate}）`
+    : `單號 ${item.trackingNo} 已取消「保固已寫完」標記`);
+}
+
+let editingPdiDateId = null;
+
+function toIsoDateValue(rawStr) {
+  const m = String(rawStr || "").match(/(?:(\d{4})[\/-])?(\d{1,2})[\/-](\d{1,2})/);
+  if (!m) return "";
+  const y = m[1] || String(new Date().getFullYear());
+  return `${y}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+}
+
+function applyPickerDate(inputId, isoVal, includeYear) {
+  if (!isoVal) return;
+  const parts = isoVal.split("-");
+  if (parts.length !== 3) return;
+  const formatted = includeYear ? `${parts[0]}/${parts[1]}/${parts[2]}` : `${parts[1]}/${parts[2]}`;
+  const inputEl = document.getElementById(inputId);
+  if (inputEl) {
+    // 若原本有時間（例如 14:30），保留時間僅替換日期部分
+    const timeMatch = inputEl.value.match(/\s+(\d{1,2}:\d{2})$/);
+    inputEl.value = timeMatch ? `${formatted} ${timeMatch[1]}` : formatted;
+    inputEl.focus();
+  }
+}
+
+function openPdiDateModal(id, focusField) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  editingPdiDateId = id;
+  const brandPrefix = item.brand ? `[${item.brand}] ` : "";
+  document.getElementById("pdiDateModalTitle").textContent = `修改時間紀錄｜${item.trackingNo}`;
+  document.getElementById("pdiDateModalSub").textContent = `${brandPrefix}${item.model} — 可輸入日期或日期＋時間（如 12/05 14:30），或用右側月曆挑選`;
+
+  document.getElementById("pdiEditArrival").value = item.arrivalDate || "";
+  document.getElementById("pdiEditArrivalPicker").value = toIsoDateValue(item.arrivalDate);
+  document.getElementById("pdiEditNotify").value = item.notifyDate || "";
+  document.getElementById("pdiEditNotifyPicker").value = toIsoDateValue(item.notifyDate);
+  document.getElementById("pdiEditInformed").value = item.informedDate || "";
+  document.getElementById("pdiEditInformedPicker").value = toIsoDateValue(item.informedDate);
+  document.getElementById("pdiEditOffice").value = item.salesOffice || "";
+  document.getElementById("pdiEditPic").value = item.pic || "";
+  document.getElementById("pdiEditOpened").value = item.openedDate || "";
+  document.getElementById("pdiEditFinish").value = item.finishDate || "";
+  document.getElementById("pdiEditCif").value = item.cifDate || "";
+  document.getElementById("pdiEditWarranty").value = item.warrantyDate || "";
+
+  document.getElementById("pdiDateModal").classList.add("open");
+
+  const focusMap = {
+    arrival: "pdiEditArrival",
+    notify: "pdiEditNotify",
+    informed: "pdiEditInformed",
+    office: "pdiEditOffice",
+    pic: "pdiEditPic",
+    opened: "pdiEditOpened",
+    finish: "pdiEditFinish",
+    cif: "pdiEditCif",
+    warranty: "pdiEditWarranty"
+  };
+  const targetId = focusMap[focusField] || "pdiEditArrival";
+  setTimeout(() => {
+    const el = document.getElementById(targetId);
+    if (el) { el.focus(); el.select(); }
+  }, 20);
+}
+
+function closePdiDateModal() {
+  editingPdiDateId = null;
+  document.getElementById("pdiDateModal").classList.remove("open");
+}
+
+function savePdiDates() {
+  const item = state.pdiList.find(p => p.id === editingPdiDateId);
+  if (!item) return closePdiDateModal();
+
+  const newArrival = document.getElementById("pdiEditArrival").value.trim();
+  const newNotify = document.getElementById("pdiEditNotify").value.trim();
+  const newInformed = document.getElementById("pdiEditInformed").value.trim();
+  const newOffice = document.getElementById("pdiEditOffice").value.trim();
+  const newPic = document.getElementById("pdiEditPic").value.trim();
+  const newOpened = document.getElementById("pdiEditOpened").value.trim();
+  const newFinish = document.getElementById("pdiEditFinish").value.trim();
+  const newCif = document.getElementById("pdiEditCif").value.trim();
+  const newWarranty = document.getElementById("pdiEditWarranty").value.trim();
+
+  item.arrivalDate = newArrival || item.arrivalDate;
+  item.salesOffice = newOffice;
+  if (newPic) item.pic = newPic;
+
+  item.notifyDate = newNotify;
+  item.isNotified = Boolean(newNotify);
+  if (newNotify && !newFinish) {
+    item.estDispatchDate = addDaysStr(newNotify, 3);
+  } else if (!newNotify && !newFinish) {
+    item.estDispatchDate = "";
+  }
+
+  item.finishDate = newFinish;
+  if (newFinish) {
+    item.estDispatchDate = addDaysStr(newFinish, 1);
+  }
+
+  item.informedDate = newInformed;
+  item.isInformed = Boolean(newInformed);
+
+  if (newOpened !== (item.openedDate || "")) {
+    item.openedDate = newOpened;
+    item.isOpened = Boolean(newOpened) || Boolean(item.workOrderNo);
+  }
+
+  if (newCif !== (item.cifDate || "")) {
+    item.cifDate = newCif;
+    item.isCifOpened = Boolean(newCif);
+  }
+
+  if (newWarranty !== (item.warrantyDate || "")) {
+    item.warrantyDate = newWarranty;
+    item.isWarrantyDone = Boolean(newWarranty);
+  }
+
+  item.stage = computePdiStage(item);
+  closePdiDateModal();
+  saveState(true);
+  renderPdi();
+  showToast(`已更新單號 ${item.trackingNo} 的時間紀錄`);
+}
+
+function setPdiStage(id, stageIdx) {
+  if (stageIdx === 1) return togglePdiOpened(id);
+  if (stageIdx === 2) return togglePdiNotified(id);
+  if (stageIdx === 3) return togglePdiInformed(id);
 }
 
 function removePdi(id) {
@@ -2681,23 +3508,57 @@ function removePdi(id) {
 }
 
 function copyPdiReport(id) {
-  const p = state.pdiList.find(x => x.id === id);
-  if (!p) return;
-  const stageNames = ["①到車點檢", "②三禾施工中(3日內)", "③派拖進廠PDI", "④交車與YAKIMA保固卡簽核完成"];
-  const msg = `【PDI 進度追蹤】\n單號(後8碼)：${p.trackingNo} ｜ 車型：${p.model}\nVIN：${p.vin}\n負責點檢：${p.pic}\n目前階段：${stageNames[p.stage]}\n處理項目(${p.defects.length}項)：${p.defects.join(" ")}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(() => showToast("已複製進度報告"));
+  const raw = state.pdiList.find(x => x.id === id);
+  if (!raw) return;
+  const p = normalizePdiItem(raw);
+  const locText = p.vehicleLocation === "內湖" ? "🏢 車在內湖" : "📍 車在三禾";
+  const officeText = p.salesOffice ? `${p.salesOffice}所` : "未標註";
+  const openedText = p.isOpened ? `✓ 已開單${p.openedDate ? " (" + p.openedDate + ")" : ""}` : "⚠️ 待開單";
+  const cifText = p.isCifOpened ? `✓ CIF 已開${p.cifDate ? " (" + p.cifDate + ")" : ""}` : "尚未開立";
+  const warrantyText = p.isWarrantyDone ? `✓ 保固已寫完${p.warrantyDate ? " (" + p.warrantyDate + ")" : ""}` : "尚未撰寫";
+  const notifyText = p.isNotified ? (p.notifyDate ? `${p.notifyDate} 已通知` : "已通知") : "尚未通知";
+  const finishText = p.finishDate ? `${p.finishDate} 完工` : (p.estDispatchDate ? `預計 ${p.estDispatchDate}` : "尚未完工");
+  const informText = p.isInformed
+    ? `✓ 已告知做完${p.informedDate ? " (" + p.informedDate + ")" : ""}`
+    : (p.finishDate ? "🔧 三禾已完工（待告知）" : "尚未告知");
+
+  const msg = [
+    `【PDI 與三禾施工進度追蹤】`,
+    `廠內工單號碼：${p.workOrderNo || "尚未補登"} ｜ 目前位置：${locText}`,
+    `後8碼單號：${p.trackingNo} ｜ 品牌歸類：${p.brand || "未分類"} ｜ 車型：${p.model}`,
+    `完整 VIN：${p.vin || "待完工回報補登"}`,
+    `所屬營業所：${officeText} ｜ 點檢/業代：${p.pic} ｜ 到車時間：${p.arrivalDate || "-"}`,
+    `是否已開單：${openedText} ｜ CIF：${cifText} ｜ 保固：${warrantyText}`,
+    `通知施工時間：${notifyText} ｜ 三禾完工時間：${finishText}`,
+    `是否已告知做完：${informText}`,
+    `處理項目(${p.defects.length}項)：${p.defects.join(" ")}`
+  ].join("\n");
+
+  copyTextToClipboard(msg, "已複製完整 PDI 進度報告（含車輛位置、營業所、工單、CIF 與保固）");
 }
 
 function renderPdi() {
+  state.pdiList = normalizePdiList(state.pdiList);
   const list = document.getElementById("pdiList");
   const mode = state.pdiViewMode || "ACTIVE";
 
   const activeItems = state.pdiList.filter(p => !p.archived);
   const archivedItems = state.pdiList.filter(p => !!p.archived);
+  const unopenedActiveCount = activeItems.filter(p => !p.isOpened).length;
 
   document.getElementById("pdiCountBadge").textContent = `${activeItems.length} 台進行中`;
   document.getElementById("pdiArchivedBadge").textContent = `${archivedItems.length} 台已封存`;
   document.getElementById("pill-pdi").textContent = `${activeItems.length} 台`;
+
+  const unopenedBadge = document.getElementById("pdiUnopenedBadge");
+  if (unopenedBadge) {
+    if (unopenedActiveCount > 0) {
+      unopenedBadge.style.display = "inline-block";
+      unopenedBadge.textContent = `⚠️ 待開單 ${unopenedActiveCount} 台`;
+    } else {
+      unopenedBadge.style.display = "none";
+    }
+  }
 
   document.getElementById("pdiTabActiveNum").textContent = activeItems.length;
   document.getElementById("pdiTabArchivedNum").textContent = archivedItems.length;
@@ -2718,48 +3579,138 @@ function renderPdi() {
   list.innerHTML = displayList.map(p => {
     const grainCount = p.defects.filter(d => d.includes("漆粒") || d.includes("漆點")).length;
     const scratchCount = p.defects.filter(d => d.includes("刮")).length;
-    const steps = [
-      { label: "① 到車點檢", date: p.arrivalDate },
-      { label: "② 三禾施工", date: p.notifyDate !== "-" ? `通知 ${p.notifyDate}` : "進行中" },
-      { label: "③ 進廠 PDI", date: p.finishDate ? `完工 ${p.finishDate}` : `預計 ${p.estDispatchDate}` },
-      { label: "④ 交車/保固卡", date: "含YAKIMA蓋章" }
-    ];
 
-    const archiveBadge = p.archived
-      ? `<span class="pill pill-purple" style="margin-left:5px;">📦 已封存 (${p.archivedAt || '歷史'})</span>`
-      : `<span class="pill ${p.stage >= 2 ? 'pill-emerald' : 'pill-amber'}" style="margin-left:5px;">${p.stage === 3 ? '已結案・可封存' : (p.stage === 2 ? '三禾已完工・待PDI' : '三禾施工排程中')}</span>`;
+    const brandBadge = getBrandBadgeHtml(p.brand);
 
-    // 若舊紀錄仍是「單號待補」但已有 17 碼 VIN，即時顯示後八碼作為單號
-    const displayNo = (p.trackingNo === "單號待補" && p.vin && p.vin.length === 17) ? p.vin.slice(-8) : p.trackingNo;
+    // 卡片上方：車輛位置 ＋ 營業所 ＋ 防漏單開單狀態 ＋ 施工進度 ＋ CIF / 保固完成徽章
+    const locBadge = p.vehicleLocation === "內湖"
+      ? `<span class="pill pill-cyan">🏢 車在內湖</span>`
+      : `<span class="pill pill-amber">📍 車在三禾</span>`;
+    const officeBadge = p.salesOffice
+      ? `<span class="pill pill-purple" style="cursor:pointer;" onclick="openPdiDateModal('${p.id}', 'office')" title="點擊修改營業所">🏪 ${escapePdiHtml(p.salesOffice)}所</span>`
+      : "";
+    const openBadge = p.isOpened
+      ? `<span class="pill pill-emerald">✓ 已開單${p.workOrderNo ? " · " + escapePdiHtml(p.workOrderNo) : ""}</span>`
+      : `<span class="pill pill-amber">⚠️ 待開單</span>`;
+
+    const cifBadge = p.isCifOpened ? `<span class="pill pill-emerald">✓ CIF 已開</span>` : "";
+    const warrantyBadge = p.isWarrantyDone ? `<span class="pill pill-emerald">✓ 保固已寫完</span>` : "";
+
+    let statusBadge = "";
+    if (p.archived) {
+      statusBadge = `<span class="pill pill-purple">📦 已封存 (${escapePdiHtml(p.archivedAt || "歷史")})</span>`;
+    } else if (p.isInformed) {
+      statusBadge = `<span class="pill pill-emerald">✓ 已告知做完・可封存</span>`;
+    } else if (p.finishDate) {
+      statusBadge = `<span class="pill pill-cyan">🔧 三禾已完工（待告知）</span>`;
+    } else if (p.isNotified) {
+      statusBadge = `<span class="pill pill-blue">🛠️ 三禾施工中</span>`;
+    } else {
+      statusBadge = `<span class="pill" style="background:rgba(255,255,255,0.06); color:#d1d5db;">📋 到車待通知</span>`;
+    }
+
+    // 四階段防漏單互動按鈕狀態
+    const s1Cls = p.isOpened ? "done" : "step-warn";
+    const s1Label = p.isOpened ? "✓ 已開單" : "② 請同事開單";
+    const s1Sub = p.isOpened
+      ? [p.openedDate || "已開單", p.workOrderNo].filter(Boolean).join(" · ")
+      : "點擊標記已開單";
+
+    const s2Cls = p.isNotified ? "done" : "";
+    const s2Label = p.isNotified ? "✓ 已通知施工" : "③ 通知三禾施工";
+    const s2Sub = p.isNotified
+      ? `通知 ${p.notifyDate || "已記錄"}${p.finishDate ? " / 完工 " + p.finishDate : (p.estDispatchDate ? " / 估 " + p.estDispatchDate : "")}`
+      : "點擊通知或改時間";
+
+    const needsInform = !p.isInformed && Boolean(p.finishDate);
+    const s3Cls = p.isInformed ? "done" : (needsInform ? "step-alert" : "");
+    const s3Label = p.isInformed ? "✓ 已告知做完" : "④ 告知做完";
+    const s3Sub = p.isInformed
+      ? `${p.finishDate ? "完工 " + p.finishDate + " · " : ""}告知 ${p.informedDate || "已完成"}`
+      : (p.finishDate ? `三禾 ${p.finishDate} 完工・待告知` : (p.estDispatchDate ? `預計完工 ${p.estDispatchDate}` : "點擊告知或改時間"));
+
+    const cardExtraCls = [
+      p.archived ? "archived-card" : "",
+      (!p.archived && needsInform) ? "pdi-needs-inform" : ""
+    ].filter(Boolean).join(" ");
 
     return `
-      <div class="pdi-card ${p.archived ? 'archived-card' : ''}">
+      <div class="pdi-card ${cardExtraCls}">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-          <div>
-            <div style="font-weight:700; font-size:0.96rem;">
-              <span style="color:var(--cyan);">${displayNo}</span> ｜ ${p.model}
-              ${archiveBadge}
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:0.96rem; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span style="color:var(--cyan); font-variant-numeric:tabular-nums;">${escapePdiHtml(p.trackingNo)}</span>
+              <span style="color:var(--muted);">｜</span>
+              ${brandBadge}
+              <span>${escapePdiHtml(p.model)}</span>
             </div>
-            <div style="font-size:0.79rem; color:var(--muted); margin-top:4px; display:flex; flex-wrap:wrap; gap:10px;">
-              <span>VIN: <strong style="color:#f3f4f6;">${p.vin}</strong></span>
-              <span>點檢: ${p.pic}</span>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+              ${locBadge}
+              ${officeBadge}
+              ${openBadge}
+              ${statusBadge}
+              ${cifBadge}
+              ${warrantyBadge}
+            </div>
+            <div style="font-size:0.79rem; color:var(--muted); margin-top:6px; display:flex; flex-wrap:wrap; gap:10px;">
+              <span>VIN: <strong style="color:#f3f4f6;">${escapePdiHtml(p.vin || "待完工回報補登")}</strong></span>
+              <span>營業所: <strong style="color:${p.salesOffice ? '#e9d5ff' : 'var(--muted)'};">${escapePdiHtml(p.salesOffice ? p.salesOffice + "所" : "未標註")}</strong></span>
+              <span>點檢/業代: ${escapePdiHtml(p.pic)}</span>
               <span>共 ${p.defects.length} 項（漆粒 ${grainCount} / 刮痕 ${scratchCount}）</span>
             </div>
           </div>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
+          <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="btn-sm" onclick="openPdiDateModal('${p.id}', 'arrival')" title="修正到車、通知與告知做完時間">✎ 改時間</button>
             <button type="button" class="btn-sm btn-archive" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
             <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
             <button type="button" class="btn-sm btn-danger" onclick="removePdi('${p.id}')">刪除</button>
           </div>
         </div>
-        <div class="defect-tags">${p.defects.map(d => `<span class="defect-tag">${d}</span>`).join("")}</div>
+
+        <div class="pdi-wo-box ${p.workOrderNo ? 'has-wo' : ''}">
+          <span class="pdi-wo-label">廠內工單號碼</span>
+          <input type="text" class="pdi-wo-input"
+            value="${escapePdiHtml(p.workOrderNo)}"
+            placeholder="請貼上廠內工單號碼，如 W26120088"
+            onchange="updatePdiWorkOrder('${p.id}', this.value)"
+            onkeydown="if(event.key==='Enter'){this.blur();}">
+          <button type="button" class="btn-sm" style="white-space:nowrap; flex-shrink:0;" onclick="copyPdiWorkOrder('${p.id}')">複製工單</button>
+        </div>
+
+        <div class="defect-tags">${p.defects.map(d => `<span class="defect-tag">${escapePdiHtml(d)}</span>`).join("")}</div>
+
         <div class="timeline">
-          ${steps.map((st, idx) => `
-            <div class="step ${idx < p.stage ? 'done' : (idx === p.stage ? 'active' : '')}" onclick="setPdiStage('${p.id}', ${idx})">
-              <div>${st.label}</div>
-              <div class="step-date">${st.date}</div>
-            </div>
-          `).join("")}
+          <div class="step step-arrived" onclick="openPdiDateModal('${p.id}', 'arrival')" title="點擊修改到車時間">
+            <div>① 車輛已到</div>
+            <div class="step-date"><span class="step-edit-chip">✎ ${escapePdiHtml(p.arrivalDate || "設定時間")}</span></div>
+          </div>
+          <div class="step ${s1Cls}" onclick="togglePdiOpened('${p.id}')" title="點擊切換是否已開單">
+            <div>${s1Label}</div>
+            <div class="step-date">${escapePdiHtml(s1Sub)}</div>
+          </div>
+          <div class="step ${s2Cls}" onclick="togglePdiNotified('${p.id}')" title="點擊切換是否已通知三禾施工（點下方日期可改時間）">
+            <div>${s2Label}</div>
+            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openPdiDateModal('${p.id}', 'notify')" title="點擊修正通知三禾時間">✎ ${escapePdiHtml(s2Sub)}</span></div>
+          </div>
+          <div class="step ${s3Cls}" onclick="togglePdiInformed('${p.id}')" title="點擊切換是否已告知相關人員完工（點下方日期可改時間）">
+            <div>${s3Label}</div>
+            <div class="step-date"><span class="step-edit-chip" onclick="event.stopPropagation(); openPdiDateModal('${p.id}', 'informed')" title="點擊修正告知做完時間">✎ ${escapePdiHtml(s3Sub)}</span></div>
+          </div>
+        </div>
+
+        <div class="pdi-extra-actions">
+          <div class="pdi-extra-btn ${p.vehicleLocation === '內湖' ? 'loc-neihu' : 'loc-sanhe'}" onclick="togglePdiLocation('${p.id}')" title="點擊切換車輛目前位置（內湖 / 三禾）">
+            <span>${p.vehicleLocation === '內湖' ? '🏢 車在內湖' : '📍 車在三禾'}</span>
+            <span class="pdi-extra-date">${p.vehicleLocation === '內湖' ? '切至三禾' : '切至內湖'}</span>
+          </div>
+          <div class="pdi-extra-btn ${p.isCifOpened ? 'done' : ''}" onclick="togglePdiCif('${p.id}')" title="點擊切換 CIF 是否已開立">
+            <span>${p.isCifOpened ? '✓ CIF 已開' : '📄 開立 CIF'}</span>
+            <span class="pdi-extra-date">${p.isCifOpened ? escapePdiHtml(p.cifDate || '已開立') : '尚未開立'}</span>
+          </div>
+          <div class="pdi-extra-btn ${p.isWarrantyDone ? 'done' : ''}" onclick="togglePdiWarranty('${p.id}')" title="點擊切換保固是否已寫完">
+            <span>${p.isWarrantyDone ? '✓ 保固已寫完' : '🛡️ 寫保固'}</span>
+            <span class="pdi-extra-date">${p.isWarrantyDone ? escapePdiHtml(p.warrantyDate || '已寫完') : '尚未撰寫'}</span>
+          </div>
         </div>
       </div>
     `;
@@ -3079,42 +4030,73 @@ function exportAestheticDualPlantExcel() {
 }
 
 function exportAestheticPdiExcel() {
-  const stageNames = ["① 到車點檢", "② 三禾施工中", "③ 派拖進廠 PDI", "④ 交車/保固卡完成"];
+  state.pdiList = normalizePdiList(state.pdiList);
   const activeCount = state.pdiList.filter(p => !p.archived).length;
   const archivedCount = state.pdiList.filter(p => !!p.archived).length;
+  const unopenedCount = state.pdiList.filter(p => !p.archived && !p.isOpened).length;
+  const exportDate = getTodayYMD().replace(/\//g, "-");
+
   const tbl = `
     <table>
       <thead>
         <tr>
           <th style="width:105px;">封存狀態</th>
-          <th style="width:100px;">單號(後8碼)</th>
-          <th style="width:140px;">品牌 / 車型</th>
-          <th style="width:165px;">VIN 車身號碼</th>
-          <th style="width:90px;">點檢人員</th>
-          <th style="width:95px;">到車日期</th>
-          <th style="width:95px;">通知施工</th>
-          <th style="width:95px;">三禾完工</th>
-          <th style="width:130px;">作業階段</th>
-          <th style="width:75px;">異常數</th>
+          <th style="width:95px;">車輛位置</th>
+          <th style="width:120px;">廠內工單號碼</th>
+          <th style="width:100px;">後8碼單號</th>
+          <th style="width:105px;">品牌歸類</th>
+          <th style="width:140px;">車型</th>
+          <th style="width:165px;">完整 VIN 車身號碼</th>
+          <th style="width:90px;">所屬營業所</th>
+          <th style="width:90px;">點檢/業代</th>
+          <th style="width:95px;">到車時間</th>
+          <th style="width:125px;">是否已開單（含日期）</th>
+          <th style="width:120px;">CIF 狀態（含日期）</th>
+          <th style="width:125px;">保固狀態（含日期）</th>
+          <th style="width:95px;">通知施工時間</th>
+          <th style="width:95px;">三禾完工時間</th>
+          <th style="width:145px;">是否已告知做完</th>
+          <th style="width:70px;">異常數</th>
           <th style="width:320px;">外觀異常部位明細</th>
         </tr>
       </thead>
       <tbody>
         ${state.pdiList.map((p, idx) => {
-          const displayNo = (p.trackingNo === "單號待補" && p.vin && p.vin.length === 17) ? p.vin.slice(-8) : p.trackingNo;
+          const openedCell = p.isOpened
+            ? `已開單${p.openedDate ? " (" + p.openedDate + ")" : ""}`
+            : "待開單";
+          const cifCell = p.isCifOpened
+            ? `CIF 已開${p.cifDate ? " (" + p.cifDate + ")" : ""}`
+            : "未開立";
+          const warrantyCell = p.isWarrantyDone
+            ? `保固已寫完${p.warrantyDate ? " (" + p.warrantyDate + ")" : ""}`
+            : "未撰寫";
+          const notifyCell = p.isNotified ? (p.notifyDate || "已通知") : "未通知";
+          const finishCell = p.finishDate || (p.isNotified ? "施工中" : "未施工");
+          const informCell = p.isInformed
+            ? `已告知做完${p.informedDate ? " (" + p.informedDate + ")" : ""}`
+            : (p.finishDate ? "三禾已完工（待告知）" : "未告知");
+
           return `
             <tr class="${idx % 2 === 1 ? 'row-alt' : ''}">
-              <td style="text-align:center;" class="${p.archived ? 'cell-arch' : 'row-actual'}">${p.archived ? '已封存 (' + (p.archivedAt || '歷史') + ')' : '進行中'}</td>
-              <td style="text-align:center; font-weight:bold;">${displayNo}</td>
-              <td style="font-weight:bold;">${p.model}</td>
-              <td style="text-align:center;">${p.vin}</td>
-              <td style="text-align:center;">${p.pic}</td>
-              <td style="text-align:center;">${p.arrivalDate}</td>
-              <td style="text-align:center;">${p.notifyDate}</td>
-              <td style="text-align:center;">${p.finishDate || '施工中'}</td>
-              <td style="text-align:center;" class="${p.stage >= 2 ? 'row-actual' : 'cell-gold'}">${stageNames[p.stage]}</td>
+              <td style="text-align:center;" class="${p.archived ? 'cell-arch' : 'row-actual'}">${p.archived ? '已封存 (' + escapePdiHtml(p.archivedAt || '歷史') + ')' : '進行中'}</td>
+              <td style="text-align:center; font-weight:bold;" class="${p.vehicleLocation === '內湖' ? 'cell-sub' : 'cell-gold'}">${p.vehicleLocation === '內湖' ? '車在內湖' : '車在三禾'}</td>
+              <td style="text-align:center; font-weight:bold; mso-number-format:'\\@';">${escapePdiHtml(p.workOrderNo || '尚未補登')}</td>
+              <td style="text-align:center; font-weight:bold; mso-number-format:'\\@';">${escapePdiHtml(p.trackingNo)}</td>
+              <td style="text-align:center; font-weight:bold;">${escapePdiHtml(p.brand || '未分類')}</td>
+              <td style="font-weight:bold;">${escapePdiHtml(p.model)}</td>
+              <td style="text-align:center; mso-number-format:'\\@';">${escapePdiHtml(p.vin || '待完工回報補登')}</td>
+              <td style="text-align:center; font-weight:bold;">${escapePdiHtml(p.salesOffice ? p.salesOffice + '所' : '-')}</td>
+              <td style="text-align:center;">${escapePdiHtml(p.pic)}</td>
+              <td style="text-align:center;">${escapePdiHtml(p.arrivalDate || '-')}</td>
+              <td style="text-align:center;" class="${p.isOpened ? 'row-actual' : 'cell-gold'}">${escapePdiHtml(openedCell)}</td>
+              <td style="text-align:center;" class="${p.isCifOpened ? 'row-actual' : ''}">${escapePdiHtml(cifCell)}</td>
+              <td style="text-align:center;" class="${p.isWarrantyDone ? 'row-actual' : ''}">${escapePdiHtml(warrantyCell)}</td>
+              <td style="text-align:center;">${escapePdiHtml(notifyCell)}</td>
+              <td style="text-align:center;">${escapePdiHtml(finishCell)}</td>
+              <td style="text-align:center;" class="${p.isInformed ? 'row-actual' : (p.finishDate ? 'cell-gold' : '')}">${escapePdiHtml(informCell)}</td>
               <td style="text-align:center; font-weight:bold;">${p.defects.length}</td>
-              <td>${p.defects.join(" / ")}</td>
+              <td>${escapePdiHtml(p.defects.join(" / "))}</td>
             </tr>
           `;
         }).join("")}
@@ -3122,12 +4104,12 @@ function exportAestheticPdiExcel() {
     </table>
   `;
   downloadStyledExcel(
-    `尚鵬內湖廠_新車PDI與三禾施工完整歷史台帳_${state.simDate}.xls`,
+    `尚鵬內湖廠_新車PDI與三禾施工完整歷史台帳_${exportDate}.xls`,
     "尚鵬汽車｜新車 PDI 與三禾倉儲外觀施工完整歷史追蹤台帳",
-    `匯出日期：${state.simDate} ｜ 總計：${state.pdiList.length} 台（進行中 ${activeCount} 台 / 已封存歷史 ${archivedCount} 台）`,
+    `匯出日期：${exportDate} ｜ 總計：${state.pdiList.length} 台（進行中 ${activeCount} 台 / 待開單 ${unopenedCount} 台 / 已封存歷史 ${archivedCount} 台）`,
     tbl
   );
-  showToast("已匯出完整 PDI 歷史台帳 Excel（含進行中與已封存車輛）");
+  showToast("已匯出完整 PDI 歷史台帳 Excel（含工單號碼、品牌與四階段日期）");
 }
 
 function importBackupJSON(event) {
@@ -3142,6 +4124,7 @@ function importBackupJSON(event) {
         if (!state.excludedParts202611) {
           state.excludedParts202611 = JSON.parse(JSON.stringify(DEFAULT_EXCLUDED_PARTS_2026_11));
         }
+        state.pdiList = normalizePdiList(state.pdiList);
         saveState(true);
         invalidateAllTabs();
         updateTopNavBadges();
