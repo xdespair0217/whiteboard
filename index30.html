@@ -377,10 +377,10 @@
     width: 100%; overflow-x: auto; border: 1px solid var(--border);
     border-radius: 12px; background: var(--card-inner);
   }
-  .pdi-strip-table { min-width: 1240px; display: flex; flex-direction: column; }
+  .pdi-strip-table { min-width: 1295px; display: flex; flex-direction: column; }
   .pdi-strip-head, .pdi-strip-row {
     display: grid;
-    grid-template-columns: minmax(215px, 1.35fr) 108px 158px 118px 92px minmax(410px, 1.9fr) 128px;
+    grid-template-columns: minmax(215px, 1.35fr) 106px 154px 116px 90px minmax(410px, 1.9fr) 176px;
     align-items: center; gap: 10px; padding: 8px 12px;
   }
   .pdi-strip-head {
@@ -4055,6 +4055,102 @@ function togglePdiComputerRead(id) {
     : `單號 ${item.trackingNo} 已取消「電腦已讀」標記`);
 }
 
+/* ---------- 三禾 PDI <-> 漆面保固控制台 (20261208_122029.html) 雙向串接 ---------- */
+const WARRANTY_PAGE_FILE = "20261208_122029.html";
+const WARRANTY_HANDOFF_KEY = "pdi_warranty_handoff_v1";
+const WARRANTY_DONE_SYNC_KEY = "pdi_warranty_done_sync_v1";
+
+function encodeUtf8Base64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function buildPdiWarrantyPayload(rawItem) {
+  const p = normalizePdiItem(rawItem);
+  const fullVin = (p.vin && /^[A-HJ-NPR-Z0-9]{17}$/i.test(p.vin)) ? p.vin.toUpperCase() : "";
+  const cleanModel = isGenericPdiModel(p.model) ? "" : p.model;
+  return {
+    id: p.id,
+    trackingNo: p.trackingNo === "單號待補" ? "" : p.trackingNo,
+    vin: fullVin,
+    brand: p.brand || "",
+    model: cleanModel,
+    workOrderNo: p.workOrderNo || "",
+    salesOffice: p.salesOffice || "",
+    pic: p.pic || "",
+    defects: Array.isArray(p.defects) ? p.defects : [],
+    isCifOpened: Boolean(p.isCifOpened),
+    isComputerRead: Boolean(p.isComputerRead),
+    hasPhotos: Array.isArray(p.photos) && p.photos.some(Boolean),
+    arrivalDate: p.arrivalDate || "",
+    sentAt: Date.now()
+  };
+}
+
+function openPdiInWarrantyTool(id) {
+  const item = state.pdiList.find(p => p.id === id);
+  if (!item) return;
+  const payload = buildPdiWarrantyPayload(item);
+  try {
+    localStorage.setItem(WARRANTY_HANDOFF_KEY, JSON.stringify(payload));
+  } catch (e) {}
+  // 同時以 URL Hash 傳遞完整基本資料，確保本機 file:// 與 GitHub Pages https:// 皆 100% 自動帶入
+  const encoded = encodeUtf8Base64Url(JSON.stringify(payload));
+  const targetUrl = `./${WARRANTY_PAGE_FILE}#pdi=${encoded}`;
+  window.open(targetUrl, "_blank");
+  showToast(`已將單號【${item.trackingNo}】基本資料與瑕疵清單傳送至「漆面保固作業控制台」`);
+}
+
+function consumeWarrantyDoneSync() {
+  try {
+    const raw = localStorage.getItem(WARRANTY_DONE_SYNC_KEY);
+    if (!raw) return false;
+    const records = JSON.parse(raw);
+    if (!Array.isArray(records) || !records.length) return false;
+
+    let changedCount = 0;
+    const updatedNos = [];
+    records.forEach(rec => {
+      if (!rec) return;
+      const target = state.pdiList.find(p =>
+        (rec.id && p.id === rec.id) ||
+        (rec.trackingNo && String(p.trackingNo || "").toUpperCase() === String(rec.trackingNo).toUpperCase()) ||
+        (rec.vin && p.vin && String(p.vin).toUpperCase() === String(rec.vin).toUpperCase())
+      );
+      if (target) {
+        target.isWarrantyDone = true;
+        target.warrantyDate = rec.warrantyDate || getTodayMD();
+        if (rec.workOrderNo && !target.workOrderNo) {
+          target.workOrderNo = String(rec.workOrderNo).trim().toUpperCase();
+          target.isOpened = true;
+          if (!target.openedDate) target.openedDate = getTodayMD();
+        }
+        target.stage = computePdiStage(target);
+        changedCount++;
+        updatedNos.push(target.trackingNo);
+      }
+    });
+
+    localStorage.removeItem(WARRANTY_DONE_SYNC_KEY);
+    if (changedCount > 0) {
+      saveState(true);
+      if (renderedTabs.pdi || state.activeTab === "pdi") renderPdi();
+      showToast(`已從保固頁自動回寫：${updatedNos.join("、")} 已亮「保固紅燈」`);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+window.addEventListener("storage", (e) => {
+  if (e && e.key === WARRANTY_DONE_SYNC_KEY) consumeWarrantyDoneSync();
+});
+window.addEventListener("focus", () => {
+  consumeWarrantyDoneSync();
+});
+
 let activePdiPhotoSlot = null;
 let pickingPdiPhotoTarget = null;
 let lightboxPdiPhotoTarget = null;
@@ -4841,7 +4937,8 @@ function renderPdi() {
           </div>
 
           <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:nowrap;">
-            <button type="button" class="btn-sm" style="padding:4px 7px;" onclick="openPdiDateModal('${p.id}', 'trackingNo')" title="編輯整車所有欄位">✎編輯</button>
+            <button type="button" class="btn-sm btn-amber" style="padding:4px 7px;" onclick="openPdiInWarrantyTool('${p.id}')" title="一鍵將本車 VIN、工單、車型與瑕疵帶入保固作業頁">📝保固</button>
+            <button type="button" class="btn-sm" style="padding:4px 6px;" onclick="openPdiDateModal('${p.id}', 'trackingNo')" title="編輯整車所有欄位">✎編</button>
             <button type="button" class="btn-sm btn-archive" style="padding:4px 6px;" onclick="toggleArchivePdi('${p.id}')" title="${p.archived ? '還原' : '封存'}">${p.archived ? '還' : '封'}</button>
             <button type="button" class="btn-sm" style="padding:4px 6px;" onclick="copyPdiReport('${p.id}')" title="複製完整報告">複</button>
             <button type="button" class="btn-sm btn-danger" style="padding:4px 6px;" onclick="removePdi('${p.id}')" title="刪除">✕</button>
@@ -4991,6 +5088,7 @@ function renderPdi() {
           </div>
           <div class="pdi-card-right">
             <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="btn-sm btn-amber" onclick="openPdiInWarrantyTool('${p.id}')" title="一鍵帶入漆面保固作業頁">📝 寫保固</button>
               <button type="button" class="btn-sm" onclick="openPdiDateModal('${p.id}', 'trackingNo')" title="編輯整車所有資料與時間">✎ 編輯</button>
               <button type="button" class="btn-sm btn-archive" onclick="toggleArchivePdi('${p.id}')">${p.archived ? '還原' : '封存'}</button>
               <button type="button" class="btn-sm" onclick="copyPdiReport('${p.id}')">複製</button>
@@ -5514,6 +5612,7 @@ async function initApp() {
     updateTopNavBadges();
     switchTab(state.activeTab || "proj");
   }
+  consumeWarrantyDoneSync();
 }
 
 initApp();
