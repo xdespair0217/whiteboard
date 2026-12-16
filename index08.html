@@ -254,11 +254,96 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
+            margin-bottom: 8px;
         }
         .btn-quote-jump:hover { filter: brightness(1.1); }
 
+        .btn-preauth-jump {
+            width: 100%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.28);
+            margin-bottom: 8px;
+        }
+        .btn-preauth-jump:hover { filter: brightness(1.08); }
+
+        .pdi-bridge-btn-purple {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-color: #4338ca;
+            color: #fff;
+        }
+        .pdi-bridge-btn-purple:hover { filter: brightness(1.08); background: linear-gradient(135deg, #4338ca, #6d28d9); }
+
         .checkbox-item { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12px; }
         .toast { position: fixed; bottom: 20px; right: 20px; background: rgba(15, 23, 42, 0.92); color: white; padding: 9px 18px; border-radius: 6px; font-size: 13px; display: none; z-index: 99999; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+        /* 三禾 PDI 串接工具列（列印時自動隱藏） */
+        .pdi-bridge-bar {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-left: 4px solid #0284c7;
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12.5px;
+        }
+        .pdi-bridge-bar.linked {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            border-left-color: #059669;
+        }
+        .pdi-bridge-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .pdi-bridge-select {
+            padding: 5px 8px;
+            border: 1px solid #94a3b8;
+            border-radius: 5px;
+            font-size: 12px;
+            background: #fff;
+            color: #0f172a;
+            min-width: 240px;
+            max-width: 340px;
+        }
+        .pdi-bridge-btn {
+            border: 1px solid #94a3b8;
+            background: #fff;
+            color: #1e293b;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .pdi-bridge-btn:hover { background: #e2e8f0; }
+        .pdi-bridge-btn-red {
+            background: #b91c1c;
+            border-color: #991b1b;
+            color: #fff;
+        }
+        .pdi-bridge-btn-red:hover { background: #991b1b; }
+        .pdi-bridge-btn-red:disabled { opacity: 0.45; cursor: not-allowed; }
 
         /* =========================================================
            鈑烤估價單分頁與 A4 1:1 擬真表單樣式
@@ -585,7 +670,7 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
-            header, .mode-bar, #view_console, .quote-control-panel, .toast {
+            header, .mode-bar, .pdi-bridge-bar, #view_console, .quote-control-panel, .toast {
                 display: none !important;
             }
             #view_quote {
@@ -635,6 +720,31 @@
         </div>
         <div style="font-size: 12px; color: #475569; font-weight: 500;">
             <i class="fa-solid fa-circle-info" style="color: var(--psa-blue);"></i> 直接貼上編號敘述（如 <code>1.左前門護定漆粒2.左後門內漆粒</code>）即可自動拆解為獨立估價項目，每項預設 <strong>$8,500</strong>
+        </div>
+    </div>
+
+    <!-- 三禾 PDI 串接工具列（自動帶入基本資料、切車、回寫三禾保固紅燈） -->
+    <div id="pdi_bridge_bar" class="pdi-bridge-bar">
+        <div id="pdi_bridge_status" style="font-weight: 700; color: #0369a1;">
+            <i class="fa-solid fa-link"></i> 三禾 PDI 串接就緒：可由三禾頁點「📝保固」自動帶入，或直接於右側下拉選車
+        </div>
+        <div class="pdi-bridge-controls">
+            <select id="pdi_vehicle_select" class="pdi-bridge-select" onchange="onSelectPdiVehicle(this.value)">
+                <option value="">-- 從三禾清單快速載入車輛 --</option>
+            </select>
+            <button type="button" class="pdi-bridge-btn" onclick="loadPdiCatalogForBridge(true)" title="重新讀取三禾最新車輛清單">
+                <i class="fa-solid fa-rotate"></i> 刷新清單
+            </button>
+            <label class="pdi-bridge-btn" style="margin: 0;" title="本機模式下可直接讀取 data.json 挑選三禾車輛">
+                <i class="fa-solid fa-folder-open"></i> 讀 data.json
+                <input type="file" accept=".json" style="display:none;" onchange="importPdiDataJsonForBridge(event)">
+            </label>
+            <button type="button" id="btn_mark_pdi_warranty_done" class="pdi-bridge-btn pdi-bridge-btn-red" onclick="markLinkedPdiWarrantyDone()" disabled title="將目前車輛標記為保固已寫完，並自動點亮三禾頁保固紅燈">
+                <i class="fa-solid fa-shield-halved"></i> 標記此車保固已寫完（亮三禾紅燈）
+            </button>
+            <button type="button" class="pdi-bridge-btn pdi-bridge-btn-purple" onclick="openInPreAuthTool()" title="將目前所有欄位、三段文案與估價單一次帶入事前授權頁並自動切換車型底圖">
+                <i class="fa-solid fa-camera-retro"></i> 前往事前授權
+            </button>
         </div>
     </div>
 
@@ -749,7 +859,7 @@
                     <div>
                         <label style="font-size: 11px; font-weight: bold; color: #475569;">選擇料號車系：</label>
                         <select id="paint_car_model" class="form-control" style="height: 30px; font-size: 11.5px;" onchange="updatePaintPartOptions()">
-                                                        <option value="408X">PEUGEOT 408X</option>
+                            <option value="408X">PEUGEOT 408X</option>
                             <option value="BERLINGO">CITROËN New Berlingo</option>
                             <option value="C5A">CITROËN C5 Aircross (C5A)</option>
                             <option value="2008_P24E">PEUGEOT 2008 P24E</option>
@@ -758,7 +868,6 @@
                             <option value="JL_WRANGLER_Sahara">JEEP JL WRANGLER (WRANGLER Sahara)</option>
                             <option value="3008P64">PEUGEOT 3008 P64</option>
                             <option value="5008P74">PEUGEOT 5008 P74</option>
-                            <option value="STELVIO">ALFA ROMEO STELVIO</option>
                             <option value="Giulia">ALFA ROMEO Giulia</option>
                             <option value="JUNIOR_IBRIDA_Q2">ALFA ROMEO JUNIOR IBRIDA Q2</option>
                             <option value="408P54">PEUGEOT 408 P54</option>
@@ -839,6 +948,10 @@
             <button type="button" class="btn-quote-jump" onclick="switchWorkspaceTab('quote')">
                 <i class="fa-solid fa-print"></i> 前往檢視 / 列印鈑烤估價單
             </button>
+
+            <button type="button" class="btn-preauth-jump" onclick="openInPreAuthTool()">
+                <i class="fa-solid fa-camera-retro"></i> 前往事前授權（帶入全部資料＋自動切底圖）
+            </button>
         </div>
     </div>
 
@@ -862,6 +975,10 @@
 
                 <button type="button" onclick="downloadQuoteExcel()" style="width: 100%; background: linear-gradient(135deg, #15803d, #166534); color: white; border: none; padding: 11px; border-radius: 6px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 3px 6px rgba(21, 128, 61, 0.25); margin-bottom: 8px;">
                     <i class="fa-solid fa-file-excel"></i> 一鍵下載 Excel 檔案 (.xlsx)
+                </button>
+
+                <button type="button" class="btn-preauth-jump" onclick="openInPreAuthTool()">
+                    <i class="fa-solid fa-camera-retro"></i> 帶入全部資料與此報價單 → 前往事前授權
                 </button>
 
                 <div style="background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1d4ed8; border-radius: 6px; padding: 10px; margin-bottom: 10px;">
@@ -1136,7 +1253,7 @@
                                     "code": "9859382180"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "9880921180"
                         },
                         {
@@ -1206,7 +1323,7 @@
                                     "code": "650181091T"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "1698849080"
                         },
                         {
@@ -1288,7 +1405,7 @@
                                     "code": "98259670XY"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "9831045880"
                         },
                         {
@@ -1370,7 +1487,7 @@
                                     "code": "98252028XY"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "9827577380"
                         },
                         {
@@ -1472,7 +1589,7 @@
                                     "code": "68302717AD"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "68497996AA"
                         },
                         {
@@ -1590,7 +1707,7 @@
                                     "code": "68302717AD"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "68497996AA"
                         },
                         {
@@ -1712,7 +1829,7 @@
                                     "code": "16931749XT"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "1692373880"
                         },
                         {
@@ -1810,7 +1927,7 @@
                                     "code": "984201921T"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "1695712080"
                         },
                         {
@@ -1860,140 +1977,6 @@
                         {
                                     "name": "車頂",
                                     "code": "9839677980"
-                        }
-            ],
-            "STELVIO": [
-                        {
-                                    "name": "左A柱含B柱含護定",
-                                    "code": "50551551"
-                        },
-                        {
-                                    "name": "右A柱含B柱含護定",
-                                    "code": "50551547"
-                        },
-                        {
-                                    "name": "左前葉",
-                                    "code": "50553243"
-                        },
-                        {
-                                    "name": "右前葉",
-                                    "code": "50553244"
-                        },
-                        {
-                                    "name": "整個左側圍含後葉",
-                                    "code": "50562716"
-                        },
-                        {
-                                    "name": "整個右側圍含後葉",
-                                    "code": "50549551"
-                        },
-                        {
-                                    "name": "車頂",
-                                    "code": "50535633"
-                        },
-                        {
-                                    "name": "引擎蓋",
-                                    "code": "50539635"
-                        },
-                        {
-                                    "name": "左前門",
-                                    "code": "50557007"
-                        },
-                        {
-                                    "name": "右前門",
-                                    "code": "50557000"
-                        },
-                        {
-                                    "name": "左後門",
-                                    "code": "50539534"
-                        },
-                        {
-                                    "name": "右後門",
-                                    "code": "50539532"
-                        },
-                        {
-                                    "name": "後蓋",
-                                    "code": "50567282"
-                        },
-                        {
-                                    "name": "後蓋鉸鏈",
-                                    "code": "50539666"
-                        },
-                        {
-                                    "name": "前保桿",
-                                    "code": "50903698"
-                        },
-                        {
-                                    "name": "後保桿",
-                                    "code": "156151866"
-                        },
-                        {
-                                    "name": "左視鏡蓋",
-                                    "code": "156130423"
-                        },
-                        {
-                                    "name": "右視鏡蓋",
-                                    "code": "156130424"
-                        },
-                        {
-                                    "name": "左前B柱",
-                                    "code": "50551552"
-                        },
-                        {
-                                    "name": "右前B柱",
-                                    "code": "50551548"
-                        },
-                        {
-                                    "name": "左後葉含護定",
-                                    "code": "50570166"
-                        },
-                        {
-                                    "name": "右後葉含護定",
-                                    "code": "50551549"
-                        },
-                        {
-                                    "name": "後保桿下飾條",
-                                    "code": "156158742"
-                        },
-                        {
-                                    "name": "左側裙",
-                                    "code": "50551554"
-                        },
-                        {
-                                    "name": "右側裙",
-                                    "code": "50551550"
-                        },
-                        {
-                                    "name": "前門上鉸鏈",
-                                    "code": "50552723"
-                        },
-                        {
-                                    "name": "前門下鉸鏈",
-                                    "code": "50552725"
-                        },
-                        {
-                                    "name": "左前門把手",
-                                    "code": "156171185"
-                        },
-                        {
-                                    "name": "右前門把手",
-                                    "code": "156171184"
-                        },
-                        {
-                                    "name": "左後門把手",
-                                    "code": "156113674"
-                        },
-                        {
-                                    "name": "右後門把手",
-                                    "code": "156113674"
-                        },
-                        {
-                                    "name": "後門上鉸鏈",
-                                    "code": "50553629"
-                        },
-                        {
-                                    "name": "後門上鉸鏈",
-                                    "code": "50553630"
                         }
             ],
             "Giulia": [
@@ -2046,7 +2029,7 @@
                                     "code": "50549830"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "50557204"
                         },
                         {
@@ -2168,7 +2151,7 @@
                                     "code": "50572753"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "50572790"
                         },
                         {
@@ -2258,7 +2241,7 @@
                                     "code": "168865931T"
                         },
                         {
-                                    "name": "後蓋",
+                                    "name": "尾門",
                                     "code": "6505349380"
                         },
                         {
@@ -3119,6 +3102,557 @@ ${rawCheck}`.trim();
             }
         }
 
+        /* -------------------------------------------------------------
+           三禾 PDI <-> 漆面保固雙向串接引擎（相容 file:// 與 GitHub Pages）
+        ------------------------------------------------------------- */
+        const PDI_STORAGE_KEY = "neihu_nangang_cloud_v14";
+        const PDI_IDB_NAME = "NeihuNangangOpsDB";
+        const PDI_IDB_STORE = "appState";
+        const WARRANTY_HANDOFF_KEY = "pdi_warranty_handoff_v1";
+        const WARRANTY_DONE_SYNC_KEY = "pdi_warranty_done_sync_v1";
+        const PREAUTH_CLOUD_URL = "https://xdespair0217.github.io/whiteboard/index40.html";
+        const PREAUTH_LOCAL_FILE = "./新車PDI漆面_事先授權/新車PDI漆面_事先授權.html";
+        const PREAUTH_HANDOFF_KEY = "warranty_to_preauth_v1";
+        const PREAUTH_STAMP_STORAGE_KEY = "warranty_preauth_stamp_v1";
+
+        let pdiBridgeVehicles = [];
+        let currentLinkedPdiCar = null;
+
+        function encodeUtf8Base64Url(str) {
+            const bytes = new TextEncoder().encode(String(str || ""));
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+            return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        }
+
+        function decodeUtf8Base64Url(b64url) {
+            let b64 = String(b64url || "").replace(/-/g, "+").replace(/_/g, "/");
+            while (b64.length % 4) b64 += "=";
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return new TextDecoder("utf-8").decode(bytes);
+        }
+
+        function getTodayMDForPdi() {
+            const now = new Date();
+            return `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+        }
+
+        function mapPdiToPaintModelKey(brand, model, vin) {
+            const b = String(brand || "").toUpperCase();
+            const m = String(model || "").toUpperCase();
+            const v = String(vin || "").toUpperCase();
+            const combined = `${b} ${m}`;
+
+            if (/WRANGLER/.test(combined) && /SAHARA/.test(combined)) return "JL_WRANGLER_Sahara";
+            if (/WRANGLER|RUBICON/.test(combined)) return "JL_WRANGLER_RUBICON";
+            if (/GIULIA/.test(combined)) return "Giulia";
+            if (/JUNIOR/.test(combined)) return "JUNIOR_IBRIDA_Q2";
+            if (/BERLINGO/.test(combined)) return "BERLINGO";
+            if (/C5\s*A|C5\s*AIRCROSS|\bC5\b/.test(combined)) return "C5A";
+            if (/2008|P24/.test(combined)) return "2008_P24E";
+            if (/208|P21/.test(combined)) return "208_P21E";
+            if (/3008|P64/.test(combined)) return "3008P64";
+            if (/5008|P74/.test(combined)) return "5008P74";
+            if (/408\s*X/.test(combined)) return "408X";
+            if (/408|P54/.test(combined)) return "408P54";
+
+            // 依品牌 / VIN WMI 備援對應
+            const wmi = v.length === 17 ? v.slice(0, 3) : "";
+            if (b === "JEEP" || wmi === "1C4" || wmi === "ZAC") return "JL_WRANGLER_RUBICON";
+            if (b === "ALFA ROMEO" || wmi === "ZAR") return "Giulia";
+            if (b === "CITROËN" || wmi === "VR7" || wmi === "VF7") return "BERLINGO";
+            if (b === "PEUGEOT" || wmi === "VR3" || wmi === "VF3") return "408P54";
+            return "";
+        }
+
+        function normalizePdiDefectText(defects) {
+            if (!Array.isArray(defects) || !defects.length) return "";
+            return defects.map((d, idx) => {
+                const s = String(d || "").trim();
+                if (!s) return "";
+                return /^\d+\s*[\.．、\)）]/.test(s) ? s : `${idx + 1}.${s}`;
+            }).filter(Boolean).join(" ");
+        }
+
+        function applyPdiVehicleToWarrantyForm(car, silent = false) {
+            if (!car) return;
+            currentLinkedPdiCar = car;
+
+            // 1. 車身號碼 (VIN) 與報價單車號
+            const fullVin = (car.vin && /^[A-HJ-NPR-Z0-9]{17}$/i.test(car.vin)) ? car.vin.toUpperCase() : "";
+            const vinOrTrack = fullVin || (car.trackingNo && car.trackingNo !== "單號待補" ? car.trackingNo : "");
+            document.getElementById('car_plate').value = '';
+            document.getElementById('vin_code').value = vinOrTrack;
+
+            // 2. 工單號碼
+            document.getElementById('quick_wo_no').value = car.workOrderNo || '';
+
+            // 3. 報價單車型（避免帶入「待確認車型」佔位文字）
+            const cleanModel = (car.model && !/待確認車型/.test(car.model)) ? car.model : '';
+            const fullModelText = [car.brand, cleanModel].filter(Boolean).join(' ').trim();
+            document.getElementById('quick_quote_model').value = fullModelText;
+
+            // 4. 自動切換「料號車系」下拉選單（第三段部位清單留給廠長手動勾選，不自動亂勾）
+            const mappedModelKey = mapPdiToPaintModelKey(car.brand, car.model, fullVin);
+            if (mappedModelKey && PAINT_PARTS_DB[mappedModelKey]) {
+                document.getElementById('paint_car_model').value = mappedModelKey;
+                updatePaintPartOptions();
+            }
+            document.getElementById('field_check').value = '';
+
+            // 5. 第一段與第二段同時自動帶入三禾瑕疵清單（並自動拆解生成估價單 $8,500 明細）
+            const defectLine = normalizePdiDefectText(car.defects);
+            document.getElementById('field_info').value = defectLine;
+            document.getElementById('field_reason').value = defectLine;
+
+            // 6. 同步勾選 CIF / 影片照片 / 故障碼
+            document.getElementById('chk_flow_cif').checked = Boolean(car.isCifOpened);
+            document.getElementById('chk_flow_media').checked = Boolean(car.hasPhotos || (Array.isArray(car.photos) && car.photos.some(Boolean)));
+            document.getElementById('chk_flow_dtc').checked = Boolean(car.isComputerRead);
+
+            // 7. 觸發估價單表頭、估價明細與右側文案預覽同步
+            syncVehicleMetaToQuote();
+            if (defectLine) {
+                onNumberedTextChange('info');
+            } else {
+                clearQuoteSheet();
+                updatePreview();
+            }
+
+            // 8. 更新串接狀態列
+            const bar = document.getElementById('pdi_bridge_bar');
+            const statusEl = document.getElementById('pdi_bridge_status');
+            const doneBtn = document.getElementById('btn_mark_pdi_warranty_done');
+            if (bar) bar.classList.add('linked');
+            const displayNo = car.trackingNo || (fullVin ? fullVin.slice(-8) : '未指定單號');
+            const woPart = car.workOrderNo ? `｜工單 ${car.workOrderNo}` : '';
+            const offPart = car.salesOffice ? `｜${car.salesOffice}所` : '';
+            const modelPart = fullModelText ? `｜${fullModelText}` : '';
+            if (statusEl) {
+                statusEl.style.color = '#065f46';
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> 已從三禾帶入：<strong>${displayNo}</strong>${modelPart}${woPart}${offPart}（已自動填入 VIN / 工單 / 車型 / 第一二段與估價單，請手動勾選第三段部位）`;
+            }
+            if (doneBtn) doneBtn.disabled = false;
+
+            const sel = document.getElementById('pdi_vehicle_select');
+            if (sel && car.id) sel.value = car.id;
+
+            if (!silent) {
+                showToast(`✅ 已帶入三禾車輛【${displayNo}】基本資料與 ${(car.defects || []).length} 項瑕疵明細`);
+            }
+        }
+
+        function readPdiStateFromSharedIDB() {
+            return new Promise((resolve) => {
+                if (typeof indexedDB === "undefined") return resolve(null);
+                let settled = false;
+                const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null); } }, 600);
+                try {
+                    const req = indexedDB.open(PDI_IDB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(PDI_IDB_STORE)) db.createObjectStore(PDI_IDB_STORE);
+                    };
+                    req.onsuccess = () => {
+                        try {
+                            const db = req.result;
+                            if (!db.objectStoreNames.contains(PDI_IDB_STORE)) { db.close(); if (!settled) { settled = true; clearTimeout(timer); resolve(null); } return; }
+                            const tx = db.transaction(PDI_IDB_STORE, "readonly");
+                            const g = tx.objectStore(PDI_IDB_STORE).get(PDI_STORAGE_KEY);
+                            g.onsuccess = () => { db.close(); if (!settled) { settled = true; clearTimeout(timer); resolve(g.result || null); } };
+                            g.onerror = () => { db.close(); if (!settled) { settled = true; clearTimeout(timer); resolve(null); } };
+                        } catch (e) { if (!settled) { settled = true; clearTimeout(timer); resolve(null); } }
+                    };
+                    req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(null); } };
+                } catch (e) { if (!settled) { settled = true; clearTimeout(timer); resolve(null); } }
+            });
+        }
+
+        function writeWarrantyDoneToSharedIDB(record) {
+            return new Promise((resolve) => {
+                if (typeof indexedDB === "undefined") return resolve(false);
+                let settled = false;
+                const timer = setTimeout(() => { if (!settled) { settled = true; resolve(false); } }, 600);
+                try {
+                    const req = indexedDB.open(PDI_IDB_NAME, 1);
+                    req.onsuccess = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(PDI_IDB_STORE)) { db.close(); if (!settled) { settled = true; clearTimeout(timer); resolve(false); } return; }
+                        const tx = db.transaction(PDI_IDB_STORE, "readwrite");
+                        const store = tx.objectStore(PDI_IDB_STORE);
+                        const g = store.get(PDI_STORAGE_KEY);
+                        g.onsuccess = () => {
+                            const st = g.result;
+                            if (st && Array.isArray(st.pdiList)) {
+                                const target = st.pdiList.find(p =>
+                                    (record.id && p.id === record.id) ||
+                                    (record.trackingNo && String(p.trackingNo || "").toUpperCase() === String(record.trackingNo).toUpperCase())
+                                );
+                                if (target) {
+                                    target.isWarrantyDone = true;
+                                    target.warrantyDate = record.warrantyDate;
+                                    if (record.workOrderNo && !target.workOrderNo) {
+                                        target.workOrderNo = record.workOrderNo;
+                                        target.isOpened = true;
+                                        if (!target.openedDate) target.openedDate = record.warrantyDate;
+                                    }
+                                    st._savedAt = Date.now();
+                                    store.put(st, PDI_STORAGE_KEY);
+                                }
+                            }
+                        };
+                        tx.oncomplete = () => { db.close(); if (!settled) { settled = true; clearTimeout(timer); resolve(true); } };
+                        tx.onerror = () => { db.close(); if (!settled) { settled = true; clearTimeout(timer); resolve(false); } };
+                    };
+                    req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(false); } };
+                } catch (e) { if (!settled) { settled = true; clearTimeout(timer); resolve(false); } }
+            });
+        }
+
+        function renderPdiVehicleSelectOptions(list) {
+            pdiBridgeVehicles = Array.isArray(list) ? list : [];
+            const sel = document.getElementById('pdi_vehicle_select');
+            if (!sel) return;
+            const active = pdiBridgeVehicles.filter(p => !p.archived);
+            const undone = active.filter(p => !p.isWarrantyDone);
+            const done = active.filter(p => Boolean(p.isWarrantyDone));
+
+            let html = `<option value="">-- 從三禾清單快速載入車輛（進行中 ${active.length} 台 / 未寫保固 ${undone.length} 台）--</option>`;
+            const fmtOpt = (p, prefix) => {
+                const tNo = p.trackingNo || (p.vin ? String(p.vin).slice(-8) : "無單號");
+                const modelStr = [p.brand, p.model].filter(Boolean).join(" ");
+                const woStr = p.workOrderNo ? `｜工單 ${p.workOrderNo}` : "";
+                const offStr = p.salesOffice ? `｜${p.salesOffice}所` : "";
+                return `<option value="${p.id}">${prefix} ${tNo}｜${modelStr}${woStr}${offStr}</option>`;
+            };
+            if (undone.length) {
+                html += `<optgroup label="🔴 尚未寫保固（${undone.length} 台）">${undone.map(p => fmtOpt(p, "⬜")).join("")}</optgroup>`;
+            }
+            if (done.length) {
+                html += `<optgroup label="✓ 已寫保固（${done.length} 台）">${done.map(p => fmtOpt(p, "🔴")).join("")}</optgroup>`;
+            }
+            sel.innerHTML = html;
+            if (currentLinkedPdiCar && currentLinkedPdiCar.id) {
+                sel.value = currentLinkedPdiCar.id;
+            }
+        }
+
+        async function loadPdiCatalogForBridge(showFeedback = false) {
+            let pdiList = [];
+            // 1. 優先讀大容量 IndexedDB
+            const idbState = await readPdiStateFromSharedIDB();
+            if (idbState && Array.isArray(idbState.pdiList) && idbState.pdiList.length) {
+                pdiList = idbState.pdiList;
+            }
+            // 2. 備援讀 localStorage
+            if (!pdiList.length) {
+                try {
+                    const lsRaw = localStorage.getItem(PDI_STORAGE_KEY);
+                    if (lsRaw) {
+                        const parsed = JSON.parse(lsRaw);
+                        if (parsed && Array.isArray(parsed.pdiList)) pdiList = parsed.pdiList;
+                    }
+                } catch (e) {}
+            }
+            // 3. 若在 http/https (如 GitHub Pages)，備援讀同資料夾 data.json
+            if (!pdiList.length && window.location.protocol !== "file:") {
+                try {
+                    const resp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+                    if (resp.ok) {
+                        const cloud = await resp.json();
+                        if (cloud && Array.isArray(cloud.pdiList)) pdiList = cloud.pdiList;
+                    }
+                } catch (e) {}
+            }
+
+            renderPdiVehicleSelectOptions(pdiList);
+            if (showFeedback) {
+                showToast(pdiList.length ? `已同步三禾清單共 ${pdiList.length} 台車` : "本機暫無三禾清單，可由三禾頁點「📝保固」或點「讀 data.json」載入");
+            }
+        }
+
+        function onSelectPdiVehicle(id) {
+            if (!id) return;
+            const found = pdiBridgeVehicles.find(p => p.id === id);
+            if (!found) return;
+            applyPdiVehicleToWarrantyForm(found, false);
+        }
+
+        function importPdiDataJsonForBridge(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.pdiList)) {
+                        renderPdiVehicleSelectOptions(parsed.pdiList);
+                        showToast(`已讀取 data.json，共載入 ${parsed.pdiList.length} 台三禾車輛`);
+                    } else {
+                        alert("此 JSON 檔不包含三禾車輛清單 (pdiList)");
+                    }
+                } catch (err) {
+                    alert("讀取 JSON 失敗：" + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        async function markLinkedPdiWarrantyDone() {
+            const vinVal = (document.getElementById('vin_code').value || "").trim().toUpperCase();
+            const woVal = (document.getElementById('quick_wo_no').value || "").trim().toUpperCase();
+            if (!currentLinkedPdiCar && !vinVal) {
+                alert("請先從三禾帶入或選擇一台車輛！");
+                return;
+            }
+            const todayMD = getTodayMDForPdi();
+            const rec = {
+                id: currentLinkedPdiCar ? currentLinkedPdiCar.id : "",
+                trackingNo: (currentLinkedPdiCar && currentLinkedPdiCar.trackingNo) ? currentLinkedPdiCar.trackingNo : (vinVal.length >= 8 ? vinVal.slice(-8) : vinVal),
+                vin: vinVal,
+                workOrderNo: woVal,
+                warrantyDate: todayMD,
+                updatedAt: Date.now()
+            };
+
+            // 1. 寫入同步佇列給已開啟的 index.html 立即接收點亮紅燈
+            try {
+                const prevRaw = localStorage.getItem(WARRANTY_DONE_SYNC_KEY);
+                const queue = prevRaw ? JSON.parse(prevRaw) : [];
+                const safeQueue = Array.isArray(queue) ? queue : [];
+                safeQueue.push(rec);
+                localStorage.setItem(WARRANTY_DONE_SYNC_KEY, JSON.stringify(safeQueue));
+            } catch (e) {}
+
+            // 2. 同步直接更新共用的 IndexedDB 與 localStorage 主資料庫
+            await writeWarrantyDoneToSharedIDB(rec);
+            try {
+                const lsRaw = localStorage.getItem(PDI_STORAGE_KEY);
+                if (lsRaw) {
+                    const st = JSON.parse(lsRaw);
+                    if (st && Array.isArray(st.pdiList)) {
+                        const t = st.pdiList.find(p => (rec.id && p.id === rec.id) || (rec.trackingNo && String(p.trackingNo || "").toUpperCase() === String(rec.trackingNo).toUpperCase()));
+                        if (t) {
+                            t.isWarrantyDone = true;
+                            t.warrantyDate = todayMD;
+                            if (rec.workOrderNo && !t.workOrderNo) {
+                                t.workOrderNo = rec.workOrderNo;
+                                t.isOpened = true;
+                                if (!t.openedDate) t.openedDate = todayMD;
+                            }
+                            st._savedAt = Date.now();
+                            localStorage.setItem(PDI_STORAGE_KEY, JSON.stringify(st));
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            // 更新目前下拉清單狀態
+            const localCar = pdiBridgeVehicles.find(p => (rec.id && p.id === rec.id) || (rec.trackingNo && String(p.trackingNo || "").toUpperCase() === String(rec.trackingNo).toUpperCase()));
+            if (localCar) {
+                localCar.isWarrantyDone = true;
+                localCar.warrantyDate = todayMD;
+                renderPdiVehicleSelectOptions(pdiBridgeVehicles);
+            }
+            showToast(`🔴 已標記【${rec.trackingNo}】保固已寫完（${todayMD}），三禾清單將自動亮紅燈！`);
+        }
+
+        function checkIncomingPdiHandoff() {
+            // 1. 優先讀取 URL Hash (#pdi=...)，在 file:// 與 https:// 皆 100% 有效
+            const hash = window.location.hash || "";
+            const m = hash.match(/#pdi=([A-Za-z0-9\-_]+)/);
+            if (m && m[1]) {
+                try {
+                    const payload = JSON.parse(decodeUtf8Base64Url(m[1]));
+                    if (payload) {
+                        applyPdiVehicleToWarrantyForm(payload, false);
+                        return true;
+                    }
+                } catch (e) {}
+            }
+            // 2. 備援檢查 30 秒內的 localStorage handoff（同網域跳轉）
+            try {
+                const raw = localStorage.getItem(WARRANTY_HANDOFF_KEY);
+                if (raw) {
+                    const payload = JSON.parse(raw);
+                    if (payload && payload.sentAt && (Date.now() - payload.sentAt) < 30000) {
+                        applyPdiVehicleToWarrantyForm(payload, false);
+                        localStorage.removeItem(WARRANTY_HANDOFF_KEY);
+                        return true;
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function collectQuoteDataForPreAuth() {
+            const laborRows = [];
+            let laborSum = 0;
+            const maxLabor = typeof LABOR_ROW_COUNT === "number" ? LABOR_ROW_COUNT : 13;
+            for (let i = 1; i <= maxLabor; i++) {
+                const name = (document.getElementById(`labor_name_${i}`)?.value || "").trim();
+                const std = (document.getElementById(`labor_std_${i}`)?.value || "").trim();
+                const unit = (document.getElementById(`labor_unit_${i}`)?.value || "").trim();
+                const feeRaw = (document.getElementById(`labor_fee_${i}`)?.value || "").trim();
+                const note = (document.getElementById(`labor_note_${i}`)?.value || "").trim();
+                if (feeRaw !== "" && !isNaN(Number(feeRaw))) laborSum += Number(feeRaw);
+                if (name || std || unit || feeRaw || note) {
+                    laborRows.push([name, std, unit, feeRaw, note]);
+                }
+            }
+
+            const partRows = [];
+            let partSum = 0;
+            const maxPart = typeof PART_ROW_COUNT === "number" ? PART_ROW_COUNT : 17;
+            for (let i = 1; i <= maxPart; i++) {
+                const name = (document.getElementById(`part_name_${i}`)?.value || "").trim();
+                const code = (document.getElementById(`part_code_${i}`)?.value || "").trim();
+                const qty = (document.getElementById(`part_qty_${i}`)?.value || "").trim();
+                const price = (document.getElementById(`part_price_${i}`)?.value || "").trim();
+                const subRaw = (document.getElementById(`part_sub_${i}`)?.value || "").trim();
+                const noteEl = document.getElementById(`part_note_${i}`);
+                const note = noteEl ? (noteEl.value || "").trim() : "";
+                if (subRaw !== "" && !isNaN(Number(subRaw))) partSum += Number(subRaw);
+                if (name || code || qty || price || subRaw || note) {
+                    partRows.push([name, code, qty, price, subRaw, note]);
+                }
+            }
+
+            return {
+                shopName: "尚鵬汽車_內湖服務廠",
+                customer: (document.getElementById('q_customer')?.value || document.getElementById('quick_cust_name')?.value || "尚鵬汽車股份有限公司").trim(),
+                phone: (document.getElementById('q_phone')?.value || "02-27968166").trim(),
+                plateOrVin: (document.getElementById('q_plate_vin')?.value || document.getElementById('car_plate')?.value || document.getElementById('vin_code')?.value || "").trim(),
+                model: (document.getElementById('q_model')?.value || document.getElementById('quick_quote_model')?.value || "").trim(),
+                workOrder: (document.getElementById('q_work_order')?.value || document.getElementById('quick_wo_no')?.value || "").trim(),
+                mileage: (document.getElementById('q_mileage')?.value || document.getElementById('quick_mileage')?.value || "").trim(),
+                date: (document.getElementById('q_date')?.value || "").trim(),
+                footerNote: (document.getElementById('q_footer_note')?.value || "").trim(),
+                laborRows,
+                partRows,
+                laborSum,
+                partSum,
+                grandTotal: laborSum + partSum
+            };
+        }
+
+        function buildPreAuthPayload() {
+            if (typeof syncVehicleMetaToQuote === "function") syncVehicleMetaToQuote();
+            if (typeof updatePreview === "function") updatePreview();
+
+            const paintSel = document.getElementById('paint_car_model');
+            const paintModelKey = paintSel ? paintSel.value : "";
+            const paintModelLabel = (paintSel && paintSel.selectedIndex >= 0) ? (paintSel.options[paintSel.selectedIndex].text || "").trim() : "";
+
+            const modelVal = (
+                document.getElementById('quick_quote_model')?.value ||
+                document.getElementById('q_model')?.value ||
+                paintModelLabel ||
+                ""
+            ).trim();
+
+            const workOrderVal = (
+                document.getElementById('quick_wo_no')?.value ||
+                document.getElementById('q_work_order')?.value ||
+                ""
+            ).trim();
+
+            const vinVal = (
+                document.getElementById('vin_code')?.value ||
+                document.getElementById('car_plate')?.value ||
+                document.getElementById('q_plate_vin')?.value ||
+                ""
+            ).trim().toUpperCase();
+
+            const rawMileage = (
+                document.getElementById('quick_mileage')?.value ||
+                document.getElementById('q_mileage')?.value ||
+                ""
+            ).trim();
+            const cleanMileage = rawMileage.replace(/\s*km$/i, "").trim();
+
+            const customerConcern = (
+                document.getElementById('out_info')?.value ||
+                document.getElementById('field_info')?.value ||
+                ""
+            ).trim();
+
+            const diagnosis = (
+                document.getElementById('out_reason')?.value ||
+                document.getElementById('field_reason')?.value ||
+                ""
+            ).trim();
+
+            const resolution = (
+                document.getElementById('out_check')?.value ||
+                document.getElementById('field_check')?.value ||
+                ""
+            ).trim();
+
+            const brandVal = (currentLinkedPdiCar && currentLinkedPdiCar.brand)
+                ? currentLinkedPdiCar.brand
+                : (/JEEP|WRANGLER/i.test(modelVal + " " + paintModelKey) ? "JEEP"
+                    : /ALFA|GIULIA|STELVIO|JUNIOR/i.test(modelVal + " " + paintModelKey) ? "ALFA ROMEO"
+                    : /CITRO|BERLINGO|C5A/i.test(modelVal + " " + paintModelKey) ? "CITROËN"
+                    : /PEUGEOT|3008|5008|408|2008|208/i.test(modelVal + " " + paintModelKey) ? "PEUGEOT"
+                    : "");
+
+            const quoteData = collectQuoteDataForPreAuth();
+
+            return {
+                source: "paint_warranty_console",
+                sentAt: Date.now(),
+                brand: brandVal,
+                model: modelVal,
+                paintModelKey,
+                paintModelLabel,
+                workOrder: workOrderVal,
+                vin: vinVal,
+                trackingNo: (currentLinkedPdiCar && currentLinkedPdiCar.trackingNo) ? currentLinkedPdiCar.trackingNo : (vinVal.length >= 8 ? vinVal.slice(-8) : vinVal),
+                mileage: cleanMileage,
+                rawMileage,
+                customerConcern,
+                diagnosis,
+                resolution,
+                didaNo: (document.getElementById('dida_no')?.value || "").trim(),
+                didiNo: (document.getElementById('didi_no')?.value || "").trim(),
+                quoteData
+            };
+        }
+
+        function openInPreAuthTool() {
+            const payload = buildPreAuthPayload();
+            try {
+                localStorage.setItem(PREAUTH_HANDOFF_KEY, JSON.stringify(payload));
+                if (typeof STAMP_BASE64_SRC === "string" && STAMP_BASE64_SRC.startsWith("data:image/")) {
+                    localStorage.setItem(PREAUTH_STAMP_STORAGE_KEY, STAMP_BASE64_SRC);
+                }
+            } catch (e) {}
+
+            const encoded = encodeUtf8Base64Url(JSON.stringify(payload));
+            const baseUrl = window.location.protocol === "file:" ? PREAUTH_LOCAL_FILE : PREAUTH_CLOUD_URL;
+            const targetUrl = `${baseUrl}#preauth=${encoded}`;
+            const win = window.open(targetUrl, "_blank");
+            if (!win) {
+                window.location.href = targetUrl;
+            }
+            const label = payload.model || payload.vin || "目前案件";
+            showToast(`📸 已將【${label}】全部資料與報價單打包送往事前授權頁！`);
+            return targetUrl;
+        }
+
+        async function initPdiBridge() {
+            await loadPdiCatalogForBridge(false);
+            checkIncomingPdiHandoff();
+        }
+
+        window.addEventListener("hashchange", () => {
+            checkIncomingPdiHandoff();
+        });
+
         function initAllApp() {
             if (window.__appInitialized) return;
             window.__appInitialized = true;
@@ -3126,6 +3660,7 @@ ${rawCheck}`.trim();
             setRocTodayDate();
             updatePaintPartOptions();
             updatePreview();
+            initPdiBridge();
         }
 
         document.addEventListener('DOMContentLoaded', initAllApp);
