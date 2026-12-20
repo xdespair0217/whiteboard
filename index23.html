@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>零件 BO 缺料與到貨追蹤系統（一般＋保險）| Soros Ops</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --border: #dde5f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .header-inner {
+    max-width: 1680px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    color: #fff;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-reception {
+    background: linear-gradient(135deg, #ea580c, #d97706);
+    border-color: #c2410c;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.28);
+  }
+  .btn-reception:hover { filter: brightness(1.08); }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #0d9488);
+    border-color: #047857;
+    color: #fff;
+  }
+  .btn-emerald:hover { filter: brightness(1.08); }
+  .btn-purple {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    border-color: #6d28d9;
+    color: #fff;
+  }
+  .btn-purple:hover { filter: brightness(1.08); }
+  .btn-danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+  .btn-danger:hover { background: #fee2e2; }
+
+  .container {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 12px 18px;
+  }
+
+  /* Guide & Dropzone Banner */
+  .top-banner {
+    background: #fff;
+    border: 1.5px dashed #93c5fd;
+    border-radius: 10px;
+    padding: 11px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.16s;
+  }
+  .top-banner.dragover {
+    background: #eff6ff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+  .banner-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+  }
+  .banner-tip {
+    flex: 1;
+    min-width: 260px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .banner-tip strong { color: #0f172a; display: block; margin-bottom: 2px; font-size: 12.5px; }
+  .banner-tip span { color: var(--muted); }
+
+  /* Filter Panel (Matching Screenshot Style) */
+  .filter-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .filter-row-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #475569;
+    min-width: 72px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sheet-tabs {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .sheet-tab {
+    border: none;
+    background: transparent;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sheet-tab.active {
+    background: #2563eb;
+    color: #fff;
+  }
+  .sheet-tab .cnt {
+    background: rgba(15, 23, 42, 0.12);
+    padding: 0 6px;
+    border-radius: 99px;
+    font-size: 11px;
+  }
+  .sheet-tab.active .cnt { background: rgba(255, 255, 255, 0.25); }
+
+  .pill-chip {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s;
+  }
+  .pill-chip:hover { border-color: #64748b; background: #f8fafc; }
+  .pill-chip .badge-n {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 0 6px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .pill-chip.c-blue { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
+  .pill-chip.c-red { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+  .pill-chip.c-amber { border-color: #fcd34d; color: #b45309; background: #fffbeb; }
+  .pill-chip.c-green { border-color: #6ee7b7; color: #047857; background: #ecfdf5; }
+  .pill-chip.c-purple { border-color: #d8b4fe; color: #6d28d9; background: #f5f3ff; }
+
+  .pill-chip.active {
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+    color: #fff !important;
+    box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+  }
+  .pill-chip.active .badge-n { background: rgba(255, 255, 255, 0.26); color: #fff; }
+  .pill-chip.active.c-red { background: #dc2626 !important; border-color: #b91c1c !important; }
+  .pill-chip.active.c-amber { background: #d97706 !important; border-color: #b45309 !important; }
+  .pill-chip.active.c-green { background: #059669 !important; border-color: #047857 !important; }
+  .pill-chip.active.c-purple { background: #7c3aed !important; border-color: #6d28d9 !important; }
+
+  .search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .search-input {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    width: 270px;
+    outline: none;
+  }
+  .search-input:focus { border-color: #2563eb; background: #fff; }
+  .sort-select {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 4-Column Vehicle Card Grid (Matching Screenshot!) */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1360px) { .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 960px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .v-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 3px solid #3b82f6;
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: all 0.16s;
+  }
+  .v-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+    transform: translateY(-1px);
+  }
+  .v-card.top-red { border-top-color: #dc2626; }
+  .v-card.top-amber { border-top-color: #f59e0b; }
+  .v-card.top-green { border-top-color: #10b981; opacity: 0.88; }
+
+  .v-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .v-plate-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .v-plate {
+    font-size: 15px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .v-plate:hover { color: #2563eb; }
+  .v-model {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .v-sheet-dot {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .v-sheet-dot.gen { background: #e0f2fe; color: #0369a1; }
+  .v-sheet-dot.ins { background: #f3e8ff; color: #7e22ce; }
+
+  .v-head-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .c-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .c-btn:hover { background: #e2e8f0; }
+  .c-btn.btn-zoom { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .c-btn.btn-zoom:hover { background: #dbeafe; }
+  .c-btn.btn-copy { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+  .c-btn.btn-arch { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+  .c-btn.btn-arch:hover { background: #fee2e2; }
+  .c-btn.btn-unarch { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+
+  /* Card Parts Preview Box */
+  .v-parts-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 7px 8px;
+    cursor: pointer;
+    transition: border-color 0.14s;
+  }
+  .v-parts-box:hover { border-color: #93c5fd; background: #f0f9ff; }
+  .v-parts-hdr {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .v-part-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3.5px 0;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 11.5px;
+  }
+  .v-part-line:first-of-type { border-top: none; }
+  .v-part-left {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #1e293b;
+  }
+  .v-part-code {
+    font-family: Consolas, monospace;
+    color: #2563eb;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .v-part-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .tag-qty {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .tag-st {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .tag-st.bo { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .tag-st.pending { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .tag-st.arrived { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .tag-st.closed { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+  /* Card Metadata 2-col */
+  .v-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 8px;
+    font-size: 11.5px;
+  }
+  .v-meta-full { grid-column: 1 / -1; }
+  .v-meta-lbl {
+    font-size: 10.5px;
+    color: #64748b;
+    font-weight: 700;
+    margin-bottom: 1px;
+  }
+  .v-meta-val {
+    color: #0f172a;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    word-break: break-all;
+  }
+  .v-meta-val.mono { font-family: Consolas, monospace; font-size: 11.5px; }
+  .mini-copy-vin {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .mini-copy-vin:hover { background: #e2e8f0; color: #0f172a; }
+
+  /* Inline Note Box (Warm Amber Tint like Screenshot!) */
+  .v-note-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .v-note-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #b45309;
+    margin-bottom: 4px;
+  }
+  .v-note-input {
+    width: 100%;
+    border: 1px solid #fcd34d;
+    background: #fff;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 11.5px;
+    color: #1e293b;
+    resize: none;
+    height: 44px;
+    font-family: inherit;
+    outline: none;
+  }
+  .v-note-input:focus { border-color: #d97706; box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15); }
+
+  /* Bottom 3 Status Indicator Pills */
+  .v-footer-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+    margin-top: auto;
+  }
+  .f-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .f-pill.ok { background: #f1f5f9; color: #475569; }
+  .f-pill.blue { background: #eff6ff; color: #1d4ed8; }
+  .f-pill.amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .f-pill.red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .f-pill.purple { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+  .f-pill.green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+  /* Flat Table Mode */
+  .flat-table-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .table-wrap { overflow-x: auto; }
+  table.data-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.data-tbl th {
+    text-align: left;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.data-tbl td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  table.data-tbl tr:hover td { background: #f8fafc; }
+
+  /* Empty State */
+  .empty-state {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-state h3 { color: #0f172a; font-size: 16px; margin-bottom: 6px; }
+
+  /* Lightbox Modal (Vehicle Detail Lightbox + LINE Modal) */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-bg.open { display: flex; }
+  .lightbox-box {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    max-width: 1120px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35);
+    animation: lbPop 0.16s ease-out;
+  }
+  @keyframes lbPop {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .lb-head {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lb-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .lb-plate {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+  }
+  .lb-meta-bar {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 12px;
+  }
+  @media (max-width: 760px) { .lb-meta-bar { grid-template-columns: repeat(2, 1fr); } }
+  .lb-body {
+    padding: 14px 18px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lb-foot {
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .inline-edit {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 12px;
+    color: #0f172a;
+    width: 125px;
+  }
+  .inline-edit:focus { border-color: #2563eb; outline: none; }
+
+  .modal-small {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 680px;
+    width: 100%;
+    padding: 16px 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+  }
+  .modal-textarea {
+    width: 100%;
+    min-height: 260px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #0f172a;
+    padding: 10px;
+    font-family: Consolas, "Microsoft JhengHei", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 999;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ========== 深色模式 (Dark Mode) 完整主題 ========== */
+  body.dark-mode {
+    --bg: #070d19;
+    --card: #0f172a;
+    --border: #24324d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    background: #070d19;
+    color: #e2e8f0;
+  }
+  body.dark-mode header {
+    background: rgba(15, 23, 42, 0.95);
+    border-bottom-color: #24324d;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+  body.dark-mode .brand h1 { color: #f8fafc; }
+  body.dark-mode .btn {
+    background: #162137;
+    border-color: #2d3f63;
+    color: #e2e8f0;
+  }
+  body.dark-mode .btn:hover { background: #1e2d4a; border-color: #4b6599; }
+  body.dark-mode .btn-danger {
+    background: rgba(220, 38, 38, 0.16);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+  }
+  body.dark-mode .btn-danger:hover { background: rgba(220, 38, 38, 0.3); color: #fff; }
+
+  body.dark-mode .top-banner {
+    background: linear-gradient(135deg, #0f172a, #10203a);
+    border-color: #334e7b;
+  }
+  body.dark-mode .top-banner.dragover {
+    background: rgba(34, 211, 238, 0.14);
+    border-color: #22d3ee;
+  }
+  body.dark-mode .banner-tip {
+    background: #0b1324;
+    border-color: #24324d;
+  }
+  body.dark-mode .banner-tip strong { color: #f1f5f9; }
+  body.dark-mode .banner-tip code { color: #7dd3fc; }
+
+  body.dark-mode .filter-panel,
+  body.dark-mode .v-card,
+  body.dark-mode .flat-table-card,
+  body.dark-mode .empty-state,
+  body.dark-mode .lightbox-box,
+  body.dark-mode .modal-small {
+    background: #0f172a;
+    border-color: #24324d;
+    color: #e2e8f0;
+  }
+  body.dark-mode .v-card:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  }
+  body.dark-mode .filter-row-label { color: #94a3b8; }
+  body.dark-mode .sheet-tabs {
+    background: #091020;
+    border-color: #24324d;
+  }
+  body.dark-mode .sheet-tab { color: #94a3b8; }
+  body.dark-mode .sheet-tab .cnt { background: rgba(255, 255, 255, 0.12); color: #e2e8f0; }
+
+  body.dark-mode .pill-chip {
+    background: #0b1324;
+    border-color: #2a3a58;
+    color: #cbd5e1;
+  }
+  body.dark-mode .pill-chip:hover { background: #162137; border-color: #475569; }
+  body.dark-mode .pill-chip .badge-n { background: #1e293b; color: #e2e8f0; }
+  body.dark-mode .pill-chip.c-blue { background: rgba(37, 99, 235, 0.18); border-color: rgba(96, 165, 250, 0.45); color: #93c5fd; }
+  body.dark-mode .pill-chip.c-red { background: rgba(220, 38, 38, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+  body.dark-mode .pill-chip.c-amber { background: rgba(217, 119, 6, 0.18); border-color: rgba(251, 191, 36, 0.45); color: #fcd34d; }
+  body.dark-mode .pill-chip.c-green { background: rgba(5, 150, 105, 0.18); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+  body.dark-mode .pill-chip.c-purple { background: rgba(124, 58, 237, 0.18); border-color: rgba(192, 132, 252, 0.45); color: #d8b4fe; }
+
+  body.dark-mode .search-input,
+  body.dark-mode .sort-select,
+  body.dark-mode .inline-edit,
+  body.dark-mode .modal-textarea {
+    background: #091020;
+    border-color: #2d3f63;
+    color: #f8fafc;
+  }
+  body.dark-mode .search-input:focus,
+  body.dark-mode .inline-edit:focus { border-color: #38bdf8; }
+
+  body.dark-mode .v-plate { color: #f8fafc; }
+  body.dark-mode .v-plate:hover { color: #38bdf8; }
+  body.dark-mode .v-model { background: #1e293b; color: #cbd5e1; }
+  body.dark-mode .v-sheet-dot.gen { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; }
+  body.dark-mode .v-sheet-dot.ins { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+
+  body.dark-mode .c-btn { background: #162137; border-color: #2d3f63; color: #cbd5e1; }
+  body.dark-mode .c-btn:hover { background: #1e2d4a; color: #fff; }
+  body.dark-mode .c-btn.btn-zoom { background: rgba(37, 99, 235, 0.22); border-color: rgba(96, 165, 250, 0.45); color: #93c5fd; }
+  body.dark-mode .c-btn.btn-arch { background: rgba(220, 38, 38, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+  body.dark-mode .c-btn.btn-unarch { background: rgba(5, 150, 105, 0.2); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+
+  body.dark-mode .v-parts-box {
+    background: #0b1324;
+    border-color: #24324d;
+  }
+  body.dark-mode .v-parts-box:hover {
+    background: #12203b;
+    border-color: #38bdf8;
+  }
+  body.dark-mode .v-parts-hdr { color: #94a3b8; }
+  body.dark-mode .v-part-line { border-top-color: #1e2d4a; }
+  body.dark-mode .v-part-left { color: #e2e8f0; }
+  body.dark-mode .v-part-code { color: #7dd3fc; }
+  body.dark-mode .tag-qty { background: rgba(37, 99, 235, 0.22); color: #93c5fd; border-color: rgba(96, 165, 250, 0.4); }
+  body.dark-mode .tag-st.bo { background: rgba(220, 38, 38, 0.22); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
+  body.dark-mode .tag-st.pending { background: rgba(234, 88, 12, 0.22); color: #fdba74; border-color: rgba(251, 146, 60, 0.45); }
+  body.dark-mode .tag-st.arrived { background: rgba(5, 150, 105, 0.22); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }
+  body.dark-mode .tag-st.closed { background: #1e293b; color: #94a3b8; border-color: #334155; }
+
+  body.dark-mode .v-meta-lbl { color: #94a3b8; }
+  body.dark-mode .v-meta-val { color: #f1f5f9 !important; }
+  body.dark-mode .mini-copy-vin { background: #162137; border-color: #334155; color: #cbd5e1; }
+  body.dark-mode .mini-copy-vin:hover { background: #24324d; color: #fff; }
+
+  body.dark-mode .v-note-box {
+    background: rgba(217, 119, 6, 0.12);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  body.dark-mode .v-note-hdr { color: #fcd34d; }
+  body.dark-mode .v-note-input {
+    background: #091020;
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #f8fafc;
+  }
+
+  body.dark-mode .v-footer-pills { border-top-color: #1e2d4a; }
+  body.dark-mode .f-pill.ok { background: #162137; color: #94a3b8; }
+  body.dark-mode .f-pill.blue { background: rgba(37, 99, 235, 0.22); color: #93c5fd; }
+  body.dark-mode .f-pill.amber { background: rgba(217, 119, 6, 0.22); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+  body.dark-mode .f-pill.red { background: rgba(220, 38, 38, 0.22); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
+  body.dark-mode .f-pill.purple { background: rgba(124, 58, 237, 0.22); color: #d8b4fe; border-color: rgba(192, 132, 252, 0.45); }
+  body.dark-mode .f-pill.green { background: rgba(5, 150, 105, 0.22); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }
+
+  body.dark-mode table.data-tbl th {
+    background: #0b1324;
+    color: #94a3b8;
+    border-bottom-color: #24324d;
+  }
+  body.dark-mode table.data-tbl td {
+    border-bottom-color: #1a2742;
+    color: #e2e8f0;
+  }
+  body.dark-mode table.data-tbl tr:hover td { background: rgba(30, 45, 74, 0.45); }
+  body.dark-mode .lb-meta-bar,
+  body.dark-mode .lb-foot {
+    background: #0b1324;
+    border-color: #24324d;
+  }
+  body.dark-mode .lb-body .table-wrap { border-color: #24324d !important; }
+  body.dark-mode .empty-state h3 { color: #f8fafc; }
+  body.dark-mode .toast { background: rgba(15, 23, 42, 0.96); border: 1px solid #38bdf8; }
+</style>
+</head>
+<body class="dark-mode">
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-badge">BO TRACKER</span>
+      <div>
+        <h1>零件 BO 缺料與到貨追蹤系統（一般＋保險）</h1>
+        <div class="brand-sub" id="lastSyncMeta">尚未匯入 Excel｜直接拖曳 115零件BO表.xlsx 即可開始</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <label class="btn btn-primary" title="匯入新版 115零件BO表.xlsx（自動解析一般＋保險兩分頁並保留網頁備註與結案紀錄）">
+        📥 匯入 BO 表 (.xlsx)
+        <input type="file" id="xlsxFileInput" accept=".xlsx" style="display:none;" onchange="handleXlsxFileInput(event)">
+      </label>
+      <button type="button" class="btn btn-reception" onclick="exportReceptionFollowupExcel()" title="一鍵篩選出所有「已到貨但尚未結案（含未通知／久未進場）」車輛，匯出精美 Excel 給接待追蹤！">
+        📢 匯出「已到貨待接待追蹤」Excel
+      </button>
+      <button type="button" class="btn btn-emerald" onclick="openBatchLineModal()" title="一鍵整理目前篩選清單為 LINE 追蹤文字">
+        💬 產出 LINE 彙整
+      </button>
+      <button type="button" class="btn btn-purple" onclick="exportBoJsonForBot()" title="匯出標準化 bo_data.json，供雲端自動載入與未來 LINE 機器人查詢">
+        🤖 匯出 Bot JSON
+      </button>
+      <label class="btn" title="讀取先前匯出的 bo_data.json">
+        📂 讀 JSON
+        <input type="file" id="jsonFileInput" accept=".json" style="display:none;" onchange="handleJsonFileInput(event)">
+      </label>
+      <button type="button" class="btn" onclick="exportFilteredExcel()" title="將目前畫面篩選結果匯出為 Excel">
+        📊 匯出目前篩選
+      </button>
+      <button type="button" class="btn" id="viewModeToggleBtn" onclick="toggleViewMode()" title="在 4 欄卡片模式與明細表格模式之間切換">
+        🗂️ 4欄卡片
+      </button>
+      <button type="button" class="btn" id="themeToggleBtn" onclick="toggleThemeMode()" title="一鍵切換深色／亮色介面（會自動記憶您的偏好）">
+        ☀️ 亮色模式
+      </button>
+      <button type="button" class="btn btn-danger" onclick="clearAllBoData()" title="清空本機暫存">
+        🗑️
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- System Guide & Dropzone -->
+  <div class="top-banner" id="xlsxDropzone">
+    <div class="banner-cards">
+      <div class="banner-tip">
+        <strong>📌 智慧工單資料歸戶（拖曳 <code>115零件BO表.xlsx</code> 到此區即可匯入）</strong>
+        <span>即使下方零件列的車號、車身碼空白，系統也會自動向上對齊歸戶到同一台車卡片；點卡片或「🔍 展開燈箱」可看完整明細與編輯。</span>
+      </div>
+      <div class="banner-tip">
+        <strong>📢 接待到貨追蹤一鍵匯出（免逐台複製貼上）</strong>
+        <span>點上方橘色「📢 匯出『已到貨待接待追蹤』Excel」，自動彙整所有已到貨未結案車輛（依到貨天數由久到新排序，並附接待聯絡與預約進場填寫欄）。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Bar (2 Rows: Quick Filters + Dynamic Reception Assignees) -->
+  <div class="filter-panel">
+    <div class="filter-row">
+      <span class="filter-row-label">📌 快速檢視：</span>
+      <div class="sheet-tabs">
+        <button type="button" class="sheet-tab active" data-sheet="ALL" onclick="setSheetTab('ALL')">
+          全部 <span class="cnt" id="cntAll">0</span>
+        </button>
+        <button type="button" class="sheet-tab" data-sheet="零件BO表" onclick="setSheetTab('零件BO表')">
+          🔧 一般 <span class="cnt" id="cntGen">0</span>
+        </button>
+        <button type="button" class="sheet-tab" data-sheet="保險BO表" onclick="setSheetTab('保險BO表')">
+          🛡️ 保險 <span class="cnt" id="cntIns">0</span>
+        </button>
+      </div>
+
+      <button type="button" class="pill-chip c-blue active" data-filter="active_all" onclick="setQuickFilter('active_all')">
+        未結全部 <span class="badge-n" id="cntActiveAll">0</span>
+      </button>
+      <button type="button" class="pill-chip c-red" data-filter="bo" onclick="setQuickFilter('bo')">
+        🔴 B/O 缺料 <span class="badge-n" id="cntBo">0</span>
+      </button>
+      <button type="button" class="pill-chip c-amber" data-filter="arrived_unnotified" onclick="setQuickFilter('arrived_unnotified')">
+        📢 已到貨未結 <span class="badge-n" id="cntArrived">0</span>
+      </button>
+      <button type="button" class="pill-chip c-amber" data-filter="arrived_over15" onclick="setQuickFilter('arrived_over15')">
+        🕒 到貨未進場 (&gt;15天) <span class="badge-n" id="cntArrOver15">0</span>
+      </button>
+      <button type="button" class="pill-chip c-red" data-filter="over27" onclick="setQuickFilter('over27')">
+        ⏳ 總代理催料 (&gt;27天) <span class="badge-n" id="cntOver27">0</span>
+      </button>
+      <button type="button" class="pill-chip c-purple" data-filter="warranty" onclick="setQuickFilter('warranty')">
+        🛡️ 保固預警 <span class="badge-n" id="cntWarranty">0</span>
+      </button>
+      <button type="button" class="pill-chip c-green" data-filter="closed" onclick="setQuickFilter('closed')">
+        📦 已封存/結案 <span class="badge-n" id="cntClosed">0</span>
+      </button>
+
+      <div class="search-controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 搜車號、VIN後8碼、工單、訂購單、料號、品名..." oninput="renderBoList()">
+        <select id="sortSelect" class="sort-select" onchange="renderBoList()">
+          <option value="wait_desc">排序：等料 / 到貨最久</option>
+          <option value="date_desc">排序：訂貨日（新→舊）</option>
+          <option value="date_asc">排序：訂貨日（舊→新）</option>
+          <option value="plate_asc">排序：車號 A→Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-row" id="assigneeFilterRow">
+      <span class="filter-row-label">👤 負責人員：</span>
+      <div id="assigneeChipsWrap" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span style="font-size:12px; color:#94a3b8;">匯入 Excel 後自動列出各負責接待人員</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards / Table Content -->
+  <div id="boContentArea"></div>
+</div>
+
+<!-- Vehicle Detail Lightbox Modal -->
+<div class="modal-bg" id="vehicleLightbox" onclick="if(event.target===this) closeVehicleLightbox()">
+  <div class="lightbox-box">
+    <div class="lb-head">
+      <div class="lb-title" id="lbHeadTitle"></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;" id="lbHeadActions"></div>
+    </div>
+    <div class="lb-meta-bar" id="lbMetaBar"></div>
+    <div class="lb-body" id="lbBody"></div>
+    <div class="lb-foot" id="lbFoot"></div>
+  </div>
+</div>
+
+<!-- LINE Batch Summary Modal -->
+<div class="modal-bg" id="lineModal" onclick="if(event.target===this) closeLineModal()">
+  <div class="modal-small">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="lineModalTitle" style="font-size:15px;">💬 LINE 彙整文字</h3>
+      <button type="button" class="c-btn" onclick="closeLineModal()">✕ 關閉</button>
+    </div>
+    <textarea id="lineModalText" class="modal-textarea"></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button type="button" class="btn btn-emerald" onclick="copyLineModalText()">📋 一鍵複製貼到 LINE</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'soros_bo_tracker_v1';
+  const OVERRIDES_KEY = 'soros_bo_overrides_v1';
+  const VEH_NOTES_KEY = 'soros_bo_veh_notes_v1';
+
+  let boState = { sourceFileName: '', updatedAt: null, items: [] };
+  let userOverrides = {};
+  let vehicleNotes = {}; // keyed by gKey (sheet__plate__vin)
+
+  let currentSheet = 'ALL';
+  let currentFilter = 'active_all';
+  let currentAssignee = 'ALL';
+  let viewMode = 'cards'; // 'cards' | 'flat'
+  let activeLightboxGKey = null;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ========== 純離線原生 .xlsx (ZIP + XML) 解析器 ==========
+  async function inflateRawBytes(compressed) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressed);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    throw new Error('此瀏覽器不支援 DecompressionStream，請使用新版 Chrome / Edge / Safari');
+  }
+
+  async function unzipXlsxEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+    }
+    if (eocdOffset < 0) throw new Error('無效的 .xlsx 壓縮格式');
+
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    const dec = new TextDecoder('utf-8');
+    const entries = new Map();
+
+    let ptr = cdOffset;
+    for (let i = 0; i < totalEntries; i++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+      const fileName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (!fileName.endsWith('.xml') && !fileName.endsWith('.rels')) continue;
+      const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+      const slice = bytes.subarray(dataStart, dataStart + compSize);
+
+      let rawBytes;
+      if (method === 0) rawBytes = slice;
+      else if (method === 8) rawBytes = await inflateRawBytes(slice);
+      else continue;
+      entries.set(fileName, dec.decode(rawBytes));
+    }
+    return entries;
+  }
+
+  function colLettersToIndex(letters) {
+    let idx = 0;
+    for (let i = 0; i < letters.length; i++) idx = idx * 26 + (letters.charCodeAt(i) - 64);
+    return idx - 1;
+  }
+
+  function parseXlsxWorkbookRows(entries) {
+    const parser = new DOMParser();
+    const sharedStrings = [];
+    const ssText = entries.get('xl/sharedStrings.xml');
+    if (ssText) {
+      const ssDoc = parser.parseFromString(ssText, 'application/xml');
+      const siList = ssDoc.getElementsByTagName('si');
+      for (let i = 0; i < siList.length; i++) {
+        const tNodes = siList[i].getElementsByTagName('t');
+        let s = '';
+        for (let j = 0; j < tNodes.length; j++) s += tNodes[j].textContent || '';
+        sharedStrings.push(s);
+      }
+    }
+
+    const wbText = entries.get('xl/workbook.xml');
+    const relsText = entries.get('xl/_rels/workbook.xml.rels');
+    if (!wbText || !relsText) throw new Error('Excel 檔案缺少工作表結構');
+
+    const relsDoc = parser.parseFromString(relsText, 'application/xml');
+    const relMap = {};
+    const relNodes = relsDoc.getElementsByTagName('Relationship');
+    for (let i = 0; i < relNodes.length; i++) {
+      relMap[relNodes[i].getAttribute('Id')] = relNodes[i].getAttribute('Target');
+    }
+
+    const wbDoc = parser.parseFromString(wbText, 'application/xml');
+    const sheetNodes = wbDoc.getElementsByTagName('sheet');
+    const result = [];
+
+    for (let s = 0; s < sheetNodes.length; s++) {
+      const sheetName = (sheetNodes[s].getAttribute('name') || `Sheet${s + 1}`).trim();
+      const rId = sheetNodes[s].getAttribute('r:id') || sheetNodes[s].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let target = (relMap[rId] || '').replace(/^\/+/, '');
+      if (!target.startsWith('xl/')) target = 'xl/' + target;
+      const xmlStr = entries.get(target);
+      if (!xmlStr) continue;
+
+      const doc = parser.parseFromString(xmlStr, 'application/xml');
+      const rowNodes = doc.getElementsByTagName('row');
+      const rowMap = new Map();
+      const rowMaxCol = new Map();
+
+      for (let r = 0; r < rowNodes.length; r++) {
+        const rowNum = Number(rowNodes[r].getAttribute('r')) || (r + 1);
+        const cells = rowMap.get(rowNum) || {};
+        let maxCol = rowMaxCol.get(rowNum) ?? -1;
+        const cNodes = rowNodes[r].getElementsByTagName('c');
+        for (let c = 0; c < cNodes.length; c++) {
+          const ref = cNodes[c].getAttribute('r') || '';
+          const colLetters = ref.replace(/[0-9]/g, '').toUpperCase();
+          const colIdx = colLetters ? colLettersToIndex(colLetters) : c;
+          if (colIdx > maxCol) maxCol = colIdx;
+          const type = cNodes[c].getAttribute('t') || '';
+          let val = '';
+          if (type === 's') {
+            const vNode = cNodes[c].getElementsByTagName('v')[0];
+            const idx = vNode ? parseInt(vNode.textContent, 10) : -1;
+            val = (idx >= 0 && idx < sharedStrings.length) ? sharedStrings[idx] : '';
+          } else if (type === 'inlineStr') {
+            const tNodes = cNodes[c].getElementsByTagName('t');
+            for (let k = 0; k < tNodes.length; k++) val += tNodes[k].textContent || '';
+          } else {
+            const vNode = cNodes[c].getElementsByTagName('v')[0];
+            val = vNode ? (vNode.textContent || '') : '';
+          }
+          cells[colIdx] = String(val).trim();
+        }
+        rowMap.set(rowNum, cells);
+        rowMaxCol.set(rowNum, maxCol);
+      }
+
+      // 展開所有 Excel 合併儲存格 (<mergeCell ref="K176:K178"/>)，把左上角的值補滿到合併範圍內的每一列/欄
+      const mergeNodes = doc.getElementsByTagName('mergeCell');
+      for (let m = 0; m < mergeNodes.length; m++) {
+        const ref = mergeNodes[m].getAttribute('ref') || '';
+        const match = ref.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i);
+        if (!match) continue;
+        const c1 = colLettersToIndex(match[1].toUpperCase());
+        const r1 = parseInt(match[2], 10);
+        const c2 = colLettersToIndex(match[3].toUpperCase());
+        const r2 = parseInt(match[4], 10);
+        const topRow = rowMap.get(r1);
+        const topVal = topRow ? (topRow[c1] || '') : '';
+        if (!topVal) continue;
+        for (let rr = r1; rr <= r2; rr++) {
+          let targetRow = rowMap.get(rr);
+          if (!targetRow) {
+            targetRow = {};
+            rowMap.set(rr, targetRow);
+          }
+          let curMax = rowMaxCol.get(rr) ?? -1;
+          for (let cc = c1; cc <= c2; cc++) {
+            if (!targetRow[cc]) targetRow[cc] = topVal;
+            if (cc > curMax) curMax = cc;
+          }
+          rowMaxCol.set(rr, curMax);
+        }
+      }
+
+      const sortedRowNums = Array.from(rowMap.keys()).sort((a, b) => a - b);
+      const rows = [];
+      for (const rowNum of sortedRowNums) {
+        const cells = rowMap.get(rowNum) || {};
+        const maxCol = rowMaxCol.get(rowNum) ?? -1;
+        const arr = [];
+        for (let k = 0; k <= maxCol; k++) arr.push(cells[k] || '');
+        rows.push({ rowNum, cells: arr });
+      }
+      result.push({ sheetName, rows });
+    }
+    return result;
+  }
+
+  function parseFlexibleDate(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { iso: '', display: '', roc: '', ts: 0 };
+
+    if (/^\d{5}(\.\d+)?$/.test(s)) {
+      const serial = Math.floor(Number(s));
+      if (serial >= 25000 && serial <= 65000) {
+        const utcMs = (serial - 25569) * 86400 * 1000;
+        const d = new Date(utcMs);
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return { iso: `${y}-${m}-${day}`, display: `${y}/${m}/${day}`, roc: `${y - 1911}/${m}/${day}`, ts: Date.UTC(y, d.getUTCMonth(), d.getUTCDate()) };
+      }
+    }
+
+    const m = s.match(/^(\d{2,4})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})$/);
+    if (m) {
+      let y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const da = parseInt(m[3], 10);
+      if (y < 200) y += 1911;
+      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+        const ms = String(mo).padStart(2, '0');
+        const ds = String(da).padStart(2, '0');
+        return { iso: `${y}-${ms}-${ds}`, display: `${y}/${ms}/${ds}`, roc: `${y - 1911}/${ms}/${ds}`, ts: Date.UTC(y, mo - 1, da) };
+      }
+    }
+    return { iso: '', display: s, roc: s, ts: 0 };
+  }
+
+  function calcDaysSince(ts) {
+    if (!ts) return null;
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.floor((todayUtc - ts) / 86400000));
+  }
+
+  function calcDaysUntil(ts) {
+    if (!ts) return null;
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.floor((ts - todayUtc) / 86400000);
+  }
+
+  function normalizeBoStatus(rawStatus) {
+    const s = String(rawStatus || '').trim();
+    if (!s) return { isBo: false, isUrgent: false, label: '' };
+    const isBo = /B\s*\/\s*[O0]/i.test(s);
+    const isUrgent = /留廠|拖吊|急件|客訴/.test(s);
+    const cleaned = s.replace(/B\s*\/\s*0/gi, 'B/O');
+    return { isBo, isUrgent, label: cleaned };
+  }
+
+  function makeItemKey(item) {
+    return `${item.sheet}|${item.plate}|${item.workOrder}|${item.orderNo}|${item.partNo}|${item.partName}|${item.rowNum}`;
+  }
+
+  function makeGroupKey(item) {
+    return `${item.sheet}__${item.plate}__${item.vin || ''}`;
+  }
+
+  function parseBoSheetsToItems(parsedSheets) {
+    const allItems = [];
+    for (const sh of parsedSheets) {
+      const sheetName = sh.sheetName;
+      if (!sh.rows || sh.rows.length <= 1) continue;
+
+      let ctx = {
+        dateRaw: '', orderNo: '', plate: '', model: '', vin: '',
+        workOrder: '', orderDateRaw: '', warrantyRaw: ''
+      };
+
+      for (let i = 1; i < sh.rows.length; i++) {
+        const { rowNum, cells } = sh.rows[i];
+        const get = (idx) => (cells[idx] || '').trim();
+        if (!cells.some(v => v && v.trim() !== '')) continue;
+
+        const cDate = get(0);
+        const cOrderNo = get(1);
+        const cPlate = get(2).toUpperCase();
+        const cModel = get(3);
+        const cVin = get(4).toUpperCase();
+        const cWorkOrder = get(5).toUpperCase();
+        const cPartNo = get(6).toUpperCase();
+        const cPartName = get(7);
+        const cQty = get(8);
+        const cOrderDate = get(9);
+        const cArrivalDate = get(10);
+        const cAssignee = get(11);
+        const cClosedRaw = get(12);
+        const cRemark = get(13);
+        const cStatusRaw = get(14);
+        const cWarrantyRaw = get(15);
+
+        const isNewVehicle = Boolean(cPlate || cVin);
+        if (isNewVehicle) {
+          ctx = {
+            dateRaw: cDate || ctx.dateRaw,
+            orderNo: cOrderNo,
+            plate: cPlate || (cVin.length >= 8 ? cVin.slice(-8) : ''),
+            model: cModel,
+            vin: cVin,
+            workOrder: cWorkOrder,
+            orderDateRaw: cOrderDate || cDate,
+            warrantyRaw: cWarrantyRaw
+          };
+        } else {
+          if (cDate) ctx.dateRaw = cDate;
+          if (cOrderNo) ctx.orderNo = cOrderNo;
+          if (cModel) ctx.model = cModel;
+          if (cWorkOrder) ctx.workOrder = cWorkOrder;
+          if (cOrderDate) ctx.orderDateRaw = cOrderDate;
+          if (cWarrantyRaw) ctx.warrantyRaw = cWarrantyRaw;
+        }
+
+        if (!cPartNo && !cPartName && !cOrderNo && !cStatusRaw && !cArrivalDate) continue;
+
+        const baseDate = parseFlexibleDate(cOrderDate || cDate || ctx.orderDateRaw || ctx.dateRaw);
+        const arrDate = parseFlexibleDate(cArrivalDate);
+        const warrDate = parseFlexibleDate(cWarrantyRaw || ctx.warrantyRaw);
+        const stInfo = normalizeBoStatus(cStatusRaw);
+        const isClosedFromExcel = /[✔✓√VvYy已完成結案]/.test(cClosedRaw);
+
+        const item = {
+          sheet: sheetName,
+          rowNum,
+          orderDate: baseDate.display,
+          orderDateRoc: baseDate.roc,
+          orderDateIso: baseDate.iso,
+          orderDateTs: baseDate.ts,
+          orderNo: cOrderNo || ctx.orderNo,
+          plate: ctx.plate || '未填車號',
+          model: ctx.model || '',
+          vin: ctx.vin || '',
+          vinTail8: ctx.vin.length >= 8 ? ctx.vin.slice(-8) : ctx.vin,
+          workOrder: cWorkOrder || ctx.workOrder || '',
+          partNo: cPartNo,
+          partName: cPartName || '(未填品名)',
+          qty: cQty || '1',
+          arrivalDate: arrDate.display,
+          arrivalDateRoc: arrDate.roc,
+          arrivalDateIso: arrDate.iso,
+          arrivalDateTs: arrDate.ts,
+          assignee: cAssignee,
+          closed: isClosedFromExcel,
+          remark: cRemark,
+          statusRaw: stInfo.label,
+          isBo: stInfo.isBo,
+          isUrgent: stInfo.isUrgent || /留廠|拖吊/.test(cRemark),
+          warrantyDate: warrDate.display,
+          warrantyDateIso: warrDate.iso,
+          warrantyDateTs: warrDate.ts
+        };
+
+        item.id = makeItemKey(item);
+        const ov = userOverrides[item.id];
+        if (ov) {
+          if (typeof ov.closed === 'boolean') item.closed = ov.closed;
+          if (typeof ov.webNote === 'string') item.webNote = ov.webNote;
+          if (typeof ov.assignee === 'string') item.assignee = ov.assignee;
+        } else {
+          item.webNote = '';
+        }
+        allItems.push(item);
+      }
+    }
+    return allItems;
+  }
+
+  function getItemCategory(item) {
+    if (item.closed) return 'closed';
+    if (item.arrivalDate) return 'arrived';
+    if (item.isBo) return 'bo';
+    return 'pending';
+  }
+
+  function getWaitDays(item) {
+    if (item.closed || item.arrivalDate) return null;
+    return calcDaysSince(item.orderDateTs);
+  }
+
+  function getArrivedDays(item) {
+    if (item.closed || !item.arrivalDateTs) return null;
+    return calcDaysSince(item.arrivalDateTs);
+  }
+
+  function isWarrantyAlert(item) {
+    if (!item.warrantyDateTs || item.closed) return false;
+    const left = calcDaysUntil(item.warrantyDateTs);
+    return left !== null && left <= 90;
+  }
+
+  // ========== 車輛歸戶群組建構 ==========
+  function buildVehicleGroups(items) {
+    const map = new Map();
+    items.forEach(item => {
+      const gKey = makeGroupKey(item);
+      if (!map.has(gKey)) {
+        map.set(gKey, {
+          gKey,
+          sheet: item.sheet,
+          plate: item.plate,
+          model: item.model,
+          vin: item.vin,
+          vinTail8: item.vinTail8,
+          items: []
+        });
+      }
+      const g = map.get(gKey);
+      if (!g.model && item.model) g.model = item.model;
+      g.items.push(item);
+    });
+
+    return Array.from(map.values()).map(g => {
+      const activeItems = g.items.filter(x => !x.closed);
+      const boItems = activeItems.filter(x => getItemCategory(x) === 'bo');
+      const arrivedOpen = activeItems.filter(x => getItemCategory(x) === 'arrived');
+      const allClosed = g.items.length > 0 && activeItems.length === 0;
+      const hasUrgent = activeItems.some(x => x.isUrgent);
+      const maxWaitDays = Math.max(-1, ...activeItems.map(x => getWaitDays(x) ?? -1));
+      const maxArrivedDays = Math.max(-1, ...arrivedOpen.map(x => getArrivedDays(x) ?? -1));
+      const warrItem = g.items.find(x => x.warrantyDateTs);
+      const warrAlert = g.items.some(x => isWarrantyAlert(x));
+
+      const orderNos = Array.from(new Set(g.items.map(x => x.orderNo).filter(Boolean)));
+      const workOrders = Array.from(new Set(g.items.map(x => x.workOrder).filter(Boolean)));
+      const assignees = Array.from(new Set(g.items.map(x => (x.assignee || '').trim()).filter(Boolean)));
+      const firstOrderDate = g.items.find(x => x.orderDate)?.orderDateRoc || g.items.find(x => x.orderDate)?.orderDate || '';
+      const latestArrDate = g.items.filter(x => x.arrivalDate).map(x => x.arrivalDateRoc || x.arrivalDate).pop() || '';
+      const maxOrderTs = Math.max(0, ...g.items.map(x => x.orderDateTs || 0));
+      const minOrderTs = Math.min(...g.items.map(x => x.orderDateTs || Infinity));
+
+      return {
+        ...g,
+        activeCount: activeItems.length,
+        boCount: boItems.length,
+        arrivedOpenCount: arrivedOpen.length,
+        allClosed,
+        hasUrgent,
+        maxWaitDays,
+        maxArrivedDays,
+        warrItem,
+        warrAlert,
+        orderNos,
+        workOrders,
+        assignees,
+        primaryAssignee: assignees.length ? assignees.join('、') : '未指定',
+        firstOrderDate,
+        latestArrDate,
+        maxOrderTs,
+        minOrderTs: isFinite(minOrderTs) ? minOrderTs : 0
+      };
+    });
+  }
+
+  // ========== 持久化 ==========
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(boState));
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(userOverrides));
+      localStorage.setItem(VEH_NOTES_KEY, JSON.stringify(vehicleNotes));
+    } catch (e) {}
+  }
+
+  function loadLocalState() {
+    try { userOverrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}') || {}; } catch (e) {}
+    try { vehicleNotes = JSON.parse(localStorage.getItem(VEH_NOTES_KEY) || '{}') || {}; } catch (e) {}
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) { boState = parsed; return true; }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function tryLoadCloudJson() {
+    if (window.location.protocol === 'file:') return false;
+    try {
+      const resp = await fetch('./bo_data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) return false;
+      const cloud = await resp.json();
+      if (cloud && Array.isArray(cloud.items) && (!boState.updatedAt || (cloud.updatedAt && cloud.updatedAt > boState.updatedAt))) {
+        boState = cloud;
+        if (cloud.vehicleNotes) vehicleNotes = { ...cloud.vehicleNotes, ...vehicleNotes };
+        saveState();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  // ========== 匯入 Excel / JSON ==========
+  async function importXlsxBuffer(arrayBuffer, fileName) {
+    try {
+      const entries = await unzipXlsxEntries(arrayBuffer);
+      const sheets = parseXlsxWorkbookRows(entries);
+      const items = parseBoSheetsToItems(sheets);
+      if (!items.length) { alert('未在 Excel 中讀取到有效的零件 BO 資料'); return; }
+      boState = { sourceFileName: fileName, updatedAt: Date.now(), items };
+      saveState();
+      renderAll();
+      const groups = buildVehicleGroups(items);
+      showToast(`✅ 匯入成功！共 ${groups.length} 台車（${items.length} 筆零件）`);
+    } catch (err) {
+      console.error(err);
+      alert('匯入 Excel 失敗：' + (err.message || err));
+    }
+  }
+
+  window.handleXlsxFileInput = async function(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    await importXlsxBuffer(await file.arrayBuffer(), file.name);
+    event.target.value = '';
+  };
+
+  window.handleJsonFileInput = async function(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (parsed && Array.isArray(parsed.items)) {
+        boState = parsed;
+        if (parsed.vehicleNotes) vehicleNotes = { ...vehicleNotes, ...parsed.vehicleNotes };
+        saveState();
+        renderAll();
+        showToast(`📂 已載入 JSON（共 ${parsed.items.length} 筆）`);
+      } else {
+        alert('JSON 格式不符');
+      }
+    } catch (err) { alert('讀取 JSON 失敗：' + err.message); }
+    event.target.value = '';
+  };
+
+  window.__importXlsxBase64ForTest = async function(b64, fileName) {
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    await importXlsxBuffer(arr.buffer, fileName || 'test.xlsx');
+    return boState;
+  };
+
+  // ========== 篩選統計與負責人員列 ==========
+  function groupMatchesFilter(g, filter) {
+    if (filter === 'active_all') return !g.allClosed;
+    if (filter === 'bo') return !g.allClosed && g.boCount > 0;
+    if (filter === 'arrived_unnotified') return !g.allClosed && g.arrivedOpenCount > 0;
+    if (filter === 'arrived_over15') return !g.allClosed && g.maxArrivedDays > 15;
+    if (filter === 'over27') return !g.allClosed && g.maxWaitDays > 27;
+    if (filter === 'warranty') return !g.allClosed && g.warrAlert;
+    if (filter === 'closed') return g.allClosed;
+    return true;
+  }
+
+  function updateCountersAndAssignees() {
+    const allItems = boState.items || [];
+    const allGroups = buildVehicleGroups(allItems);
+    const scopeItems = allItems.filter(x => currentSheet === 'ALL' || x.sheet === currentSheet);
+    const scopeGroups = buildVehicleGroups(scopeItems);
+
+    document.getElementById('cntAll').textContent = allGroups.length;
+    document.getElementById('cntGen').textContent = allGroups.filter(g => g.sheet === '零件BO表').length;
+    document.getElementById('cntIns').textContent = allGroups.filter(g => g.sheet === '保險BO表').length;
+
+    document.getElementById('cntActiveAll').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'active_all')).length;
+    document.getElementById('cntBo').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'bo')).length;
+    document.getElementById('cntArrived').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'arrived_unnotified')).length;
+    document.getElementById('cntArrOver15').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'arrived_over15')).length;
+    document.getElementById('cntOver27').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'over27')).length;
+    document.getElementById('cntWarranty').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'warranty')).length;
+    document.getElementById('cntClosed').textContent = scopeGroups.filter(g => groupMatchesFilter(g, 'closed')).length;
+
+    // 動態產生「負責人員」篩選膠囊（針對目前分頁未結車輛）
+    const activeScope = scopeGroups.filter(g => !g.allClosed);
+    const assigneeCounts = new Map();
+    let unassignedCnt = 0;
+    activeScope.forEach(g => {
+      if (!g.assignees.length) {
+        unassignedCnt++;
+      } else {
+        g.assignees.forEach(a => assigneeCounts.set(a, (assigneeCounts.get(a) || 0) + 1));
+      }
+    });
+    const wrap = document.getElementById('assigneeChipsWrap');
+    if (!allItems.length) {
+      wrap.innerHTML = '<span style="font-size:12px; color:#94a3b8;">匯入 Excel 後自動列出各負責接待人員</span>';
+    } else {
+      const sortedAssignees = Array.from(assigneeCounts.entries()).sort((a, b) => b[1] - a[1]);
+      let html = `<button type="button" class="pill-chip ${currentAssignee === 'ALL' ? 'active' : ''}" onclick="setAssigneeFilter('ALL')">全部人員 <span class="badge-n">${activeScope.length}</span></button>`;
+      if (unassignedCnt > 0) {
+        html += `<button type="button" class="pill-chip c-amber ${currentAssignee === '__UNASSIGNED__' ? 'active' : ''}" onclick="setAssigneeFilter('__UNASSIGNED__')">尚未指定／未通知 <span class="badge-n">${unassignedCnt}</span></button>`;
+      }
+      sortedAssignees.forEach(([name, cnt]) => {
+        html += `<button type="button" class="pill-chip c-green ${currentAssignee === name ? 'active' : ''}" onclick="setAssigneeFilter('${escapeHtml(name)}')">${escapeHtml(name)} <span class="badge-n">${cnt}</span></button>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    const meta = document.getElementById('lastSyncMeta');
+    if (boState.updatedAt) {
+      const d = new Date(boState.updatedAt);
+      const ts = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      meta.textContent = `來源：${boState.sourceFileName || 'bo_data.json'}｜更新：${ts}｜共 ${allGroups.length} 台車 / ${allItems.length} 項零件`;
+    }
+  }
+
+  function getFilteredGroups() {
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    const scopeItems = (boState.items || []).filter(x => currentSheet === 'ALL' || x.sheet === currentSheet);
+    let groups = buildVehicleGroups(scopeItems);
+
+    groups = groups.filter(g => {
+      if (!groupMatchesFilter(g, currentFilter)) return false;
+      if (currentAssignee === '__UNASSIGNED__' && g.assignees.length > 0) return false;
+      if (currentAssignee !== 'ALL' && currentAssignee !== '__UNASSIGNED__' && !g.assignees.includes(currentAssignee)) return false;
+
+      if (q) {
+        const vNote = vehicleNotes[g.gKey] || '';
+        const hay = [
+          g.plate, g.model, g.vin, g.vinTail8, g.primaryAssignee, vNote,
+          ...g.orderNos, ...g.workOrders,
+          ...g.items.flatMap(it => [it.partNo, it.partName, it.remark, it.webNote, it.statusRaw])
+        ].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const mode = document.getElementById('sortSelect')?.value || 'wait_desc';
+    groups.sort((a, b) => {
+      if (mode === 'wait_desc') {
+        const sa = Math.max(a.maxWaitDays, a.maxArrivedDays);
+        const sb = Math.max(b.maxWaitDays, b.maxArrivedDays);
+        if (sb !== sa) return sb - sa;
+        return a.minOrderTs - b.minOrderTs;
+      }
+      if (mode === 'date_desc') return b.maxOrderTs - a.maxOrderTs;
+      if (mode === 'date_asc') return a.minOrderTs - b.minOrderTs;
+      return String(a.plate || '').localeCompare(String(b.plate || ''));
+    });
+    return groups;
+  }
+
+  function getFooterPillsHtml(g) {
+    const pills = [];
+    // 1. 保固狀態
+    if (g.warrItem) {
+      const left = calcDaysUntil(g.warrItem.warrantyDateTs);
+      if (left !== null && left < 0) pills.push(`<span class="f-pill red">🛡️ 保固已過期</span>`);
+      else if (left !== null && left <= 90) pills.push(`<span class="f-pill purple">🛡️ 保固剩 ${left} 天</span>`);
+      else pills.push(`<span class="f-pill ok">🛡️ 保固正常</span>`);
+    } else {
+      pills.push(`<span class="f-pill ok">🛡️ 正常</span>`);
+    }
+
+    // 2. 到貨未進場追蹤
+    if (g.allClosed) {
+      pills.push(`<span class="f-pill green">✅ 全車已結案</span>`);
+    } else if (g.maxArrivedDays > 15) {
+      pills.push(`<span class="f-pill amber">📢 已到貨逾 ${g.maxArrivedDays} 天未結</span>`);
+    } else if (g.arrivedOpenCount > 0) {
+      pills.push(`<span class="f-pill amber">📢 已到貨 ${g.arrivedOpenCount} 項待追蹤</span>`);
+    } else {
+      pills.push(`<span class="f-pill ok">📦 尚未到貨</span>`);
+    }
+
+    // 3. 總代理催料警示
+    if (g.hasUrgent) {
+      pills.push(`<span class="f-pill red">🚨 留廠/急件</span>`);
+    } else if (g.maxWaitDays > 27) {
+      pills.push(`<span class="f-pill red">⏳ 總代理催料逾 ${g.maxWaitDays} 天</span>`);
+    } else if (g.maxWaitDays >= 0) {
+      pills.push(`<span class="f-pill blue">⏱ 等料 ${g.maxWaitDays} 天</span>`);
+    }
+    return pills.join('');
+  }
+
+  window.renderBoList = function() {
+    updateCountersAndAssignees();
+    const area = document.getElementById('boContentArea');
+    const groups = getFilteredGroups();
+
+    if (!boState.items.length) {
+      area.innerHTML = `
+        <div class="empty-state">
+          <h3>📦 尚未匯入零件 BO 表</h3>
+          <p>請直接將最新版 <code>115零件BO表.xlsx</code> 拖曳到上方虛線框，或點擊右上角「📥 匯入 BO 表 (.xlsx)」。</p>
+        </div>`;
+      return;
+    }
+
+    if (!groups.length) {
+      area.innerHTML = `
+        <div class="empty-state">
+          <h3>🔍 目前篩選條件下沒有符合的車輛</h3>
+          <p>可切換上方篩選標籤、負責人員或清除搜尋關鍵字。</p>
+        </div>`;
+      return;
+    }
+
+    if (viewMode === 'flat') {
+      const flatItems = groups.flatMap(g => g.items);
+      const rowsHtml = flatItems.map(item => {
+        const cat = getItemCategory(item);
+        const wDays = getWaitDays(item);
+        const aDays = getArrivedDays(item);
+        const stHtml = cat === 'closed'
+          ? `<span class="tag-st closed">✅ 已結案</span>`
+          : (cat === 'arrived'
+              ? `<span class="tag-st arrived">📢 已到 ${escapeHtml(item.arrivalDateRoc || item.arrivalDate)}${aDays !== null ? ` (${aDays}天)` : ''}</span>`
+              : (cat === 'bo'
+                  ? `<span class="tag-st bo">🔴 ${escapeHtml(item.statusRaw || 'B/O')}</span>`
+                  : `<span class="tag-st pending">🟠 待到貨</span>`));
+        return `
+          <tr>
+            <td><span class="v-sheet-dot ${item.sheet === '保險BO表' ? 'ins' : 'gen'}">${item.sheet === '保險BO表' ? '保險' : '一般'}</span></td>
+            <td><strong style="cursor:pointer;color:#1d4ed8;" onclick="openVehicleLightbox('${escapeHtml(makeGroupKey(item))}')">${escapeHtml(item.plate)}</strong><div style="font-size:11px;color:#64748b;">${escapeHtml(item.model)}</div></td>
+            <td style="font-family:Consolas,monospace;font-size:11.5px;">${escapeHtml(item.orderNo || '—')}<div style="color:#64748b;">${escapeHtml(item.workOrder || '—')}</div></td>
+            <td><span class="v-part-code" style="cursor:pointer;" onclick="copyText('${escapeHtml(item.partNo)}','料號')">${escapeHtml(item.partNo || '—')}</span></td>
+            <td><strong>${escapeHtml(item.partName)}</strong> <span style="color:#64748b;">×${escapeHtml(item.qty)}</span></td>
+            <td style="white-space:nowrap;">${escapeHtml(item.orderDateRoc || item.orderDate || '—')}</td>
+            <td>${wDays !== null ? `等 ${wDays} 天` : '—'}</td>
+            <td>${stHtml}</td>
+            <td>${escapeHtml(item.assignee || '未指定')}</td>
+            <td><button type="button" class="c-btn btn-zoom" onclick="openVehicleLightbox('${escapeHtml(makeGroupKey(item))}')">🔍 燈箱</button></td>
+          </tr>`;
+      }).join('');
+
+      area.innerHTML = `
+        <div class="flat-table-card">
+          <div class="table-wrap">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th>分類</th><th>車號 / 車型</th><th>訂購單 / 工單</th><th>零件料號</th>
+                  <th>零件名稱</th><th>訂貨日</th><th>等料</th><th>狀態 / 到貨日</th>
+                  <th>負責交辦</th><th>檢視</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // 4-Column Compact Card Grid (Matching Screenshot!)
+    const cardsHtml = groups.map(g => {
+      const topCls = g.allClosed ? 'top-green' : ((g.hasUrgent || g.boCount > 0 || g.maxWaitDays > 27) ? 'top-red' : (g.arrivedOpenCount > 0 ? 'top-amber' : ''));
+      const previewItems = g.items.slice(0, 3);
+      const moreCnt = Math.max(0, g.items.length - previewItems.length);
+      const savedVehNote = vehicleNotes[g.gKey] ?? g.items.map(x => x.webNote || x.remark).filter(Boolean).join('；');
+
+      const partsPreviewHtml = previewItems.map(it => {
+        const cat = getItemCategory(it);
+        const stCls = cat === 'bo' ? 'bo' : (cat === 'arrived' ? 'arrived' : (cat === 'closed' ? 'closed' : 'pending'));
+        const stTxt = cat === 'bo' ? (it.statusRaw || 'B/O') : (cat === 'arrived' ? '已到貨' : (cat === 'closed' ? '已結' : '待到'));
+        return `
+          <div class="v-part-line">
+            <div class="v-part-left" title="${escapeHtml(it.partNo)} - ${escapeHtml(it.partName)}">
+              • <span class="v-part-code">${escapeHtml(it.partNo || '無料號')}</span> - ${escapeHtml(it.partName)}
+            </div>
+            <div class="v-part-badges">
+              <span class="tag-qty">訂:${escapeHtml(it.qty)}</span>
+              <span class="tag-st ${stCls}">${escapeHtml(stTxt)}</span>
+            </div>
+          </div>`;
+      }).join('') + (moreCnt > 0 ? `<div style="text-align:center;font-size:11px;color:#2563eb;font-weight:700;padding-top:4px;">⋯ 還有 ${moreCnt} 項零件，點擊展開燈箱查看全部</div>` : '');
+
+      const notifyStatusHtml = g.allClosed
+        ? `<span style="color:#059669;">已結案 (✔)</span>`
+        : (g.arrivedOpenCount > 0 && g.assignees.length > 0
+            ? `<span style="color:#2563eb;">已通知待結 (${g.arrivedOpenCount}項到)</span>`
+            : (g.arrivedOpenCount > 0
+                ? `<span style="color:#dc2626;">已到貨・尚未通知</span>`
+                : `<span style="color:#d97706;">尚待到貨</span>`));
+
+      return `
+        <div class="v-card ${topCls}">
+          <div class="v-card-head">
+            <div class="v-plate-group">
+              <span class="v-sheet-dot ${g.sheet === '保險BO表' ? 'ins' : 'gen'}">${g.sheet === '保險BO表' ? '保險' : '一般'}</span>
+              <span class="v-plate" onclick="openVehicleLightbox('${escapeHtml(g.gKey)}')" title="點擊展開燈箱檢視全部零件">${escapeHtml(g.plate)}</span>
+              ${g.model ? `<span class="v-model">${escapeHtml(g.model)}</span>` : ''}
+            </div>
+            <div class="v-head-btns">
+              <button type="button" class="c-btn btn-zoom" onclick="openVehicleLightbox('${escapeHtml(g.gKey)}')" title="開啟此車完整零件燈箱">🔍 展開燈箱</button>
+              <button type="button" class="c-btn btn-copy" onclick="copyVehicleLineMsg('${escapeHtml(g.gKey)}')" title="複製此車含訂購單號之 LINE 追蹤文">📋 複製</button>
+              <button type="button" class="c-btn ${g.allClosed ? 'btn-unarch' : 'btn-arch'}" onclick="toggleVehicleArchive('${escapeHtml(g.gKey)}')" title="${g.allClosed ? '重新開啟此車追蹤' : '將此車所有項目一鍵封存/結案'}">${g.allClosed ? '↩ 重開' : '📦 封存'}</button>
+            </div>
+          </div>
+
+          <div class="v-parts-box" onclick="openVehicleLightbox('${escapeHtml(g.gKey)}')">
+            <div class="v-parts-hdr">
+              <span>零件項目與狀態對照（共 ${g.items.length} 項）</span>
+              <span style="color:#2563eb;">點此看詳情 ↗</span>
+            </div>
+            ${partsPreviewHtml}
+          </div>
+
+          <div class="v-meta-grid">
+            <div class="v-meta-full">
+              <div class="v-meta-lbl">車身碼 (VIN)</div>
+              <div class="v-meta-val mono">
+                <span>${escapeHtml(g.vin || '未填寫')}</span>
+                ${g.vin ? `<button type="button" class="mini-copy-vin" onclick="copyText('${escapeHtml(g.vin)}','車身碼')">📋 複製車身碼</button>` : ''}
+              </div>
+            </div>
+            <div>
+              <div class="v-meta-lbl">單號 (訂購單 / 工單)</div>
+              <div class="v-meta-val mono">${escapeHtml(g.orderNos.join(',') || '—')} / ${escapeHtml(g.workOrders.join(',') || '—')}</div>
+            </div>
+            <div>
+              <div class="v-meta-lbl">日期 (訂貨 → 到貨)</div>
+              <div class="v-meta-val mono">${escapeHtml(g.firstOrderDate || '—')} → <span style="color:${g.latestArrDate ? '#059669' : '#dc2626'};">${escapeHtml(g.latestArrDate || '未到')}</span></div>
+            </div>
+            <div>
+              <div class="v-meta-lbl">負責交辦</div>
+              <div class="v-meta-val" style="color:${g.assignees.length ? '#0f172a' : '#dc2626'};">${escapeHtml(g.primaryAssignee)}</div>
+            </div>
+            <div>
+              <div class="v-meta-lbl">通知狀態 (結案)</div>
+              <div class="v-meta-val">${notifyStatusHtml}</div>
+            </div>
+          </div>
+
+          <div class="v-note-box">
+            <div class="v-note-hdr">
+              <span>備註提醒（點擊即可修改，移開自動儲存）</span>
+              <span style="color:#16a34a;font-weight:700;">已同步</span>
+            </div>
+            <textarea class="v-note-input" placeholder="輸入追蹤備註（重匯 Excel 會自動保留）..." onchange="updateVehicleNote('${escapeHtml(g.gKey)}', this.value)">${escapeHtml(savedVehNote)}</textarea>
+          </div>
+
+          <div class="v-footer-pills">
+            ${getFooterPillsHtml(g)}
+          </div>
+        </div>`;
+    }).join('');
+
+    area.innerHTML = `<div class="cards-grid">${cardsHtml}</div>`;
+  };
+
+  function renderAll() {
+    renderBoList();
+    if (activeLightboxGKey) renderVehicleLightboxContent(activeLightboxGKey);
+  }
+
+  // ========== 車輛詳細燈箱 (Lightbox) ==========
+  window.openVehicleLightbox = function(gKey) {
+    activeLightboxGKey = gKey;
+    renderVehicleLightboxContent(gKey);
+    document.getElementById('vehicleLightbox').classList.add('open');
+  };
+
+  window.closeVehicleLightbox = function() {
+    activeLightboxGKey = null;
+    document.getElementById('vehicleLightbox').classList.remove('open');
+    renderBoList();
+  };
+
+  function renderVehicleLightboxContent(gKey) {
+    const allGroups = buildVehicleGroups(boState.items || []);
+    const g = allGroups.find(x => x.gKey === gKey);
+    if (!g) { closeVehicleLightbox(); return; }
+
+    document.getElementById('lbHeadTitle').innerHTML = `
+      <span class="v-sheet-dot ${g.sheet === '保險BO表' ? 'ins' : 'gen'}" style="font-size:12px;padding:2px 8px;">${g.sheet === '保險BO表' ? '🛡️ 保險鈑烤 BO' : '🔧 一般零件 BO'}</span>
+      <span class="lb-plate">${escapeHtml(g.plate)}</span>
+      ${g.model ? `<span style="background:rgba(255,255,255,0.18);padding:2px 9px;border-radius:5px;font-size:13px;font-weight:700;">${escapeHtml(g.model)}</span>` : ''}
+      <span style="font-size:12.5px;opacity:0.88;">共 ${g.items.length} 項零件</span>
+    `;
+
+    document.getElementById('lbHeadActions').innerHTML = `
+      <button type="button" class="btn btn-emerald" onclick="copyVehicleLineMsg('${escapeHtml(g.gKey)}')">💬 複製 LINE 追蹤文</button>
+      <button type="button" class="btn btn-danger" onclick="closeVehicleLightbox()">✕ 關閉 (ESC)</button>
+    `;
+
+    document.getElementById('lbMetaBar').innerHTML = `
+      <div><div class="v-meta-lbl">車身碼 (VIN)</div><div class="v-meta-val mono">${escapeHtml(g.vin || '未填寫')} ${g.vin ? `<button type="button" class="mini-copy-vin" onclick="copyText('${escapeHtml(g.vin)}','車身碼')">複製</button>` : ''}</div></div>
+      <div><div class="v-meta-lbl">訂購單號</div><div class="v-meta-val mono">${escapeHtml(g.orderNos.join(' / ') || '—')}</div></div>
+      <div><div class="v-meta-lbl">工單號碼</div><div class="v-meta-val mono">${escapeHtml(g.workOrders.join(' / ') || '—')}</div></div>
+      <div><div class="v-meta-lbl">保固到期日 / 狀態</div><div class="v-meta-val">${g.warrItem ? escapeHtml(g.warrItem.warrantyDate) : '未標註'}</div></div>
+    `;
+
+    const rowsHtml = g.items.map((it, idx) => {
+      const cat = getItemCategory(it);
+      const wDays = getWaitDays(it);
+      const aDays = getArrivedDays(it);
+      const stHtml = cat === 'closed'
+        ? `<span class="tag-st closed">✅ 已結案</span>`
+        : (cat === 'arrived'
+            ? `<span class="tag-st arrived">📢 已到貨 ${escapeHtml(it.arrivalDateRoc || it.arrivalDate)}${aDays !== null ? ` (${aDays}天)` : ''}</span>`
+            : (cat === 'bo'
+                ? `<span class="tag-st bo">🔴 ${escapeHtml(it.statusRaw || 'B/O')}${wDays !== null ? ` (等${wDays}天)` : ''}</span>`
+                : `<span class="tag-st pending">🟠 待到貨${wDays !== null ? ` (等${wDays}天)` : ''}</span>`));
+      return `
+        <tr>
+          <td style="color:#64748b;font-weight:700;">${idx + 1}</td>
+          <td style="font-family:Consolas,monospace;font-weight:700;">${escapeHtml(it.orderNo || '—')}</td>
+          <td><span class="v-part-code" style="cursor:pointer;" title="點此複製料號" onclick="copyText('${escapeHtml(it.partNo)}','料號')">${escapeHtml(it.partNo || '—')}</span></td>
+          <td><strong>${escapeHtml(it.partName)}</strong>${it.remark ? `<div style="font-size:11px;color:#b45309;">Excel備註：${escapeHtml(it.remark)}</div>` : ''}</td>
+          <td style="text-align:center;"><span class="tag-qty">${escapeHtml(it.qty)}</span></td>
+          <td style="white-space:nowrap;">${escapeHtml(it.orderDateRoc || it.orderDate || '—')}</td>
+          <td>${stHtml}</td>
+          <td><input class="inline-edit" value="${escapeHtml(it.assignee || '')}" placeholder="輸入通知人員..." onchange="updateItemField('${escapeHtml(it.id)}','assignee',this.value)"></td>
+          <td><input class="inline-edit" value="${escapeHtml(it.webNote || '')}" placeholder="單項備註..." onchange="updateItemField('${escapeHtml(it.id)}','webNote',this.value)"></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="c-btn ${it.closed ? 'btn-unarch' : 'btn-zoom'}" onclick="toggleItemClosed('${escapeHtml(it.id)}')">${it.closed ? '↩ 重開' : '✔ 結案'}</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    const vNote = vehicleNotes[g.gKey] || '';
+    document.getElementById('lbBody').innerHTML = `
+      <div class="table-wrap" style="border:1px solid #e2e8f0;border-radius:8px;">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>#</th><th>訂購單</th><th>零件料號</th><th>零件名稱</th><th>數量</th>
+              <th>訂貨日</th><th>狀態 / 天數</th><th>交辦人員（可改）</th><th>備註（可改）</th><th>結案</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="v-note-box">
+        <div class="v-note-hdr"><span>整車追蹤備註提醒（自動儲存，重匯 Excel 保留）</span></div>
+        <textarea class="v-note-input" style="height:62px;" placeholder="例如：已通知接待聯絡客戶約進場..." onchange="updateVehicleNote('${escapeHtml(g.gKey)}', this.value)">${escapeHtml(vNote)}</textarea>
+      </div>
+    `;
+
+    document.getElementById('lbFoot').innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${getFooterPillsHtml(g)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn ${g.allClosed ? 'btn-emerald' : 'btn-danger'}" onclick="toggleVehicleArchive('${escapeHtml(g.gKey)}')">${g.allClosed ? '↩ 整車重新開啟' : '📦 整車一鍵封存 / 結案'}</button>
+        <button type="button" class="btn btn-primary" onclick="closeVehicleLightbox()">完成並返回</button>
+      </div>
+    `;
+  }
+
+  // ========== 互動與儲存 ==========
+  window.setSheetTab = function(sheet) {
+    currentSheet = sheet;
+    currentAssignee = 'ALL';
+    document.querySelectorAll('.sheet-tab').forEach(b => b.classList.toggle('active', b.dataset.sheet === sheet));
+    renderBoList();
+  };
+
+  window.setQuickFilter = function(f) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-panel .pill-chip[data-filter]').forEach(ch => ch.classList.toggle('active', ch.dataset.filter === f));
+    renderBoList();
+  };
+
+  window.setAssigneeFilter = function(name) {
+    currentAssignee = name;
+    renderBoList();
+  };
+
+  window.toggleViewMode = function() {
+    viewMode = viewMode === 'cards' ? 'flat' : 'cards';
+    document.getElementById('viewModeToggleBtn').textContent = viewMode === 'cards' ? '🗂️ 4欄卡片' : '📋 明細表格';
+    renderBoList();
+  };
+
+  window.updateVehicleNote = function(gKey, val) {
+    vehicleNotes[gKey] = val.trim();
+    saveState();
+    showToast('💾 已自動儲存車輛備註');
+  };
+
+  window.updateItemField = function(id, field, val) {
+    const it = boState.items.find(x => x.id === id);
+    if (!it) return;
+    it[field] = val.trim();
+    if (!userOverrides[id]) userOverrides[id] = {};
+    userOverrides[id][field] = it[field];
+    saveState();
+    showToast('💾 已儲存修改（重匯新版 Excel 自動保留）');
+  };
+
+  window.toggleItemClosed = function(id) {
+    const it = boState.items.find(x => x.id === id);
+    if (!it) return;
+    it.closed = !it.closed;
+    if (!userOverrides[id]) userOverrides[id] = {};
+    userOverrides[id].closed = it.closed;
+    saveState();
+    renderAll();
+    showToast(it.closed ? `✅ 已標記【${it.partName}】結案` : `↩ 已重開【${it.partName}】`);
+  };
+
+  window.toggleVehicleArchive = function(gKey) {
+    const targets = boState.items.filter(x => makeGroupKey(x) === gKey);
+    if (!targets.length) return;
+    const allClosed = targets.every(x => x.closed);
+    const nextClosed = !allClosed;
+    targets.forEach(it => {
+      it.closed = nextClosed;
+      if (!userOverrides[it.id]) userOverrides[it.id] = {};
+      userOverrides[it.id].closed = nextClosed;
+    });
+    saveState();
+    renderAll();
+    showToast(nextClosed ? `📦 已將【${targets[0].plate}】全車封存結案` : `↩ 已重新開啟【${targets[0].plate}】`);
+  };
+
+  window.copyText = function(text, label) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => showToast(`📋 已複製${label}：${text}`)).catch(() => showToast(text));
+  };
+
+  // ========== LINE 複製（含訂購單號） ==========
+  window.copyVehicleLineMsg = function(gKey) {
+    const items = (boState.items || []).filter(x => makeGroupKey(x) === gKey);
+    if (!items.length) return;
+    const first = items[0];
+    const wos = Array.from(new Set(items.map(x => x.workOrder).filter(Boolean))).join(' / ');
+    const orderNos = Array.from(new Set(items.map(x => x.orderNo).filter(Boolean))).join(' / ');
+    const lines = [
+      `【零件 BO 進度追蹤｜${first.sheet === '保險BO表' ? '保險鈑烤' : '一般零件'}】`,
+      `車號：${first.plate}${first.model ? ' (' + first.model + ')' : ''}`,
+      first.vin ? `VIN：${first.vin}` : '',
+      wos ? `工單：${wos}` : '',
+      orderNos ? `訂購單：${orderNos}` : '',
+      '--- 零件明細 ---'
+    ].filter(Boolean);
+
+    items.forEach((it, idx) => {
+      const wait = getWaitDays(it);
+      const aDays = getArrivedDays(it);
+      const orderTag = it.orderNo ? `〔訂購單 ${it.orderNo}〕` : '';
+      const st = it.closed
+        ? '✅已結案'
+        : (it.arrivalDate
+            ? `📢已到貨(${it.arrivalDateRoc || it.arrivalDate}${aDays !== null ? `・已到${aDays}天` : ''})${it.assignee ? ' ' + it.assignee : ' 尚未通知'}`
+            : `${it.isBo ? '🔴' + (it.statusRaw || 'B/O') : '🟠待到貨'}${wait !== null ? ` (已等${wait}天)` : ''}`);
+      lines.push(`${idx + 1}. ${orderTag}${it.partName} [${it.partNo || '無料號'}] ×${it.qty} → ${st}`);
+    });
+    const text = lines.join('\n');
+    navigator.clipboard.writeText(text).then(() => showToast('💬 已複製此車 LINE 追蹤文（含訂購單號）！')).catch(() => {
+      document.getElementById('lineModalTitle').textContent = `💬 ${first.plate} LINE 追蹤文`;
+      document.getElementById('lineModalText').value = text;
+      document.getElementById('lineModal').classList.add('open');
+    });
+  };
+
+  window.openBatchLineModal = function() {
+    const groups = getFilteredGroups();
+    if (!groups.length) { showToast('目前篩選清單為空'); return; }
+    const today = new Date();
+    const dStr = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+    const totalParts = groups.reduce((s, g) => s + g.items.length, 0);
+    const lines = [`📦 內湖廠零件 BO 追蹤彙整（${dStr}｜${groups.length} 台車 / ${totalParts} 項）`, ''];
+    groups.forEach((g, i) => {
+      const tag = g.sheet === '保險BO表' ? '[保險]' : '[一般]';
+      lines.push(`${i + 1}. ${tag} ${g.plate}${g.model ? ' ' + g.model : ''}${g.workOrders.length ? ' / 工單:' + g.workOrders.join('/') : ''}${g.orderNos.length ? ' / 訂購單:' + g.orderNos.join('/') : ''}`);
+      g.items.forEach(it => {
+        const wait = getWaitDays(it);
+        const ordPrefix = it.orderNo ? `[${it.orderNo}] ` : '';
+        const st = it.closed ? '已結案' : (it.arrivalDate ? `已到貨 ${it.arrivalDateRoc || it.arrivalDate}${it.assignee ? ' (' + it.assignee + ')' : ' (尚未通知)'}` : `${it.statusRaw || '待料'}${wait !== null ? ` 等${wait}天` : ''}`);
+        lines.push(`   • ${ordPrefix}${it.partName} (${it.partNo || '-'}) ×${it.qty} — ${st}`);
+      });
+    });
+    document.getElementById('lineModalTitle').textContent = `💬 LINE 彙整清單（${groups.length} 台車 / ${totalParts} 項）`;
+    document.getElementById('lineModalText').value = lines.join('\n');
+    document.getElementById('lineModal').classList.add('open');
+  };
+
+  window.closeLineModal = function() { document.getElementById('lineModal').classList.remove('open'); };
+  window.copyLineModalText = function() {
+    navigator.clipboard.writeText(document.getElementById('lineModalText').value).then(() => showToast('📋 已複製到剪貼簿！'));
+  };
+
+  // ========== 專屬功能：一鍵匯出「已到貨待接待追蹤」美學 Excel (.xls) ==========
+  function buildReceptionFollowupRecords() {
+    const scope = (boState.items || []).filter(x => currentSheet === 'ALL' || x.sheet === currentSheet);
+    // 抓取所有「已填到貨日期，但尚未結案 (✔)」的零件項目（包含未通知與已通知但久未進場）
+    const arrivedOpen = scope.filter(x => !x.closed && Boolean(x.arrivalDate));
+    arrivedOpen.sort((a, b) => {
+      // 1. 尚未填通知人（完全沒通知）排最前面，其次依已到貨天數由久到新排序
+      const aUn = a.assignee ? 1 : 0;
+      const bUn = b.assignee ? 1 : 0;
+      if (aUn !== bUn) return aUn - bUn;
+      const da = getArrivedDays(a) ?? 0;
+      const db = getArrivedDays(b) ?? 0;
+      if (db !== da) return db - da;
+      return String(a.plate || '').localeCompare(String(b.plate || ''));
+    });
+    return arrivedOpen;
+  }
+
+  window.__getReceptionFollowupCountForTest = function() {
+    return buildReceptionFollowupRecords().length;
+  };
+
+  window.exportReceptionFollowupExcel = function() {
+    const list = buildReceptionFollowupRecords();
+    if (!list.length) {
+      showToast('🎉 目前沒有「已到貨未結案」的待追蹤項目！');
+      return;
+    }
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const unnotifiedCnt = list.filter(x => !x.assignee).length;
+    const over15Cnt = list.filter(x => (getArrivedDays(x) ?? 0) > 15).length;
+    const uniqueCars = new Set(list.map(x => x.plate)).size;
+
+    const headers = [
+      '急迫提醒', '負責接待 / 通知狀態', '分類', '車號', '車型', '車身碼 (VIN)',
+      '訂購單號', '工單號碼', '零件料號', '零件名稱', '數量',
+      '訂貨日期', '到貨日期', '已到貨天數', '主管備註',
+      '接待聯絡紀錄（請填寫）', '客戶預約進場日（請填寫）'
+    ];
+
+    let html = `<html><head><meta charset="UTF-8"><style>
+      body { font-family: "Microsoft JhengHei", sans-serif; }
+      table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
+      .title { font-size: 15pt; font-weight: bold; color: #0f172a; background: #e0f2fe; padding: 10px; border: 1px solid #94a3b8; }
+      .sub { font-size: 10pt; color: #334155; background: #f8fafc; padding: 6px 10px; border: 1px solid #cbd5e1; }
+      th { background: #1e3a8a; color: #ffffff; padding: 7px 6px; border: 1px solid #94a3b8; text-align: center; font-weight: bold; }
+      td { padding: 6px; border: 1px solid #cbd5e1; vertical-align: middle; mso-number-format: "\\@"; }
+      .row-unnotified { background: #fef2f2; }
+      .row-over15 { background: #fffbeb; }
+      .badge-red { color: #b91c1c; font-weight: bold; }
+      .badge-amber { color: #b45309; font-weight: bold; }
+      .fill-col { background: #f0fdf4; min-width: 120px; }
+    </style></head><body><table>
+      <tr><td colspan="${headers.length}" class="title">📢 內湖服務廠｜零件已到貨・待接待通知與邀約進場追蹤清單（產出日：${todayStr}）</td></tr>
+      <tr><td colspan="${headers.length}" class="sub">共 ${uniqueCars} 台車 / ${list.length} 項已到貨未結零件｜🔴 尚未標註通知人：${unnotifiedCnt} 項｜🟠 到貨超過 15 天未結：${over15Cnt} 項（請接待依序聯繫客戶並填寫右側欄位）</td></tr>
+      <tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+
+    list.forEach(it => {
+      const aDays = getArrivedDays(it);
+      const isUnnotified = !it.assignee;
+      const isOver15 = aDays !== null && aDays > 15;
+      const rowCls = isUnnotified ? 'row-unnotified' : (isOver15 ? 'row-over15' : '');
+      const urgentTxt = isUnnotified
+        ? (isOver15 ? `🔴 未通知且逾${aDays}天` : '🔴 已到貨未通知')
+        : (isOver15 ? `🟠 到貨逾${aDays}天未進場` : '🟡 待確認進場');
+      const gKey = makeGroupKey(it);
+      const mergedNote = [vehicleNotes[gKey], it.webNote, it.remark].filter(Boolean).join('；');
+
+      html += `<tr class="${rowCls}">
+        <td class="${isUnnotified ? 'badge-red' : (isOver15 ? 'badge-amber' : '')}">${escapeHtml(urgentTxt)}</td>
+        <td>${escapeHtml(it.assignee || '⚠️ 尚未通知')}</td>
+        <td style="text-align:center;">${it.sheet === '保險BO表' ? '保險BO' : '一般BO'}</td>
+        <td style="font-weight:bold;">${escapeHtml(it.plate)}</td>
+        <td>${escapeHtml(it.model)}</td>
+        <td>${escapeHtml(it.vin)}</td>
+        <td>${escapeHtml(it.orderNo)}</td>
+        <td>${escapeHtml(it.workOrder)}</td>
+        <td>${escapeHtml(it.partNo)}</td>
+        <td>${escapeHtml(it.partName)}</td>
+        <td style="text-align:center;">${escapeHtml(it.qty)}</td>
+        <td style="text-align:center;">${escapeHtml(it.orderDateRoc || it.orderDate)}</td>
+        <td style="text-align:center;font-weight:bold;color:#047857;">${escapeHtml(it.arrivalDateRoc || it.arrivalDate)}</td>
+        <td style="text-align:center;font-weight:bold;">${aDays !== null ? aDays + ' 天' : ''}</td>
+        <td>${escapeHtml(mergedNote)}</td>
+        <td class="fill-col"></td>
+        <td class="fill-col"></td>
+      </tr>`;
+    });
+
+    html += '</table></body></html>';
+    const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `已到貨待接待追蹤清單_${todayStr}.xls`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast(`📢 已匯出「已到貨待接待追蹤清單」：共 ${uniqueCars} 台車 / ${list.length} 項！`);
+  };
+
+  window.exportFilteredExcel = function() {
+    const groups = getFilteredGroups();
+    const list = groups.flatMap(g => g.items);
+    if (!list.length) { showToast('目前沒有可匯出的資料'); return; }
+    const headers = ['分類', '車號', '車型', '車身碼(VIN)', '訂購單號', '工單號碼', '零件料號', '零件名稱', '數量', '訂貨日期', '到貨日期', '等料天數', '狀態', '負責交辦', '結案', '保固到期日', '備註'];
+    let html = '<html><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:"Microsoft JhengHei",sans-serif;font-size:10.5pt;}th{background:#1e3a8a;color:#fff;padding:6px;border:1px solid #94a3b8;}td{padding:5px;border:1px solid #cbd5e1;mso-number-format:"\\@";}</style></head><body><table><tr>';
+    headers.forEach(h => html += `<th>${escapeHtml(h)}</th>`);
+    html += '</tr>';
+    list.forEach(it => {
+      const gKey = makeGroupKey(it);
+      const mergedNote = [vehicleNotes[gKey], it.webNote, it.remark].filter(Boolean).join('；');
+      const vals = [
+        it.sheet, it.plate, it.model, it.vin, it.orderNo, it.workOrder,
+        it.partNo, it.partName, it.qty, it.orderDateRoc || it.orderDate,
+        it.arrivalDateRoc || it.arrivalDate, getWaitDays(it) ?? '',
+        it.statusRaw || getItemCategory(it), it.assignee || '未指定',
+        it.closed ? '✔' : '', it.warrantyDate, mergedNote
+      ];
+      html += '<tr>' + vals.map(v => `<td>${escapeHtml(v)}</td>`).join('') + '</tr>';
+    });
+    html += '</table></body></html>';
+    const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `零件BO篩選匯出_${new Date().toISOString().slice(0, 10)}.xls`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast(`📊 已匯出目前篩選結果（${groups.length} 台車 / ${list.length} 項）`);
+  };
+
+  window.exportBoJsonForBot = function() {
+    if (!boState.items.length) { showToast('尚未匯入資料'); return; }
+    const groups = buildVehicleGroups(boState.items);
+    const payload = {
+      schemaVersion: '1.1',
+      sourceFileName: boState.sourceFileName,
+      updatedAt: boState.updatedAt || Date.now(),
+      updatedAtIso: new Date(boState.updatedAt || Date.now()).toISOString(),
+      summary: {
+        totalVehicles: groups.length,
+        totalItems: boState.items.length,
+        boWaitingCount: boState.items.filter(x => getItemCategory(x) === 'bo').length,
+        arrivedOpenCount: boState.items.filter(x => getItemCategory(x) === 'arrived').length,
+        closedCount: boState.items.filter(x => x.closed).length
+      },
+      vehicleNotes,
+      items: boState.items.map(it => ({
+        ...it,
+        category: getItemCategory(it),
+        waitDays: getWaitDays(it),
+        arrivedDays: getArrivedDays(it)
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bo_data.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('🤖 已匯出 bo_data.json（供雲端自動同步與 LINE Bot 查詢）');
+  };
+
+  window.clearAllBoData = function() {
+    if (!confirm('確定要清空本機暫存的零件 BO 資料嗎？')) return;
+    boState = { sourceFileName: '', updatedAt: null, items: [] };
+    userOverrides = {};
+    vehicleNotes = {};
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(OVERRIDES_KEY);
+    localStorage.removeItem(VEH_NOTES_KEY);
+    renderAll();
+    showToast('🗑️ 已清空暫存資料');
+  };
+
+  function setupDropzone() {
+    const dz = document.getElementById('xlsxDropzone');
+    ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.remove('dragover'); }));
+    dz.addEventListener('drop', async (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      if (/\.xlsx$/i.test(file.name)) await importXlsxBuffer(await file.arrayBuffer(), file.name);
+      else if (/\.json$/i.test(file.name)) {
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed && Array.isArray(parsed.items)) { boState = parsed; saveState(); renderAll(); showToast(`📂 已載入 ${file.name}`); }
+        } catch (err) { alert('JSON 解析失敗'); }
+      }
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeVehicleLightbox();
+      closeLineModal();
+    }
+  });
+
+  const THEME_KEY = 'soros_bo_theme_v1';
+
+  function applyThemeMode(mode) {
+    const isDark = mode === 'dark';
+    document.body.classList.toggle('dark-mode', isDark);
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+      btn.textContent = isDark ? '☀️ 亮色模式' : '🌙 深色模式';
+    }
+    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+  }
+
+  window.toggleThemeMode = function() {
+    const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+    applyThemeMode(next);
+    showToast(next === 'dark' ? '🌙 已切換為深色模式' : '☀️ 已切換為亮色模式');
+  };
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      applyThemeMode(savedTheme === 'light' ? 'light' : 'dark');
+    } catch (e) {
+      applyThemeMode('dark');
+    }
+    setupDropzone();
+    loadLocalState();
+    renderAll();
+    if (await tryLoadCloudJson()) renderAll();
+  });
+})();
+</script>
+</body>
+</html>
