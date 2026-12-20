@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stellantis 台灣總代理全車系規格與輪胎底盤藍圖指南 v7（24車型・3品牌完整版）</title>
+<style>
+  :root {
+    --bg: #070d17;
+    --bg-grid: rgba(56, 189, 248, 0.055);
+    --panel: #0c1626;
+    --panel-2: #112038;
+    --border: #203e66;
+    --text: #eef4fc;
+    --muted: #9ab3d1;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --qv-red: #ef4444;
+    --peugeot-blue: #60a5fa;
+    --jeep-green: #22c55e;
+    --diff-bg: rgba(245, 158, 11, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+
+  .title-block .kicker {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .title-block p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    border-radius: 4px;
+  }
+  .chip strong { color: var(--accent); }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .view-switch {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .view-switch button {
+    cursor: pointer;
+    background: var(--panel);
+    border: none;
+    color: var(--muted);
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--sans);
+  }
+
+  .view-switch button.active {
+    background: var(--accent);
+    color: #06101d;
+  }
+
+  .brand-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .brand-btn {
+    cursor: pointer;
+    background: #060b14;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--sans);
+    transition: all 0.15s ease;
+  }
+  .brand-btn.active {
+    background: var(--accent-2);
+    color: #06101d;
+    border-color: var(--accent-2);
+  }
+
+  .model-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    cursor: pointer;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 11px 15px;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 15px;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn .yr {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab-btn.active.qv {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: var(--qv-red);
+  }
+  .tab-btn.active.peugeot {
+    background: rgba(96, 165, 250, 0.18);
+    border-color: var(--peugeot-blue);
+  }
+  .tab-btn.active.jeep {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: var(--jeep-green);
+  }
+
+  .panel-section { display: none; }
+  .panel-section.active { display: block; }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .card-sub {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .blueprint-wrap {
+    background: #060b14;
+    border: 1px solid #162a47;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  svg { width: 100%; height: auto; display: block; }
+
+  .hotspot { cursor: pointer; }
+  .hotspot circle.pulse {
+    fill: rgba(56, 189, 248, 0.2);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .hotspot circle.core { fill: var(--accent); }
+  .hotspot:hover circle.pulse, .hotspot.selected circle.pulse {
+    fill: rgba(245, 158, 11, 0.3);
+    stroke: var(--accent-2);
+  }
+  .hotspot:hover circle.core, .hotspot.selected circle.core {
+    fill: var(--accent-2);
+  }
+
+  .dim-line { stroke: #4b7bb5; stroke-width: 1.2; stroke-dasharray: 4,3; }
+  .dim-text { fill: #bfdbfe; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 600; }
+
+  .inspector-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent-2);
+    border-radius: 6px;
+    padding: 16px 18px;
+    min-height: 92px;
+  }
+
+  .inspector-box .label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent-2);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .inspector-box .val {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .inspector-box .desc {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .tire-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .tire-card {
+    background: #060b14;
+    border: 1px solid #162a47;
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .tire-pos {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .tire-size {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin: 6px 0 4px;
+  }
+
+  .tire-rim {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .tire-svg-ring {
+    width: 96px;
+    height: 96px;
+    margin: 8px auto 4px;
+  }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 12px;
+    background: rgba(17, 32, 56, 0.65);
+    border: 1px solid rgba(32, 62, 102, 0.8);
+    border-radius: 4px;
+    font-size: 15px;
+  }
+
+  .spec-row .k { color: var(--muted); white-space: nowrap; }
+  .spec-row .v { font-family: var(--mono); text-align: right; color: var(--text); }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+
+  .filter-btn {
+    cursor: pointer;
+    background: #060b14;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: var(--sans);
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #06101d;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .toggle-diff {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+  .toggle-diff input { width: 18px; height: 18px; cursor: pointer; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+
+  table.matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 2900px;
+  }
+
+  table.matrix-table th, table.matrix-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid rgba(32, 62, 102, 0.45);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  table.matrix-table th {
+    background: #060b14;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 14px;
+    position: sticky;
+    top: 0;
+  }
+
+  table.matrix-table th .sub-yr {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  table.matrix-table tr.is-diff td.item-col {
+    border-left: 4px solid var(--accent-2);
+  }
+  table.matrix-table tr.is-diff td {
+    background: var(--diff-bg);
+  }
+
+  .diff-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent-2);
+    border: 1px solid rgba(245, 158, 11, 0.6);
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 5px;
+  }
+
+  .brand-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-bottom: 3px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+  }
+  .brand-pill.peugeot {
+    background: rgba(96, 165, 250, 0.18);
+    color: #93c5fd;
+  }
+  .brand-pill.jeep {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+  }
+
+  .compare-selectors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 8px;
+  }
+
+  select {
+    background: #060b14;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-family: var(--sans);
+    font-size: 15px;
+  }
+
+  .note {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <div class="kicker">STELLANTIS TAIWAN // MULTI-BRAND SPEC BLUEPRINT v7</div>
+      <h1>台灣總代理全車系規格與差異查詢藍圖（24車型・3品牌）</h1>
+      <p>整合 Alfa Romeo（9款）、PEUGEOT（11款）與 Jeep Wrangler（4款：一般版＋85th &amp; Whitecap 特仕）官方規配資料</p>
+    </div>
+    <div class="badge-row">
+      <span class="chip"><strong>3</strong> 品牌</span>
+      <span class="chip"><strong>24</strong> 車型等級</span>
+      <span class="chip"><strong>25</strong> 核心欄位</span>
+    </div>
+  </header>
+
+  <div class="top-bar">
+    <div class="view-switch">
+      <button id="btnBlueprint" class="active">藍圖檢視（分品牌）</button>
+      <button id="btnMatrix">全系列差異總表（跨品牌）</button>
+      <button id="btnCompare">兩車並排比較（跨品牌）</button>
+    </div>
+    <div class="chip">對比模式皆支援 <strong>Alfa Romeo × PEUGEOT × Jeep</strong> 全系列跨品牌比較</div>
+  </div>
+
+  <!-- 1. Blueprint View -->
+  <div id="blueprintPanel" class="panel-section active">
+    <div class="brand-bar" id="brandBar">
+      <button class="brand-btn active" data-brand="ALL">全部品牌 (24)</button>
+      <button class="brand-btn" data-brand="Alfa Romeo">Alfa Romeo (9)</button>
+      <button class="brand-btn" data-brand="PEUGEOT">PEUGEOT (11)</button>
+      <button class="brand-btn" data-brand="Jeep">Jeep (4)</button>
+    </div>
+
+    <div class="model-tabs" id="modelTabs"></div>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">BLUEPRINT // 側視尺碼與底盤熱點圖</span>
+          <span class="card-sub" id="bpTag">-</span>
+        </div>
+        <div class="blueprint-wrap">
+          <svg id="carSvg" viewBox="0 0 640 250" aria-label="車身藍圖"></svg>
+        </div>
+        <div class="inspector-box">
+          <div class="label" id="insLabel">HOTSPOT // 選擇圖面節點</div>
+          <div class="val" id="insVal">點擊藍圖圓點查看細節</div>
+          <div class="desc" id="insDesc">涵蓋輪胎尺寸、輪圈 J 值、輪距、卡鉗塗裝、懸吊、差速器與內裝特色。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">WHEELS &amp; SPEC // 輪胎與核心數據</span>
+          <span class="card-sub" id="specSub">-</span>
+        </div>
+        <div class="tire-pair">
+          <div class="tire-card">
+            <div class="tire-pos">FRONT / 前輪</div>
+            <svg class="tire-svg-ring" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" fill="#0c1626" stroke="#38bdf8" stroke-width="5"/>
+              <circle cx="50" cy="50" r="30" fill="#060b14" stroke="#7dd3fc" stroke-width="2"/>
+              <circle cx="50" cy="50" r="6" fill="#38bdf8"/>
+              <g stroke="#38bdf8" stroke-width="2">
+                <line x1="50" y1="20" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="80"/>
+                <line x1="20" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="80" y2="50"/>
+              </g>
+            </svg>
+            <div class="tire-size" id="frontTire">-</div>
+            <div class="tire-rim" id="frontRim">-</div>
+          </div>
+          <div class="tire-card">
+            <div class="tire-pos">REAR / 後輪</div>
+            <svg class="tire-svg-ring" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" fill="#0c1626" stroke="#f59e0b" stroke-width="5"/>
+              <circle cx="50" cy="50" r="30" fill="#060b14" stroke="#fcd34d" stroke-width="2"/>
+              <circle cx="50" cy="50" r="6" fill="#f59e0b"/>
+              <g stroke="#f59e0b" stroke-width="2">
+                <line x1="50" y1="20" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="80"/>
+                <line x1="20" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="80" y2="50"/>
+              </g>
+            </svg>
+            <div class="tire-size" id="rearTire">-</div>
+            <div class="tire-rim" id="rearRim">-</div>
+          </div>
+        </div>
+        <div class="spec-list" id="specList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Full Matrix View -->
+  <div id="matrixPanel" class="panel-section">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-cat="all">全部項目</button>
+      <button class="filter-btn" data-cat="chassis">輪胎與底盤</button>
+      <button class="filter-btn" data-cat="power">動力與尺碼</button>
+      <button class="filter-btn" data-cat="trim">外觀與內裝</button>
+      <button class="filter-btn" data-cat="audio">音響與油耗</button>
+      <label class="toggle-diff">
+        <input type="checkbox" id="onlyDiffMatrix">
+        只看有差異項目
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table class="matrix-table">
+        <thead id="matrixHead"></thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. Pairwise Compare View -->
+  <div id="comparePanel" class="panel-section">
+    <div class="compare-selectors">
+      <label for="cmpA" style="font-weight:700;">車型 A：</label>
+      <select id="cmpA"></select>
+      <label for="cmpB" style="font-weight:700; margin-left:8px;">車型 B：</label>
+      <select id="cmpB"></select>
+      <label class="toggle-diff">
+        <input type="checkbox" id="onlyDiffPair">
+        只看兩車不同處
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table class="matrix-table" style="min-width:760px;">
+        <thead>
+          <tr>
+            <th style="width:24%;">比較項目</th>
+            <th id="thA" style="width:38%;">車型 A</th>
+            <th id="thB" style="width:38%;">車型 B</th>
+          </tr>
+        </thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note">
+    資料來源：台灣總代理寶嘉聯合官方型錄／規配 PDF（Alfa Romeo Giulia / Stelvio / Junior、PEUGEOT 2008 / 3008 / 408 / 5008 HYBRID、Jeep Wrangler 一般版及 85th &amp; Whitecap 特仕版）。實車配備與選配請依交車現場為準。
+  </div>
+</div>
+
+<script>
+const MODELS = [
+  {
+    id: "g_sprint", brand: "Alfa Romeo", body: "sedan", name: "Giulia Sprint", year: "2025-09", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.2 秒 / 240 km/h",
+    drive: "Q4 全輪驅動", lengthVal: "4,650", heightVal: "1,438", dims: "4,650 × 1,860 × 1,438 mm",
+    wheelbase: "2,820 mm", track: "前 1,556 / 後 1,629 mm", trunk: "480 L", weight: "1,623 kg",
+    frontTire: "225/45 R18", rearTire: "225/45 R18", frontRim: "8J × 18 10輻渦輪", rearRim: "8J × 18 10輻渦輪",
+    tirePack: "失壓續跑胎 (RFT) / 前後同配",
+    suspension: "Alfa™ Link 雙A臂/多連桿（無 SDC）", diff: "開放式差速器",
+    brake: "Brembo 前對四 / 後單向單活塞", caliper: "霧銀色烤漆 / 黑字",
+    dna: "d、n、a 模式", steeringRatio: "11.9:1",
+    exterior: "黑高光後視鏡、標配無天窗/無深色玻璃",
+    interior: "鋁質格紋飾板、標準黑真皮方向盤",
+    audio: "標準音響 8 支", fuel: "11.9 km/L (4級) / 年 1,261 L"
+  },
+  {
+    id: "g_intensa", brand: "Alfa Romeo", body: "sedan", name: "Giulia Intensa", year: "2025-09", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.2 秒 / 240 km/h",
+    drive: "Q4 全輪驅動", lengthVal: "4,650", heightVal: "1,438", dims: "4,650 × 1,860 × 1,438 mm",
+    wheelbase: "2,820 mm", track: "前 1,556 / 後 1,629 mm", trunk: "480 L", weight: "1,688 kg",
+    frontTire: "225/40 R19", rearTire: "255/35 R19", frontRim: "8J × 19 琉金五環", rearRim: "9J × 19 琉金五環",
+    tirePack: "失壓續跑胎 (RFT) / 前後配",
+    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
+    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤黑色烤漆 / 金字",
+    dna: "d、n、a 模式", steeringRatio: "11.9:1",
+    exterior: "義大利旗標後視鏡、全景天窗、黑窗框、深色尾管",
+    interior: "鋁質格紋飾板、INTENSA 雙色針織內裝與刺繡扶手",
+    audio: "harman/kardon® 14 支 (900W)", fuel: "11.6 km/L (4級) / 年 1,293 L"
+  },
+  {
+    id: "g_estrema", brand: "Alfa Romeo", body: "sedan", name: "Giulia Estrema", year: "2026-11", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.2 秒 / 240 km/h",
+    drive: "Q4 全輪驅動", lengthVal: "4,650", heightVal: "1,438", dims: "4,650 × 1,860 × 1,438 mm",
+    wheelbase: "2,820 mm", track: "前 1,556 / 後 1,629 mm", trunk: "480 L", weight: "1,690 kg",
+    frontTire: "225/40 R19", rearTire: "255/35 R19", frontRim: "8J × 19 五環黑化", rearRim: "9J × 19 五環黑化",
+    tirePack: "失壓續跑胎 (RFT) / 前後配",
+    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
+    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤紅色烤漆 / 白字",
+    dna: "d、n、a 模式", steeringRatio: "11.9:1",
+    exterior: "Estrema 葉子板銘牌、全景天窗、黑窗框、深色尾管",
+    interior: "3D 碳纖維格紋飾板、義緻競技紅皮革縫線",
+    audio: "harman/kardon® 14 支 (900W)", fuel: "11.9 km/L (4級) / 年 1,216 L"
+  },
+  {
+    id: "g_qv", brand: "Alfa Romeo", body: "sedan", name: "Giulia QV", year: "2025-09", isQV: true,
+    engine: "2.9L V6 雙渦輪 (2,891 c.c.)", power: "520 hp / 600 Nm", accel: "3.9 秒 / 308 km/h",
+    drive: "Q2 後輪驅動", lengthVal: "4,639", heightVal: "1,433", dims: "4,639 × 1,874 × 1,433 mm",
+    wheelbase: "2,820 mm", track: "前 1,553 / 後 1,609 mm", trunk: "480 L", weight: "1,726 kg",
+    frontTire: "245/35 ZR19", rearTire: "285/30 ZR19", frontRim: "8.5J × 19 黑魂五環", rearRim: "10J × 19 黑魂五環",
+    tirePack: "Tire Kit 補胎劑 / 超寬前後配",
+    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "機械式限滑後差速器",
+    brake: "Brembo 前對六 / 後對四+獨立手煞", caliper: "高光澤紅色烤漆 / 白字",
+    dna: "d、n、a、RACE 模式", steeringRatio: "11.9:1",
+    exterior: "碳纖維引擎蓋/車頂/側裙/主動分流器、雙邊四出",
+    interior: "3D 碳纖維飾板、麂皮方向盤含四葉草徽飾",
+    audio: "harman/kardon® 14 支 (900W)", fuel: "10.0 km/L (5級) / 年 1,500 L"
+  },
+  {
+    id: "s_sprint", brand: "Alfa Romeo", body: "suv", name: "Stelvio Sprint", year: "2025-09", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.7 秒 / 230 km/h",
+    drive: "Q4 全輪驅動", lengthVal: "4,686", heightVal: "1,654", dims: "4,686 × 1,903 × 1,654 mm",
+    wheelbase: "2,818 mm", track: "前 1,627 / 後 1,649 mm", trunk: "525~1,600 L", weight: "1,770 kg",
+    frontTire: "235/55 R19", rearTire: "235/55 R19", frontRim: "8J × 19 五環競化", rearRim: "8J × 19 五環競化",
+    tirePack: "Tire Kit 補胎劑 / 前後同配",
+    suspension: "Alfa™ Link 雙A臂/多連桿（無 SDC）", diff: "開放式差速器",
+    brake: "Brembo 前對四 / 後單向單活塞", caliper: "霧銀色烤漆 / 黑字",
+    dna: "d、n、a 模式", steeringRatio: "12.0:1",
+    exterior: "VOLCANO 黑外觀套件、腳踢電尾門",
+    interior: "鋁質格紋飾板、標準黑真皮方向盤",
+    audio: "標準音響 8 支", fuel: "10.6 km/L (5級) / 年 1,415 L"
+  },
+  {
+    id: "s_intensa", brand: "Alfa Romeo", body: "suv", name: "Stelvio Intensa", year: "2025-09", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.7 秒 / 230 km/h",
+    drive: "Q4 全輪驅動", lengthVal: "4,686", heightVal: "1,654", dims: "4,686 × 1,903 × 1,654 mm",
+    wheelbase: "2,818 mm", track: "前 1,627 / 後 1,649 mm", trunk: "525~1,600 L", weight: "1,815 kg",
+    frontTire: "255/45 R20", rearTire: "255/45 R20", frontRim: "8.5J × 20 琉金五環", rearRim: "8.5J × 20 琉金五環",
+    tirePack: "Tire Kit 補胎劑 / 前後同配",
+    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
+    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤黑色烤漆 / 金字",
+    dna: "d、n、a 模式", steeringRatio: "12.0:1",
+    exterior: "義大利旗標後視鏡、全景天窗、黑窗框、深色尾管",
+    interior: "鋁質格紋飾板、INTENSA 雙色針織內裝與刺繡扶手",
+    audio: "harman/kardon® 14 支 (900W)", fuel: "11.4 km/L (5級) / 年 1,316 L"
+  },
+  {
+    id: "s_estrema", brand: "Alfa Romeo", body: "suv", name: "Stelvio Estrema", year: "2026-11", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.7 秒 / 230 km/h",
+    drive: "Q4 全輪驅動", lengthVal: "4,686", heightVal: "1,670", dims: "4,686 × 1,903 × 1,670 mm",
+    wheelbase: "2,818 mm", track: "前 1,627 / 後 1,674 mm", trunk: "525~1,600 L", weight: "1,835 kg",
+    frontTire: "255/40 R21", rearTire: "255/40 R21", frontRim: "8.5J × 21 熾黑五環", rearRim: "8.5J × 21 熾黑五環",
+    tirePack: "Tire Kit 補胎劑 / 前後同配",
+    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
+    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤紅色烤漆 / 白字",
+    dna: "d、n、a 模式", steeringRatio: "12.0:1",
+    exterior: "Estrema 葉子板銘牌、VOLCANO 黑外觀套件、全景天窗、深色尾管",
+    interior: "3D 碳纖維格紋飾板、義緻競技紅皮革縫線",
+    audio: "harman/kardon® 14 支 (900W)", fuel: "10.6 km/L (5級) / 年 1,415 L"
+  },
+  {
+    id: "j_ibrida", brand: "Alfa Romeo", body: "cuv", name: "Junior Ibrida", year: "2026-04", isQV: false,
+    engine: "1.2L L3 渦輪 + 48V P2 Hybrid", power: "綜效 145 PS (e-DCS6)", accel: "8.9 秒 / 200 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,173", heightVal: "1,539", dims: "4,173 × 1,781 × 1,539 mm",
+    wheelbase: "2,557 mm", track: "前 1,535 / 後 1,541 mm", trunk: "415~1,280 L", weight: "1,355 kg",
+    frontTire: "215/55 R18", rearTire: "215/55 R18", frontRim: "18吋五環鑽切鋁圈", rearRim: "18吋五環鑽切鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣 / 後扭力樑（半拖曳臂）", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "d、n、a 模式", steeringRatio: "15.8:1",
+    exterior: "Scudetto 經典蛇紋水箱護罩、Coda Tronca 截尾、腳踢電尾門",
+    interior: "黑曜壓紋飾板、黑紅混織皮革座椅（駕駛8向電調+按摩）",
+    audio: "標準音響 6 支 / 10.1吋螢幕", fuel: "21.2 km/L (1級 NEDC)"
+  },
+  {
+    id: "j_elettrica", brand: "Alfa Romeo", body: "cuv", name: "Junior Elettrica 280", year: "2026-04", isQV: false,
+    engine: "純電馬達 (280 Veloce)", power: "280 PS / 343 Nm", accel: "極速 200 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,173", heightVal: "約 1,514 (降25mm)", dims: "4,173 × 1,781 × ~1,514 mm",
+    wheelbase: "2,557 mm", track: "前 1,535 mm (後依實車)", trunk: "400~1,265 L", weight: "依實車規配為準",
+    frontTire: "225/40 R20", rearTire: "225/40 R20", frontRim: "20吋四葉競化鋁圈", rearRim: "20吋四葉競化鋁圈",
+    tirePack: "Tire Kit 補胎劑 / 前後同配",
+    suspension: "運動化底盤（降25mm）+ 運動化防傾桿", diff: "Torsen® 機械式限滑前差速器",
+    brake: "固定式對向四活塞 + 382mm 碟盤", caliper: "紅色烤漆 / 白字",
+    dna: "d、n、a 模式", steeringRatio: "14.6:1",
+    exterior: "Scudetto 盾型進化蛇紋水箱護罩、Coda Tronca 截尾、腳踢電尾門",
+    interior: "專屬黑魂飾板、Sabelt® Corsa 麂皮賽車桶椅、麂皮方向盤",
+    audio: "10.1吋螢幕 + 10.25吋數位儀錶", fuel: "純電（電池 8 年 16 萬公里保固）"
+  },
+  {
+    id: "p_2008_gt", brand: "PEUGEOT", body: "cuv", name: "2008 HYBRID GT PACK", year: "2026-04", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "8.3 秒 / 206 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,300", heightVal: "1,565", dims: "4,300 × 1,770 × 1,565 mm",
+    wheelbase: "2,605 mm", track: "前 1,545 / 後 1,545 mm", trunk: "434~1,467 L", weight: "1,340 kg",
+    frontTire: "215/55 R18", rearTire: "215/55 R18", frontRim: "18吋黑銀雙采鋁圈", rearRim: "18吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.4 m）",
+    exterior: "FULL LED 頭燈、3D 鬃毛水箱罩、黑化車頂架與車頂",
+    interior: "3D QUARTZ 儀錶、黑頂篷、麂皮雙材質跑車座椅(8向電調+按摩)",
+    audio: "10吋HD觸控螢幕 / i-CONNECT", fuel: "21.50 km/L (1級) / 年 698 L"
+  },
+  {
+    id: "p_2008_cielo", brand: "PEUGEOT", body: "cuv", name: "2008 GT PACK CIELO", year: "2026-04", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "8.3 秒 / 206 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,300", heightVal: "1,565", dims: "4,300 × 1,770 × 1,565 mm",
+    wheelbase: "2,605 mm", track: "前 1,545 / 後 1,545 mm", trunk: "434~1,467 L", weight: "1,340 kg",
+    frontTire: "215/55 R18", rearTire: "215/55 R18", frontRim: "18吋黑銀雙采鋁圈", rearRim: "18吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.4 m）",
+    exterior: "同 GT PACK + CIELO 全景可開啟式玻璃車頂",
+    interior: "3D QUARTZ 儀錶、黑頂篷、麂皮雙材質跑車座椅(8向電調+按摩)",
+    audio: "10吋HD觸控螢幕 / i-CONNECT", fuel: "21.50 km/L (1級) / 年 698 L"
+  },
+  {
+    id: "p_3008_allure", brand: "PEUGEOT", body: "suv", name: "3008 HYBRID ALLURE", year: "2026-07", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 201 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,542", heightVal: "1,666", dims: "4,542 × 1,895 × 1,666 mm",
+    wheelbase: "2,730 mm", track: "前 1,616 / 後 1,618 mm", trunk: "588~1,663 L", weight: "1,658 kg",
+    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.3 m）",
+    exterior: "ECO LED 頭燈、獅爪 LED 尾燈、腳踢電尾門",
+    interior: "雙10吋數位儀錶、皮革/織布雙材質跑車座椅",
+    audio: "高傳真音響 6 支 / DSP", fuel: "20.20 km/L (2級) / 年 743 L"
+  },
+  {
+    id: "p_3008_gt_cielo", brand: "PEUGEOT", body: "suv", name: "3008 GT CIELO", year: "2026-07", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 201 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,542", heightVal: "1,666", dims: "4,542 × 1,895 × 1,666 mm",
+    wheelbase: "2,730 mm", track: "前 1,616 / 後 1,618 mm", trunk: "588~1,663 L", weight: "1,658 kg",
+    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.3 m）",
+    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗",
+    interior: "21吋全景曲面螢幕、i-TOGGLES、麂皮/皮革/織布三材質座椅",
+    audio: "高傳真音響 6 支 / TOMTOM 導航", fuel: "20.20 km/L (2級) / 年 743 L"
+  },
+  {
+    id: "p_3008_gt_nappa", brand: "PEUGEOT", body: "suv", name: "3008 GT NAPPA CIELO", year: "2026-07", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 201 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,542", heightVal: "1,666", dims: "4,542 × 1,895 × 1,666 mm",
+    wheelbase: "2,730 mm", track: "前 1,616 / 後 1,618 mm", trunk: "588~1,663 L", weight: "1,658 kg",
+    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.3 m）",
+    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗",
+    interior: "21吋全景螢幕、NAPPA 皮椅、AGR 雙前座14向電調/通風/加熱/按摩",
+    audio: "高傳真音響 6 支 / TOMTOM 導航", fuel: "20.20 km/L (2級) / 年 743 L"
+  },
+  {
+    id: "p_408_allure", brand: "PEUGEOT", body: "fastback", name: "408 HYBRID ALLURE", year: "2026-09", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "9.4 秒 / 205 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,687", heightVal: "1,485", dims: "4,687 × 1,848 × 1,485 mm",
+    wheelbase: "2,787 mm", track: "前 1,597 / 後 1,601 mm", trunk: "536~1,611 L", weight: "1,472 kg",
+    frontTire: "215/65 R17", rearTire: "215/65 R17", frontRim: "17吋槍灰鋁合金輪圈", rearRim: "17吋槍灰鋁合金輪圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.60 m）",
+    exterior: "LED 頭燈、3D 立體幾何水箱罩、貫穿式尾燈、獅耳尾翼",
+    interior: "淺灰頂篷、10吋數位儀錶、半皮布跑車座椅",
+    audio: "高傳真音響 6 支 / 10吋螢幕", fuel: "21.00 km/L (1級) / 年 714 L"
+  },
+  {
+    id: "p_408_gt", brand: "PEUGEOT", body: "fastback", name: "408 HYBRID GT", year: "2026-09", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "9.4 秒 / 205 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,687", heightVal: "1,485", dims: "4,687 × 1,848 × 1,485 mm",
+    wheelbase: "2,787 mm", track: "前 1,597 / 後 1,601 mm", trunk: "536~1,611 L", weight: "約 1,472+ kg",
+    frontTire: "205/55 R19", rearTire: "205/55 R19", frontRim: "19吋黑銀雙采鑽切圈", rearRim: "19吋黑銀雙采鑽切圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.60 m）",
+    exterior: "MATRIX LED 2.0、發光盾形獅徽、電尾門、GT 銘牌",
+    interior: "黑頂篷、3D 儀錶、i-TOGGLES、AGR 12向電調按摩座椅",
+    audio: "高傳真音響 6 支 / 10吋螢幕", fuel: "21.00 km/L (1級) / 年 714 L"
+  },
+  {
+    id: "p_408_gt_focal", brand: "PEUGEOT", body: "fastback", name: "408 HYBRID GT FOCAL", year: "2026-09", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "9.4 秒 / 205 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,687", heightVal: "1,485", dims: "4,687 × 1,848 × 1,485 mm",
+    wheelbase: "2,787 mm", track: "前 1,597 / 後 1,601 mm", trunk: "508~1,583 L", weight: "1,527 kg",
+    frontTire: "205/55 R19", rearTire: "205/55 R19", frontRim: "19吋黑銀雙采鑽切圈", rearRim: "19吋黑銀雙采鑽切圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.60 m）",
+    exterior: "MATRIX LED 2.0、發光盾形獅徽、電尾門（可加選 CIELO 天窗 $50,000）",
+    interior: "黑頂篷、3D 儀錶、i-TOGGLES、AGR 12向電調按摩座椅",
+    audio: "FOCAL® Hi-Fi 10 支頂級音響", fuel: "21.00 km/L (1級) / 年 714 L"
+  },
+  {
+    id: "p_5008_allure", brand: "PEUGEOT", body: "suv7", name: "5008 HYBRID ALLURE (7座)", year: "2026-04", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 198 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,791", heightVal: "1,731", dims: "4,791 × 1,895 × 1,731 mm",
+    wheelbase: "2,894 mm", track: "前 1,616 / 後 1,618 mm", trunk: "348/916/2,232 L", weight: "1,768 kg",
+    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.6 m）",
+    exterior: "ECO LED 頭燈、縱向車頂架、腳踢電尾門",
+    interior: "雙10吋儀錶、三區恆溫、2+3+2 七人座、皮布雙材質椅",
+    audio: "高傳真音響 6 支 / DSP", fuel: "20.00 km/L (2級) / 年 750 L"
+  },
+  {
+    id: "p_5008_gt_cielo", brand: "PEUGEOT", body: "suv7", name: "5008 GT CIELO (7座)", year: "2026-04", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 198 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,791", heightVal: "1,731", dims: "4,791 × 1,895 × 1,731 mm",
+    wheelbase: "2,894 mm", track: "前 1,616 / 後 1,618 mm", trunk: "348/916/2,232 L", weight: "1,768 kg",
+    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.6 m）",
+    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗、遮陽簾",
+    interior: "21吋全景螢幕、i-TOGGLES、三區恆溫、麂皮三材質7人座椅",
+    audio: "高傳真音響 6 支 / DSP", fuel: "20.00 km/L (2級) / 年 750 L"
+  },
+  {
+    id: "p_5008_gt_nappa", brand: "PEUGEOT", body: "suv7", name: "5008 GT NAPPA CIELO (7座)", year: "2026-04", isQV: false,
+    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 198 km/h",
+    drive: "前輪驅動 (FWD)", lengthVal: "4,791", heightVal: "1,731", dims: "4,791 × 1,895 × 1,731 mm",
+    wheelbase: "2,894 mm", track: "前 1,616 / 後 1,618 mm", trunk: "348/916/2,232 L", weight: "1,768 kg",
+    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
+    tirePack: "前後同配",
+    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
+    brake: "四輪碟煞", caliper: "標準卡鉗",
+    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.6 m）",
+    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗、遮陽簾",
+    interior: "21吋全景螢幕、NAPPA 皮椅、AGR 雙前座14向電調/通風/加熱/按摩",
+    audio: "高傳真音響 6 支 / DSP", fuel: "20.00 km/L (2級) / 年 750 L"
+  },
+  {
+    id: "jp_sahara", brand: "Jeep", body: "offroad", name: "Wrangler Sahara", year: "2025-12", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
+    drive: "4WD Selec-Trac (2.72:1)", lengthVal: "4,882", heightVal: "1,848", dims: "4,882 × 1,894 × 1,848 mm",
+    wheelbase: "3,008 mm", track: "前 1,598 / 後 1,598 mm", trunk: "533~2,050 L", weight: "2,060 kg",
+    frontTire: "255/70 R18", rearTire: "255/70 R18", frontRim: "7.5J × 18 岩石灰銀切削", rearRim: "7.5J × 18 岩石灰銀切削",
+    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
+    suspension: "剛性軸+圈狀彈簧（Dana M186/M220）", diff: "Trac-Lok 限滑後差速器",
+    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
+    dna: "2H / 4H Auto / 4H PT / N / 4L", steeringRatio: "電子液壓（半徑 6.14 m）",
+    exterior: "鉑銀七槽水箱罩、同色輪拱、消光黑硬頂、Gorilla 玻璃",
+    interior: "McKinley 皮革座椅(12向電調)、沙漠黃縫線、12.3吋螢幕",
+    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.6 km/L (4級) / 年 1,415 L"
+  },
+  {
+    id: "jp_sahara_wc", brand: "Jeep", body: "offroad", name: "Sahara Whitecap (特仕)", year: "2026-11", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
+    drive: "4WD Selec-Trac (2.72:1)", lengthVal: "4,882", heightVal: "1,950", dims: "4,882 × 1,894 × 1,950 mm",
+    wheelbase: "3,008 mm", track: "前 1,598 / 後 1,598 mm", trunk: "533~2,050 L", weight: "2,060 kg",
+    frontTire: "255/70 R18", rearTire: "255/70 R18", frontRim: "7.5J × 18 岩石灰銀切削", rearRim: "7.5J × 18 岩石灰銀切削",
+    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
+    suspension: "剛性軸+圈狀彈簧（Dana M186/M220）", diff: "Trac-Lok 限滑後差速器",
+    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
+    dna: "2H / 4H Auto / 4H PT / N / 4L", steeringRatio: "電子液壓（半徑 6.14 m）",
+    exterior: "白框鉑銀水箱罩、白色三片式硬頂、1941白飾貼、YAKIMA車頂架",
+    interior: "McKinley 皮革座椅(12向電調)、12.3吋螢幕、V2L 150W",
+    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.6 km/L (4級) / 年 1,415 L"
+  },
+  {
+    id: "jp_rubicon", brand: "Jeep", body: "offroad", name: "Wrangler Rubicon", year: "2025-12", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
+    drive: "4WD Rock-Trac (4:1)", lengthVal: "4,882", heightVal: "1,848", dims: "4,882 × 1,931 × 1,848 mm",
+    wheelbase: "3,008 mm", track: "前 1,636 / 後 1,636 mm", trunk: "533~2,050 L", weight: "2,124 kg",
+    frontTire: "255/75 R17", rearTire: "255/75 R17", frontRim: "7.5J × 17 鍛岩黑銀切削", rearRim: "7.5J × 17 鍛岩黑銀切削",
+    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
+    suspension: "剛性軸+電子可斷開前防傾桿（Dana M210/M220 HD）", diff: "Tru-Lok® 前後電子鎖定差速器",
+    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
+    dna: "2H / 4H Auto / 4H PT / N / 4L + OFF-ROAD+", steeringRatio: "電子液壓（半徑 6.14 m）",
+    exterior: "剽悍灰水箱罩、消光黑輪拱與硬頂、離地252mm/涉水762mm",
+    interior: "Nappa 皮革座椅(12向電調)、熔岩紅縫線、7吋數位儀錶",
+    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.1 km/L (5級) / 年 1,485 L"
+  },
+  {
+    id: "jp_rubicon_85", brand: "Jeep", body: "offroad", name: "Rubicon 85th (特仕)", year: "2026-11", isQV: false,
+    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
+    drive: "4WD Rock-Trac (4:1)", lengthVal: "4,882", heightVal: "1,848", dims: "4,882 × 1,931 × 1,848 mm",
+    wheelbase: "3,008 mm", track: "前 1,636 / 後 1,636 mm", trunk: "533~2,050 L", weight: "2,124 kg",
+    frontTire: "255/75 R17", rearTire: "255/75 R17", frontRim: "7.5J × 17 專屬氧霧灰", rearRim: "7.5J × 17 專屬氧霧灰",
+    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
+    suspension: "剛性軸+電子可斷開前防傾桿（Dana M210/M220 HD）", diff: "Tru-Lok® 前後電子鎖定差速器",
+    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
+    dna: "2H / 4H Auto / 4H PT / N / 4L + OFF-ROAD+", steeringRatio: "電子液壓（半徑 6.14 m）",
+    exterior: "85th銅字徽飾、古銅金拖曳鉤、龍舌蘭藍飾貼、氧霧灰圈",
+    interior: "Heritage 復古格紋皮布雙材質椅、馬雅金縫線、Berber 踏墊、AUX 4組",
+    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.1 km/L (5級) / 年 1,485 L"
+  }
+];
+
+const FIELDS = [
+  { key: "brand", label: "品牌", cat: "power" },
+  { key: "frontTire", label: "前輪胎尺寸", cat: "chassis" },
+  { key: "rearTire", label: "後輪胎尺寸", cat: "chassis" },
+  { key: "frontRim", label: "前輪圈規格", cat: "chassis" },
+  { key: "rearRim", label: "後輪圈規格", cat: "chassis" },
+  { key: "tirePack", label: "輪胎配置與備胎", cat: "chassis" },
+  { key: "suspension", label: "懸吊系統", cat: "chassis" },
+  { key: "diff", label: "限滑 / 鎖定差速器", cat: "chassis" },
+  { key: "brake", label: "煞車卡鉗型式", cat: "chassis" },
+  { key: "caliper", label: "卡鉗塗裝式樣", cat: "chassis" },
+  { key: "steeringRatio", label: "轉向齒比 / 半徑", cat: "chassis" },
+  { key: "dna", label: "駕駛 / 四驅模式", cat: "chassis" },
+  { key: "engine", label: "引擎 / 動力型式", cat: "power" },
+  { key: "power", label: "最大輸出", cat: "power" },
+  { key: "accel", label: "0-100 / 極速", cat: "power" },
+  { key: "drive", label: "驅動方式", cat: "power" },
+  { key: "dims", label: "車長 × 寬 × 高", cat: "power" },
+  { key: "wheelbase", label: "軸距", cat: "power" },
+  { key: "track", label: "前 / 後輪距", cat: "power" },
+  { key: "trunk", label: "行李廂容積", cat: "power" },
+  { key: "weight", label: "空車重", cat: "power" },
+  { key: "exterior", label: "外觀重點差異", cat: "trim" },
+  { key: "interior", label: "內裝重點差異", cat: "trim" },
+  { key: "audio", label: "音響 / 螢幕系統", cat: "audio" },
+  { key: "fuel", label: "油耗 / 能耗與保固", cat: "audio" }
+];
+
+let activeCat = "all";
+let activeBrand = "ALL";
+let currentModelId = "jp_rubicon_85";
+
+function init() {
+  const cmpA = document.getElementById("cmpA");
+  const cmpB = document.getElementById("cmpB");
+
+  MODELS.forEach(m => {
+    const label = `[${m.brand}] ${m.name} (${m.year})`;
+    cmpA.add(new Option(label, m.id));
+    cmpB.add(new Option(label, m.id));
+  });
+
+  cmpA.value = "jp_sahara_wc";
+  cmpB.value = "jp_rubicon_85";
+  cmpA.onchange = renderCompare;
+  cmpB.onchange = renderCompare;
+  document.getElementById("onlyDiffPair").onchange = renderCompare;
+  document.getElementById("onlyDiffMatrix").onchange = renderMatrix;
+
+  document.getElementById("btnBlueprint").onclick = () => switchPanel("blueprint");
+  document.getElementById("btnMatrix").onclick = () => switchPanel("matrix");
+  document.getElementById("btnCompare").onclick = () => switchPanel("compare");
+
+  document.querySelectorAll(".brand-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".brand-btn").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      activeBrand = btn.dataset.brand;
+      renderTabs();
+      const first = MODELS.find(m => activeBrand === "ALL" || m.brand === activeBrand);
+      if (first) selectModel(first.id);
+    };
+  });
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderMatrix();
+    };
+  });
+
+  renderTabs();
+  selectModel(currentModelId);
+  renderMatrix();
+  renderCompare();
+}
+
+function renderTabs() {
+  const tabs = document.getElementById("modelTabs");
+  tabs.innerHTML = "";
+  MODELS.filter(m => activeBrand === "ALL" || m.brand === activeBrand).forEach(m => {
+    const b = document.createElement("button");
+    const extraClass = m.isQV ? " qv" : (m.brand === "PEUGEOT" ? " peugeot" : (m.brand === "Jeep" ? " jeep" : ""));
+    b.className = "tab-btn" + extraClass;
+    b.dataset.id = m.id;
+    b.innerHTML = `<span class="yr">${m.brand} · ${m.year}</span><strong>${m.name}</strong>`;
+    b.onclick = () => selectModel(m.id);
+    tabs.appendChild(b);
+  });
+}
+
+function switchPanel(name) {
+  document.getElementById("btnBlueprint").classList.toggle("active", name === "blueprint");
+  document.getElementById("btnMatrix").classList.toggle("active", name === "matrix");
+  document.getElementById("btnCompare").classList.toggle("active", name === "compare");
+  document.getElementById("blueprintPanel").classList.toggle("active", name === "blueprint");
+  document.getElementById("matrixPanel").classList.toggle("active", name === "matrix");
+  document.getElementById("comparePanel").classList.toggle("active", name === "compare");
+}
+
+function selectModel(id) {
+  currentModelId = id;
+  const m = MODELS.find(x => x.id === id);
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  document.getElementById("bpTag").textContent = `${m.brand.toUpperCase()} // ${m.name.toUpperCase()}`;
+  document.getElementById("specSub").textContent = `資料版次 ${m.year}`;
+  document.getElementById("frontTire").textContent = m.frontTire;
+  document.getElementById("rearTire").textContent = m.rearTire;
+  document.getElementById("frontRim").textContent = m.frontRim;
+  document.getElementById("rearRim").textContent = m.rearRim;
+
+  const list = [
+    ["驅動 / 動力", `${m.drive} · ${m.power}`],
+    ["前 / 後輪距", m.track],
+    ["輪胎配置", m.tirePack],
+    ["懸吊系統", m.suspension],
+    ["差速器", m.diff],
+    ["卡鉗", `${m.brake} (${m.caliper})`],
+    ["行李廂容積", m.trunk],
+    ["內裝重點", m.interior],
+    ["音響/螢幕", m.audio],
+    ["油耗/能耗", m.fuel]
+  ];
+  document.getElementById("specList").innerHTML = list.map(([k, v]) => `
+    <div class="spec-row"><span class="k">${k}</span><span class="v">${v}</span></div>
+  `).join("");
+
+  renderSVG(m);
+  setInspector("POWERTRAIN // 動力與驅動", `${m.engine} · ${m.power}`, `驅動：${m.drive} ｜ 加速/極速：${m.accel} ｜ 車重：${m.weight}`);
+}
+
+function setInspector(l, v, d) {
+  document.getElementById("insLabel").textContent = l;
+  document.getElementById("insVal").textContent = v;
+  document.getElementById("insDesc").textContent = d;
+}
+
+function renderSVG(m) {
+  const svg = document.getElementById("carSvg");
+  const isSUV = m.body === "suv" || m.body === "suv7" || m.body === "cuv" || m.body === "offroad";
+  const accent = m.isQV ? "#ef4444" : (m.brand === "PEUGEOT" ? "#60a5fa" : (m.brand === "Jeep" ? "#22c55e" : "#38bdf8"));
+
+  let bodyPath = "";
+  if (m.body === "offroad") {
+    bodyPath = "M 102 150 L 106 108 L 222 104 L 244 62 L 502 62 L 510 150 L 456 150 A 38 38 0 0 0 380 150 L 226 150 A 38 38 0 0 0 150 150 Z";
+  } else if (m.body === "cuv") {
+    bodyPath = "M 118 154 L 122 126 Q 140 112 195 108 L 258 80 Q 328 70 422 76 L 490 100 L 516 126 L 520 154 L 470 154 A 34 34 0 0 0 402 154 L 234 154 A 34 34 0 0 0 166 154 Z";
+  } else if (m.body === "fastback") {
+    bodyPath = "M 86 154 L 94 128 Q 124 114 205 108 L 274 82 Q 355 72 440 88 L 516 112 L 548 122 L 552 154 L 488 154 A 34 34 0 0 0 420 154 L 218 154 A 34 34 0 0 0 150 154 Z";
+  } else if (m.body === "suv7") {
+    bodyPath = "M 76 152 L 82 120 Q 104 106 168 102 L 236 68 Q 340 60 476 66 L 538 82 L 554 118 L 558 152 L 498 152 A 36 36 0 0 0 426 152 L 218 152 A 36 36 0 0 0 146 152 Z";
+  } else if (m.body === "suv") {
+    bodyPath = "M 92 152 L 96 122 Q 112 108 175 104 L 245 72 Q 320 62 435 68 L 515 96 L 542 122 L 546 152 L 490 152 A 36 36 0 0 0 418 152 L 222 152 A 36 36 0 0 0 150 152 Z";
+  } else {
+    bodyPath = "M 88 156 L 94 134 Q 114 118 190 112 L 258 84 Q 332 74 410 88 L 486 114 L 548 124 L 552 156 L 490 156 A 34 34 0 0 0 422 156 L 218 156 A 34 34 0 0 0 150 156 Z";
+  }
+
+  const wx1 = m.body === "cuv" ? 200 : (m.body === "offroad" ? 188 : (m.body === "suv7" ? 182 : 184));
+  const wx2 = m.body === "cuv" ? 436 : (m.body === "offroad" ? 418 : (m.body === "suv7" ? 462 : 454));
+  const wheelY = m.body === "offroad" ? 150 : ((m.body === "suv" || m.body === "suv7") ? 152 : 154);
+  const rOut = m.body === "offroad" ? 36 : (m.body === "cuv" ? 31 : ((m.body === "suv" || m.body === "suv7") ? 33 : 31));
+  const rIn = rOut - 12;
+
+  const hs = [
+    { x: wx1, y: wheelY, l: "FRONT WHEEL // 前輪與煞車", v: `${m.frontTire} ｜ ${m.frontRim}`, d: `${m.brake}｜塗裝：${m.caliper}` },
+    { x: wx2, y: wheelY, l: "REAR WHEEL // 後輪與差速", v: `${m.rearTire} ｜ ${m.rearRim}`, d: `${m.diff}｜${m.tirePack}` },
+    { x: wx1 - 12, y: isSUV ? 114 : 122, l: "POWERTRAIN // 動力系統", v: m.engine, d: `${m.power}｜${m.drive}｜油耗：${m.fuel}` },
+    { x: 318, y: isSUV ? 132 : 136, l: "CHASSIS & TRIM // 底盤與內裝", v: m.suspension, d: `內裝：${m.interior}｜音響：${m.audio}` }
+  ];
+
+  svg.innerHTML = `
+    <line x1="90" y1="34" x2="548" y2="34" class="dim-line"/>
+    <text x="319" y="25" text-anchor="middle" class="dim-text">車長 ${m.lengthVal} mm</text>
+    <line x1="${wx1}" y1="208" x2="${wx2}" y2="208" class="dim-line"/>
+    <text x="319" y="228" text-anchor="middle" class="dim-text">軸距 ${m.wheelbase}（輪距 ${m.track}）</text>
+    <line x1="584" y1="${isSUV ? 62 : 78}" x2="584" y2="${wheelY + rOut}" class="dim-line"/>
+    <text x="594" y="132" class="dim-text" style="writing-mode: vertical-rl;">高 ${m.heightVal}</text>
+    <line x1="45" y1="${wheelY + rOut}" x2="595" y2="${wheelY + rOut}" stroke="#203e66" stroke-width="1.5"/>
+    <path d="${bodyPath}" style="stroke:${accent}; stroke-width:2; fill:rgba(56,189,248,0.06);"/>
+    ${m.body === "offroad" ? `<rect x="510" y="92" width="16" height="44" rx="4" fill="#0c1626" stroke="${accent}" stroke-width="2"/>` : ""}
+    <circle cx="${wx1}" cy="${wheelY}" r="${rOut}" fill="#070d17" stroke="${accent}" stroke-width="3"/>
+    <circle cx="${wx1}" cy="${wheelY}" r="${rIn}" fill="#0c1626" stroke="#93c5fd" stroke-width="1.5"/>
+    <circle cx="${wx2}" cy="${wheelY}" r="${rOut}" fill="#070d17" stroke="#f59e0b" stroke-width="3"/>
+    <circle cx="${wx2}" cy="${wheelY}" r="${rIn}" fill="#0c1626" stroke="#fcd34d" stroke-width="1.5"/>
+    <text x="${wx1}" y="${wheelY + rOut + 16}" text-anchor="middle" class="dim-text">${m.frontTire}</text>
+    <text x="${wx2}" y="${wheelY + rOut + 16}" text-anchor="middle" class="dim-text" style="fill:#fcd34d;">${m.rearTire}</text>
+    ${hs.map((h, i) => `<g class="hotspot" data-i="${i}"><circle class="pulse" cx="${h.x}" cy="${h.y}" r="13"/><circle class="core" cx="${h.x}" cy="${h.y}" r="5"/></g>`).join("")}
+  `;
+
+  svg.querySelectorAll(".hotspot").forEach(el => {
+    el.onclick = () => {
+      svg.querySelectorAll(".hotspot").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      const h = hs[Number(el.dataset.i)];
+      setInspector(h.l, h.v, h.d);
+    };
+  });
+}
+
+function renderMatrix() {
+  const onlyDiff = document.getElementById("onlyDiffMatrix").checked;
+  document.getElementById("matrixHead").innerHTML = `
+    <tr>
+      <th style="min-width:155px;">比較項目</th>
+      ${MODELS.map(m => {
+        const cls = m.brand === "PEUGEOT" ? "peugeot" : (m.brand === "Jeep" ? "jeep" : "");
+        return `<th><span class="brand-pill ${cls}">${m.brand}</span><br>${m.name}<span class="sub-yr">${m.year}</span></th>`;
+      }).join("")}
+    </tr>
+  `;
+
+  const rows = FIELDS.filter(f => activeCat === "all" || f.cat === activeCat).map(f => {
+    const vals = MODELS.map(m => m[f.key]);
+    const isDiff = new Set(vals).size > 1;
+    if (onlyDiff && !isDiff) return "";
+    return `<tr class="${isDiff ? "is-diff" : ""}">
+      <td class="item-col"><strong>${f.label}</strong>${isDiff ? '<span class="diff-tag">DIFF</span>' : ''}</td>
+      ${vals.map(v => `<td>${v}</td>`).join("")}
+    </tr>`;
+  }).join("");
+
+  document.getElementById("matrixBody").innerHTML = rows || `<tr><td colspan="25" style="text-align:center; padding:24px;">目前篩選條件下沒有差異項目</td></tr>`;
+}
+
+function renderCompare() {
+  const a = MODELS.find(x => x.id === document.getElementById("cmpA").value);
+  const b = MODELS.find(x => x.id === document.getElementById("cmpB").value);
+  const onlyDiff = document.getElementById("onlyDiffPair").checked;
+  document.getElementById("thA").textContent = `[${a.brand}] ${a.name} (${a.year})`;
+  document.getElementById("thB").textContent = `[${b.brand}] ${b.name} (${b.year})`;
+
+  const rows = FIELDS.map(f => {
+    const isDiff = a[f.key] !== b[f.key];
+    if (onlyDiff && !isDiff) return "";
+    return `<tr class="${isDiff ? "is-diff" : ""}">
+      <td class="item-col"><strong>${f.label}</strong>${isDiff ? '<span class="diff-tag">DIFF</span>' : ''}</td>
+      <td>${a[f.key]}</td>
+      <td>${b[f.key]}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("compareBody").innerHTML = rows || `<tr><td colspan="3" style="text-align:center; padding:24px;">兩車所選項目完全相同</td></tr>`;
+}
+
+init();
+</script>
+</body>
+</html>
