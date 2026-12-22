@@ -1354,9 +1354,15 @@
 
     <div class="helper-block">
       <label class="helper-label">3. 服務廠與簽核預設（第 65 列）</label>
-      <input id="helperWorkshop" class="helper-input" placeholder="服務廠名稱" oninput="syncHeaderField('E65', this.value)" style="margin-bottom:5px;" />
+      <select id="helperWorkshop" class="helper-select" title="服務廠名稱" onchange="syncHeaderField('E65', this.value)" style="margin-bottom:5px;">
+        <option value="尚鵬內湖廠">尚鵬內湖廠</option>
+        <option value="星聯板橋廠">星聯板橋廠</option>
+      </select>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-        <input id="helperManager" class="helper-input" placeholder="廠主管" oninput="syncHeaderField('N65', this.value)" />
+        <select id="helperManager" class="helper-select" title="廠主管" onchange="syncHeaderField('N65', this.value)">
+          <option value="謝或翰">謝或翰</option>
+          <option value="陳健瑋">陳健瑋</option>
+        </select>
         <select id="helperHandler" class="helper-select" title="經辦人員" onchange="syncHeaderField('W65', this.value)">
           <option value="林偲育">林偲育</option>
           <option value="張博凱">張博凱</option>
@@ -2195,9 +2201,14 @@ const HEADER_INPUT_MAP = {
   O59: { ph: "" },
   X59: { ph: "" },
   F62: { ph: "" },
-  E65: { ph: "服務廠" },
-  N65: { ph: "廠主管" },
+  E65: { ph: "服務廠", options: ["尚鵬內湖廠", "星聯板橋廠"] },
+  N65: { ph: "廠主管", options: ["謝或翰", "陳健瑋"] },
   W65: { ph: "經辦", options: ["林偲育", "張博凱", "葉佳俊"] }
+};
+
+const WORKSHOP_MANAGER_MAP = {
+  "尚鵬內湖廠": "謝或翰",
+  "星聯板橋廠": "陳健瑋"
 };
 
 function renderAllFormPages() {
@@ -2531,28 +2542,35 @@ function syncHeaderField(ref, value, sourceEl) {
     }
     validateLengthEl(el, ref, cleanVal);
   });
+  // 切換服務廠 (E65) 時自動連動對應廠主管 (N65)：尚鵬內湖廠->謝或翰、星聯板橋廠->陳健瑋
+  if (ref === "E65" && WORKSHOP_MANAGER_MAP[cleanVal]) {
+    const autoMgr = WORKSHOP_MANAGER_MAP[cleanVal];
+    appState.header.N65 = autoMgr;
+    document.querySelectorAll(`[data-header-field="N65"]`).forEach((el) => {
+      el.value = autoMgr;
+    });
+  }
   if (ref === "E65" || ref === "N65" || ref === "W65") syncHelperInputs();
   if (ref === "T5" || ref === "E20" || ref === "T11" || ref === "F5") updateFilenamePreview();
   recalcAll();
   saveState();
 }
 
-function syncHelperInputs() {
-  const w = document.getElementById("helperWorkshop");
-  const m = document.getElementById("helperManager");
-  const h = document.getElementById("helperHandler");
-  if (w && document.activeElement !== w) w.value = appState.header.E65 || "";
-  if (m && document.activeElement !== m) m.value = appState.header.N65 || "";
-  if (h && document.activeElement !== h) {
-    const hv = appState.header.W65 || "林偲育";
-    if (h.tagName === "SELECT" && !Array.from(h.options).some((o) => o.value === hv)) {
-      const op = document.createElement("option");
-      op.value = hv;
-      op.textContent = hv;
-      h.appendChild(op);
-    }
-    h.value = hv;
+function syncSelectElValue(el, val) {
+  if (!el || document.activeElement === el) return;
+  if (el.tagName === "SELECT" && val && !Array.from(el.options).some((o) => o.value === val)) {
+    const op = document.createElement("option");
+    op.value = val;
+    op.textContent = val;
+    el.appendChild(op);
   }
+  el.value = val;
+}
+
+function syncHelperInputs() {
+  syncSelectElValue(document.getElementById("helperWorkshop"), appState.header.E65 || "尚鵬內湖廠");
+  syncSelectElValue(document.getElementById("helperManager"), appState.header.N65 || "謝或翰");
+  syncSelectElValue(document.getElementById("helperHandler"), appState.header.W65 || "林偲育");
   updateFilenamePreview();
 }
 
