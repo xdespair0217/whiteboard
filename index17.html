@@ -423,6 +423,8 @@
   .helper-btn.blue:hover { background: #1d4ed8; }
   .helper-btn.green { background: #15803d; color: #fff; border-color: #15803d; }
   .helper-btn.green:hover { background: #166534; }
+  .helper-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+  .helper-btn.danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
   .summary-grid {
     display: grid;
@@ -1269,7 +1271,7 @@
     <button class="toolbar-btn" onclick="exportCaseJson()" title="儲存為 JSON 案件檔（日後可匯入繼續編輯）">💾 存檔</button>
     <button class="toolbar-btn" onclick="document.getElementById('importJsonInput').click()" title="載入已儲存的 JSON 案件檔">📂 讀取</button>
     <input type="file" id="importJsonInput" accept="application/json" style="display:none" onchange="importCaseJson(event)" />
-    <button class="toolbar-btn" onclick="clearFormCase()" title="清空建立新案件">🆕 新案件</button>
+    <button class="toolbar-btn danger" onclick="clearFormCase()" title="清除全部欄位、工時、零件與照片以建立新案件（保留服務廠、廠主管、經辦）">🧹 清除全部</button>
   </div>
 </div>
 
@@ -1333,6 +1335,9 @@
       <div id="exportFilenamePreview" style="margin-top:5px;padding:4px 7px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;font-size:11.5px;color:#166534;font-family:Consolas,monospace;word-break:break-all;">
         113BW-CITROEN-60800675-61A-事先授權.xlsx
       </div>
+      <button class="helper-btn danger" style="width:100%;padding:7px 10px;font-size:12.5px;margin-top:7px;" onclick="clearFormCase()" title="一鍵清空全部車籍、索賠/製造/故障碼、敘述、工時、零件與照片（保留服務廠、廠主管、經辦）">
+        🧹 清除全部（重新建立新案件）
+      </button>
     </div>
 
     <div class="helper-block">
@@ -1565,11 +1570,11 @@
     <div class="pdf-modal-foot">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;">
         <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;color:#1e293b;">
-          <input type="radio" name="pdfApplyMode" value="replace" checked />
+          <input type="radio" name="pdfApplyMode" value="replace" checked onchange="onPdfApplyModeChange('replace')" />
           覆蓋目前零件與工時
         </label>
         <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;color:#1e293b;">
-          <input type="radio" name="pdfApplyMode" value="append" />
+          <input type="radio" name="pdfApplyMode" value="append" onchange="onPdfApplyModeChange('append')" />
           追加到目前明細後方
         </label>
         <span id="pdfSummaryCount" style="color:#4f46e5;font-weight:700;"></span>
@@ -2894,7 +2899,7 @@ function removeLastFormPage() {
 }
 
 function clearFormCase() {
-  if (!confirm("確定要清空目前表單內容以建立新案件嗎？（將保留服務廠、廠主管、經辦預設值）")) return;
+  if (!confirm("確定要清除全部表單資料（含車籍、索賠/製造/故障碼、零件保固、敘述、工時、零件與已貼照片）嗎？\n（服務廠、廠主管、經辦設定會保留）")) return;
   const keepE65 = appState.header.E65 || "尚鵬內湖廠";
   const keepN65 = appState.header.N65 || "謝或翰";
   const keepW65 = appState.header.W65 || "林偲育";
@@ -2903,11 +2908,15 @@ function clearFormCase() {
   appState.header.N65 = keepN65;
   appState.header.W65 = keepW65;
   appState.selectedKit = "";
+  appState.fnBrandManual = false;
   appState.pages = [makeEmptyPageData()];
+  appState.photos = {};
   syncKitDropdownSelection();
+  updateFilenamePreview();
   renderAllFormPages();
+  renderPhotoSheets();
   saveState();
-  showToast("已清空為新案件");
+  showToast("🧹 已清除全部內容（保留服務廠、廠主管、經辦預設）");
 }
 
 function restoreOriginalSample() {
@@ -5186,7 +5195,10 @@ async function handlePdfFile(file) {
       alert("這份 PDF 內找不到可讀取的 AutoDMS 文字座標（可能是掃描圖片檔或格式不同）。");
       return;
     }
+    parsed.clearManualFields = true;
     pendingPdfImport = parsed;
+    const repRadio = document.querySelector('input[name="pdfApplyMode"][value="replace"]');
+    if (repRadio) repRadio.checked = true;
     renderPdfPreviewModal();
     document.getElementById("pdfModalOverlay").classList.add("open");
     showToast(`✅ 解析完成：${parsed.docTypeLabel}（${parsed.parts.length} 項零件 / ${parsed.labors.length} 項工時）`);
@@ -5313,8 +5325,12 @@ function renderPdfPreviewModal() {
     : `<div style="color:#64748b;font-size:12px;">此份 PDF 無零件明細（若為派工單，可只勾選上方車籍資料匯入！）</div>`;
 
   body.innerHTML = `
-    <div class="pdf-note-bar">
-      🔒 <b>原版型 100% 不受影響</b>：分類碼、主件碼、故障碼、索賠單號、製造碼與簽核欄位均會保持原樣不覆蓋。請直接勾選您要帶入的項目後按右下角「確認填入」。
+    <div class="pdf-note-bar" style="display:flex;flex-direction:column;gap:5px;">
+      <div>🔒 <b>原版型 100% 不受影響</b>：請直接勾選您要帶入的車籍、工時與零件項目後按右下角「確認填入」。</div>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#1e3a8a;">
+        <input type="checkbox" id="chkClearManualOnPdf" ${data.clearManualFields !== false ? "checked" : ""} onchange="if(pendingPdfImport) pendingPdfImport.clearManualFields=this.checked;" />
+        匯入時將手填欄位保留空白（索賠單號、製造碼、零件保固購買日 / 里程數 / 相減里程數、分類碼、主件碼、故障碼）
+      </label>
     </div>
 
     <div class="pdf-sec">
@@ -5365,13 +5381,29 @@ function closePdfModal() {
   document.getElementById("pdfModalOverlay").classList.remove("open");
 }
 
+function onPdfApplyModeChange(mode) {
+  if (!pendingPdfImport) return;
+  const shouldClear = mode === "replace";
+  pendingPdfImport.clearManualFields = shouldClear;
+  const chk = document.getElementById("chkClearManualOnPdf");
+  if (chk) chk.checked = shouldClear;
+}
+
+const PDF_CLEAR_MANUAL_FIELDS = ["T5", "F13", "I17", "Q17", "E20", "N20", "W20"];
+
 function confirmApplyPdfImport() {
   const data = pendingPdfImport;
   if (!data) return;
 
   const mode = document.querySelector('input[name="pdfApplyMode"]:checked')?.value || "replace";
+  const clearManual = document.getElementById("chkClearManualOnPdf")?.checked ?? (data.clearManualFields !== false);
 
-  // 1. 套用勾選的車籍資料（完全不動分類碼/主件碼/故障碼/索賠單號/製造碼）
+  // 0. 若勾選「手填欄位保留空白」，先清空索賠單號/製造碼/零件保固(購買日、里程數->相減里程數自動留白)/分類碼/主件碼/故障碼
+  if (clearManual) {
+    for (const k of PDF_CLEAR_MANUAL_FIELDS) appState.header[k] = "";
+  }
+
+  // 1. 套用勾選的車籍資料
   let appliedHeader = 0;
   for (const f of data.headerFields) {
     if (!f.checked) continue;
