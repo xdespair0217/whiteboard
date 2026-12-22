@@ -1364,14 +1364,12 @@
         <option value="星聯板橋廠">星聯板橋廠</option>
       </select>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-        <select id="helperManager" class="helper-select" title="廠主管" onchange="syncHeaderField('N65', this.value)">
-          <option value="謝或翰">謝或翰</option>
-          <option value="陳健瑋">陳健瑋</option>
-        </select>
+        <input id="helperManager" class="helper-input" placeholder="廠主管" oninput="syncHeaderField('N65', this.value)" />
         <select id="helperHandler" class="helper-select" title="經辦人員" onchange="syncHeaderField('W65', this.value)">
           <option value="林偲育">林偲育</option>
           <option value="張博凱">張博凱</option>
           <option value="葉佳俊">葉佳俊</option>
+          <option value="陳健瑋">陳健瑋</option>
         </select>
       </div>
     </div>
@@ -2207,13 +2205,8 @@ const HEADER_INPUT_MAP = {
   X59: { ph: "" },
   F62: { ph: "" },
   E65: { ph: "服務廠", options: ["尚鵬內湖廠", "星聯板橋廠"] },
-  N65: { ph: "廠主管", options: ["謝或翰", "陳健瑋"] },
-  W65: { ph: "經辦", options: ["林偲育", "張博凱", "葉佳俊"] }
-};
-
-const WORKSHOP_MANAGER_MAP = {
-  "尚鵬內湖廠": "謝或翰",
-  "星聯板橋廠": "陳健瑋"
+  N65: { ph: "廠主管" },
+  W65: { ph: "經辦", options: ["林偲育", "張博凱", "葉佳俊", "陳健瑋"] }
 };
 
 function renderAllFormPages() {
@@ -2547,13 +2540,20 @@ function syncHeaderField(ref, value, sourceEl) {
     }
     validateLengthEl(el, ref, cleanVal);
   });
-  // 切換服務廠 (E65) 時自動連動對應廠主管 (N65)：尚鵬內湖廠->謝或翰、星聯板橋廠->陳健瑋
-  if (ref === "E65" && WORKSHOP_MANAGER_MAP[cleanVal]) {
-    const autoMgr = WORKSHOP_MANAGER_MAP[cleanVal];
-    appState.header.N65 = autoMgr;
-    document.querySelectorAll(`[data-header-field="N65"]`).forEach((el) => {
-      el.value = autoMgr;
-    });
+  // 切換服務廠 (E65) 與右邊經辦 (W65) 連動：星聯板橋廠 <-> 陳健瑋；尚鵬內湖廠預設林偲育
+  if (ref === "E65") {
+    if (cleanVal === "星聯板橋廠") {
+      appState.header.W65 = "陳健瑋";
+      document.querySelectorAll(`[data-header-field="W65"]`).forEach((el) => { el.value = "陳健瑋"; });
+    } else if (cleanVal === "尚鵬內湖廠" && appState.header.W65 === "陳健瑋") {
+      appState.header.W65 = "林偲育";
+      document.querySelectorAll(`[data-header-field="W65"]`).forEach((el) => { el.value = "林偲育"; });
+    }
+  } else if (ref === "W65") {
+    if (cleanVal === "陳健瑋" && appState.header.E65 !== "星聯板橋廠") {
+      appState.header.E65 = "星聯板橋廠";
+      document.querySelectorAll(`[data-header-field="E65"]`).forEach((el) => { el.value = "星聯板橋廠"; });
+    }
   }
   if (ref === "E65" || ref === "N65" || ref === "W65") syncHelperInputs();
   if (ref === "T5" || ref === "E20" || ref === "T11" || ref === "F5") updateFilenamePreview();
