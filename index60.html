@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>尚鵬內湖廠務桌面 - Windows 95</title>
+  <style>
+    /* ==========================================================================
+       Windows 95 經典像素與 3D 灰階邊框設計系統
+       ========================================================================== */
+    :root {
+      --win-teal: #008080;
+      --win-gray: #c0c0c0;
+      --win-dark-gray: #808080;
+      --win-darker-gray: #404040;
+      --win-light: #ffffff;
+      --win-silver: #dfdfdf;
+      --win-blue: #000080;
+      --win-blue-light: #1084d0;
+      --win-black: #000000;
+      --taskbar-h: 34px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-font-smoothing: none;
+      font-family: "Microsoft JhengHei", "PMingLiU", "新細明體", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--win-teal);
+      color: var(--win-black);
+      font-size: 13px;
+    }
+
+    /* 3D 凸起邊框 */
+    .bevel-out {
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: 2px solid var(--win-darker-gray);
+      box-shadow: inset -1px -1px 0 var(--win-dark-gray), inset 1px 1px 0 var(--win-silver);
+    }
+
+    /* 3D 凹陷邊框 */
+    .bevel-in {
+      background: var(--win-light);
+      border-top: 2px solid var(--win-dark-gray);
+      border-left: 2px solid var(--win-dark-gray);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: inset 1px 1px 0 var(--win-darker-gray), inset -1px -1px 0 var(--win-silver);
+    }
+
+    /* Win95 按鈕 */
+    .win-btn {
+      background: var(--win-gray);
+      color: var(--win-black);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: 2px solid var(--win-darker-gray);
+      box-shadow: inset -1px -1px 0 var(--win-dark-gray);
+      padding: 3px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 72px;
+      height: 24px;
+    }
+    .win-btn:active:not(:disabled) {
+      border-top: 2px solid var(--win-darker-gray);
+      border-left: 2px solid var(--win-darker-gray);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: inset 1px 1px 0 var(--win-dark-gray);
+      padding-top: 4px;
+      padding-left: 13px;
+    }
+    .win-btn:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: -4px;
+    }
+    .win-btn.primary {
+      border: 1px solid #000;
+      box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, inset 2px 2px 0 #dfdfdf, inset -2px -2px 0 #404040;
+    }
+
+    /* 桌面容器 */
+    #desktop {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - var(--taskbar-h));
+      overflow: hidden;
+    }
+
+    /* 左側桌面圖示欄 */
+    #desktop-icons {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .desktop-icon {
+      width: 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 4px 2px;
+      pointer-events: auto;
+      border: 1px solid transparent;
+    }
+    .desktop-icon .icon-svg {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 3px;
+      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.25));
+    }
+    .desktop-icon .icon-label {
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.25;
+      padding: 1px 3px;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+      word-break: break-word;
+    }
+    .desktop-icon.selected .icon-label {
+      background: var(--win-blue);
+      outline: 1px dotted #ffff00;
+      text-shadow: none;
+    }
+    .desktop-icon.selected .icon-svg {
+      filter: brightness(0.85) sepia(0.3) hue-rotate(190deg) saturate(2);
+    }
+
+    /* ==========================================================================
+       視窗樣式
+       ========================================================================== */
+    .win-window {
+      position: absolute;
+      min-width: 260px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      padding: 3px;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    }
+    .win-window.hidden {
+      display: none !important;
+    }
+    .win-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .win-titlebar {
+      height: 24px;
+      background: var(--win-dark-gray);
+      color: #dcdcdc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3px 0 6px;
+      cursor: move;
+      flex-shrink: 0;
+    }
+    .win-window.active .win-titlebar {
+      background: linear-gradient(90deg, var(--win-blue) 0%, #0b4fa8 100%);
+      color: #fff;
+    }
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .win-title-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .ctrl-btn {
+      width: 18px;
+      height: 16px;
+      background: var(--win-gray);
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      box-shadow: inset -1px -1px 0 var(--win-dark-gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+      color: #000;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .ctrl-btn:active {
+      border-top: 1px solid #000;
+      border-left: 1px solid #000;
+      border-right: 1px solid #fff;
+      border-bottom: 1px solid #fff;
+    }
+
+    .win-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      overflow: hidden;
+      background: var(--win-gray);
+    }
+
+    /* 資料夾檔案檢視 */
+    .folder-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      align-content: start;
+      gap: 14px 8px;
+      background: #fff;
+    }
+    .file-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 4px;
+      border: 1px solid transparent;
+    }
+    .file-item:hover {
+      background: #eef4ff;
+    }
+    .file-item.selected {
+      background: var(--win-blue);
+      color: #fff;
+    }
+    .file-item .file-name {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .file-status-dot {
+      display: inline-block;
+      font-size: 10px;
+      margin-top: 2px;
+      padding: 0 4px;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #b7e1cd;
+    }
+    .file-status-dot.pending {
+      background: #fef7e0;
+      color: #b06000;
+      border-color: #fde293;
+    }
+    .file-status-dot.urgent {
+      background: #fce8e6;
+      color: #c5221f;
+      border-color: #f6aea9;
+    }
+
+    /* ==========================================================================
+       月份排程 Property Sheet 頁籤
+       ========================================================================== */
+    .month-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-left: 2px;
+      position: relative;
+      z-index: 2;
+      gap: 1px;
+    }
+    .month-tab {
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: none;
+      padding: 3px 7px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-top: 3px;
+      border-top-left-radius: 3px;
+      border-top-right-radius: 3px;
+      position: relative;
+    }
+    .month-tab.active {
+      margin-top: 0;
+      padding-top: 5px;
+      padding-bottom: 5px;
+      font-weight: bold;
+      z-index: 4;
+      background: var(--win-gray);
+    }
+    .month-tab-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: 2px solid var(--win-darker-gray);
+      padding: 10px;
+      margin-top: -2px;
+      z-index: 3;
+      background: var(--win-gray);
+      overflow: hidden;
+    }
+    .schedule-list {
+      flex: 1;
+      overflow-y: auto;
+      background: #fff;
+      padding: 4px;
+    }
+    .schedule-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-bottom: 1px solid #d9d9d9;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .schedule-row:hover {
+      background: #f0f4ff;
+    }
+    .schedule-row.selected {
+      background: #000080;
+      color: #fff;
+    }
+    .schedule-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #000080;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .schedule-row .sch-text {
+      flex: 1;
+      user-select: text;
+    }
+    .schedule-row.done .sch-text {
+      color: #555;
+    }
+    .schedule-row.selected.done .sch-text {
+      color: #dcdcdc;
+    }
+    .schedule-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border: 1px solid #999;
+      background: #efefef;
+      color: #333;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       可拖拉便利貼 (Sticky Notes)
+       ========================================================================== */
+    .sticky-note {
+      position: absolute;
+      width: 178px;
+      min-height: 120px;
+      padding: 8px 10px 10px 10px;
+      box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      cursor: move;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      transition: box-shadow 0.12s;
+    }
+    .sticky-note.yellow { background: #fdf59a; }
+    .sticky-note.green  { background: #a8f0a4; }
+    .sticky-note.blue   { background: #a8e4f9; }
+    .sticky-note.pink   { background: #ffc4d6; }
+
+    .sticky-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      opacity: 0.72;
+    }
+    .sticky-note:hover .sticky-header {
+      opacity: 1;
+    }
+    .sticky-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .sticky-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+    .sticky-del-btn {
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #333;
+      padding: 0 3px;
+      line-height: 1;
+    }
+    .sticky-del-btn:hover {
+      color: #b00;
+    }
+    .sticky-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 82px;
+      background: transparent;
+      border: none;
+      resize: none;
+      outline: none;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #111;
+      font-weight: 600;
+      user-select: text;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       底部工作列 & 開始選單
+       ========================================================================== */
+    #taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--taskbar-h);
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      display: flex;
+      align-items: center;
+      padding: 2px 4px;
+      gap: 4px;
+      z-index: 9000;
+    }
+    #start-btn {
+      height: 26px;
+      padding: 0 10px;
+      font-weight: bold;
+      font-size: 13px;
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+    #start-btn.active {
+      border-top: 2px solid var(--win-darker-gray);
+      border-left: 2px solid var(--win-darker-gray);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+    .taskbar-divider {
+      width: 2px;
+      height: 22px;
+      border-left: 1px solid var(--win-dark-gray);
+      border-right: 1px solid var(--win-light);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    #taskbar-tasks {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      overflow-x: auto;
+    }
+    .task-btn {
+      height: 26px;
+      min-width: 110px;
+      max-width: 195px;
+      padding: 0 8px;
+      font-size: 12px;
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker-gray);
+      border-bottom: 2px solid var(--win-darker-gray);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .task-btn.active {
+      background: #dcdcdc;
+      border-top: 2px solid var(--win-darker-gray);
+      border-left: 2px solid var(--win-darker-gray);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      font-weight: bold;
+    }
+    #systray {
+      height: 26px;
+      padding: 0 8px;
+      border-top: 2px solid var(--win-dark-gray);
+      border-left: 2px solid var(--win-dark-gray);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      flex-shrink: 0;
+      background: var(--win-gray);
+    }
+
+    /* 開始選單 */
+    #start-menu {
+      position: fixed;
+      left: 2px;
+      bottom: var(--taskbar-h);
+      width: 245px;
+      display: none;
+      z-index: 9500;
+      padding: 2px;
+    }
+    #start-menu.open {
+      display: flex;
+    }
+    .start-sidebar {
+      width: 26px;
+      background: linear-gradient(180deg, #000080 0%, #1084d0 100%);
+      color: #c0c0c0;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 2px;
+      padding: 10px 4px;
+      display: flex;
+      align-items: center;
+    }
+    .start-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 2px 0;
+    }
+    .start-item {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .start-item:hover {
+      background: var(--win-blue);
+      color: #fff;
+    }
+    .start-sep {
+      height: 2px;
+      margin: 3px 4px;
+      border-top: 1px solid var(--win-dark-gray);
+      border-bottom: 1px solid var(--win-light);
+    }
+
+    /* 自訂對話框 (取代 alert/confirm) */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.2);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    #modal-overlay.open {
+      display: flex;
+    }
+    #modal-box {
+      width: 380px;
+      max-width: 92vw;
+      padding: 3px;
+      box-shadow: 3px 3px 0 rgba(0,0,0,0.45);
+    }
+    .win-input, .win-select, .win-textarea {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 12px;
+      background: #fff;
+      color: #000;
+      border-top: 2px solid var(--win-dark-gray);
+      border-left: 2px solid var(--win-dark-gray);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      user-select: text;
+    }
+    .form-row {
+      margin-bottom: 8px;
+    }
+    .form-row label {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* Toast 提示 */
+    #toast {
+      position: fixed;
+      right: 14px;
+      bottom: calc(var(--taskbar-h) + 12px);
+      background: #ffffe1;
+      color: #000;
+      border: 1px solid #000;
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.35);
+      padding: 6px 12px;
+      font-size: 12px;
+      z-index: 9999;
+      display: none;
+    }
+    #toast.show {
+      display: block;
+    }
+
+    /* 小螢幕微調 */
+    @media (max-width: 768px) {
+      #desktop-icons {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        right: 10px;
+        bottom: auto;
+        height: 82px;
+      }
+      .desktop-icon { width: 72px; flex-shrink: 0; }
+      .win-window {
+        width: 94vw !important;
+        left: 3vw !important;
+        top: 90px !important;
+      }
+      .sticky-note {
+        width: 150px;
+        min-height: 105px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 桌面主區域 -->
+  <div id="desktop">
+    <!-- 左側桌面圖示 -->
+    <div id="desktop-icons"></div>
+
+    <!-- 動態視窗容器 -->
+    <div id="windows-layer"></div>
+
+    <!-- 動態便利貼容器 -->
+    <div id="stickies-layer"></div>
+  </div>
+
+  <!-- 底部工作列 -->
+  <div id="taskbar">
+    <button id="start-btn" class="win-btn bevel-out" type="button">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1" y="1" width="6" height="6" fill="#ff3b30"/>
+        <rect x="9" y="1" width="6" height="6" fill="#34c759"/>
+        <rect x="1" y="9" width="6" height="6" fill="#007aff"/>
+        <rect x="9" y="9" width="6" height="6" fill="#ffcc00"/>
+      </svg>
+      <span>開始</span>
+    </button>
+    <div class="taskbar-divider"></div>
+    <div id="taskbar-tasks"></div>
+    <div id="systray">
+      <span title="音效：已靜音" style="cursor:pointer" id="tray-sound">🔊</span>
+      <span id="systray-clock">下午 08:47</span>
+    </div>
+  </div>
+
+  <!-- 開始選單 -->
+  <div id="start-menu" class="bevel-out">
+    <div class="start-sidebar">尚鵬內湖廠務 95</div>
+    <div class="start-items">
+      <div class="start-item" data-action="open-schedule">📅 【月份排程】年度行事曆</div>
+      <div class="start-item" data-action="open-drawer" data-drawer="fire">📁 【抽屜】消防安檢類</div>
+      <div class="start-item" data-action="open-drawer" data-drawer="env">📁 【抽屜】環保與噪音檢測</div>
+      <div class="start-item" data-action="open-drawer" data-drawer="energy">📁 【抽屜】水電與能源管理</div>
+      <div class="start-item" data-action="open-drawer" data-drawer="facility">📁 【抽屜】廠房設備與大樓巡檢</div>
+      <div class="start-sep"></div>
+      <div class="start-item" data-action="new-sticky">📝 新增桌面便利貼</div>
+      <div class="start-item" data-action="open-memo">🗒️ 廠長重要備忘錄.txt</div>
+      <div class="start-item" data-action="open-recycle">🗑️ 資源回收筒</div>
+      <div class="start-sep"></div>
+      <div class="start-item" data-action="export-json">💾 匯出 JSON 備份</div>
+      <div class="start-item" data-action="import-json">📂 匯入 JSON 備份</div>
+      <div class="start-item" data-action="reset-default">🔄 還原預設示範資料</div>
+    </div>
+  </div>
+
+  <!-- 隱藏檔案匯入框 -->
+  <input type="file" id="json-import-input" accept="application/json" style="display:none" />
+
+  <!-- 自訂 Win95 對話框 -->
+  <div id="modal-overlay">
+    <div id="modal-box" class="bevel-out">
+      <div class="win-titlebar" style="background:linear-gradient(90deg,#000080,#0b4fa8);color:#fff;cursor:default;">
+        <span id="modal-title" style="font-weight:bold;font-size:12px;">提示</span>
+        <button class="ctrl-btn" id="modal-close-x" type="button">×</button>
+      </div>
+      <div id="modal-content" style="padding:12px;background:#c0c0c0;"></div>
+    </div>
+  </div>
+
+  <!-- 系統提示氣泡 -->
+  <div id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       尚鵬內湖廠務桌面 - 資料結構與預設值
+       ========================================================================== */
+    const STORAGE_KEY = 'shangpeng_neihu_win95_v1';
+
+    const DEFAULT_STATE = {
+      activeMonth: 12,
+      memo: `【尚鵬內湖廠 - 廠長重要備忘錄】\n\n1. 12/28 消防局現場抽查：\n   請備妥「消防安檢申報書.doc」與「滅火器定期點檢表.xls」。\n\n2. 環保與噪音：\n   本月自主檢測報告已完成回報，記得歸檔。\n\n3. 水電與能源：\n   請核對台電與自來水抄表度數，檢討本月尖峰用電。\n\n4. 設備巡檢：\n   2號頂昇機年檢保養簽核務必於月底前完成。`,
+      drawers: {
+        fire: {
+          title: '【抽屜】消防安檢類',
+          files: [
+            { id: 'f1', name: '1. 消防安檢申報書.doc', type: 'doc', status: '已完成', date: '2026-12-10', note: '年度消防安全設備檢修申報完成，正本已存檔備查。' },
+            { id: 'f2', name: '2. 滅火器定期點檢表.xls', type: 'xls', status: '已完成', date: '2026-12-15', note: '全廠共 28 支滅火器壓力正常，無過期鋼瓶。' },
+            { id: 'f3', name: '3. 防火管理人證照.jpg', type: 'img', status: '有效中', date: '2026-11-02', note: '防火管理人證書有效期限至 2028/11，明年需安排複訓。' },
+            { id: 'f4', name: '4. 消防改善計畫書.txt', type: 'txt', status: '待追蹤', date: '2026-12-18', note: '後棟逃生指示燈一組亮度偏弱，已請水電廠商更換。' },
+            { id: 'f5', name: '5. 緊急照明與廣播測試.doc', type: 'doc', status: '已完成', date: '2026-12-12', note: '緊急廣播主機與避難照明電池測試全數通過。' }
+          ]
+        },
+        env: {
+          title: '【抽屜】環保與噪音檢測',
+          files: [
+            { id: 'e1', name: '1. 廢油與廢液清運聯單.xls', type: 'xls', status: '待處理', date: '2026-12-20', note: '本月廢機油清運預約下週二，需核對環保署遞送聯單。' },
+            { id: 'e2', name: '2. 大樓噪音檢測報告.pdf', type: 'doc', status: '已完成', date: '2026-12-08', note: '日間與夜間邊界噪音值均符合管制標準，已回報。' },
+            { id: 'e3', name: '3. 廢水處理池巡檢紀錄.txt', type: 'txt', status: '已完成', date: '2026-12-14', note: '油水分離槽已清理完成，放流水質正常。' },
+            { id: 'e4', name: '4. 環保局稽查應對表.doc', type: 'doc', status: '有效中', date: '2026-10-22', note: '內含廢棄物暫存區標示規定與聯絡窗口清單。' }
+          ]
+        },
+        energy: {
+          title: '【抽屜】水電與能源管理',
+          files: [
+            { id: 'en1', name: '1. 台電每月抄表核對表.xls', type: 'xls', status: '已完成', date: '2026-12-19', note: '本月電費需檢討尖峰空調與空壓機開啟時段。' },
+            { id: 'en2', name: '2. 自來水費繳費明細.xls', type: 'xls', status: '已完成', date: '2026-12-19', note: '與上月相比無異常漏水情形。' },
+            { id: 'en3', name: '3. 高壓用電年度檢驗報告.doc', type: 'doc', status: '有效中', date: '2026-08-15', note: '年度停電保養與變壓器檢測合格。' },
+            { id: 'en4', name: '4. 節能改善建議書.txt', type: 'txt', status: '待追蹤', date: '2026-12-05', note: '評估廠區照明全面換裝 LED 感應燈具。' }
+          ]
+        },
+        facility: {
+          title: '【抽屜】廠房設備與大樓巡檢',
+          files: [
+            { id: 'fa1', name: '1. 2號頂昇機年檢紀錄.xls', type: 'xls', status: '急件', date: '2026-12-21', note: '等待主管簽核保養單與液壓管線更換報價。' },
+            { id: 'fa2', name: '2. 發電機與空壓機巡檢.doc', type: 'doc', status: '待處理', date: '2026-12-16', note: '空壓機排水閥定期保養與發電機空載試運轉。' },
+            { id: 'fa3', name: '3. 電動鐵捲門安全檢查.txt', type: 'txt', status: '已完成', date: '2026-12-04', note: '防壓感應條與煞車馬達正常。' },
+            { id: 'fa4', name: '4. 整棟大樓屋頂防水巡檢.doc', type: 'doc', status: '已完成', date: '2026-11-28', note: '排水孔已清除落葉，無積水滲漏。' }
+          ]
+        }
+      },
+      schedules: {
+        1: [
+          { id: 'm1-1', text: '1月例行：每月水電費抄表與核對登錄', tag: '水電', done: true },
+          { id: 'm1-2', text: '1月例行：全廠滅火器與避難指示燈點檢', tag: '消防', done: true },
+          { id: 'm1-3', text: '1月例行：廢機油與有害廢棄物清運聯單', tag: '環保', done: false }
+        ],
+        2: [
+          { id: 'm2-1', text: '2月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm2-2', text: '2月例行：春節連假前全廠斷電與消防總檢', tag: '消防', done: false }
+        ],
+        3: [
+          { id: 'm3-1', text: '3月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm3-2', text: '3月例行：第一季空壓機與發電機保養', tag: '設備', done: false },
+          { id: 'm3-3', text: '3月例行：大樓油水分離槽清淤', tag: '環保', done: false }
+        ],
+        4: [
+          { id: 'm4-1', text: '4月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm4-2', text: '4月例行：梅雨季前屋頂排水與鐵捲門巡檢', tag: '設備', done: false }
+        ],
+        5: [
+          { id: 'm5-1', text: '5月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm5-2', text: '5月例行：上半年消防設備功能測試', tag: '消防', done: false }
+        ],
+        6: [
+          { id: 'm6-1', text: '6月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm6-2', text: '6月例行：夏季空調保養與用電尖峰評估', tag: '水電', done: false },
+          { id: 'm6-3', text: '6月例行：上半年噪音與環境自主檢測', tag: '環保', done: false }
+        ],
+        7: [
+          { id: 'm7-1', text: '7月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm7-2', text: '7月例行：防颱演練與室外招牌/捲門檢視', tag: '設備', done: false }
+        ],
+        8: [
+          { id: 'm8-1', text: '8月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm8-2', text: '8月例行：高壓用電設備年度停電檢驗', tag: '水電', done: false }
+        ],
+        9: [
+          { id: 'm9-1', text: '9月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm9-2', text: '9月例行：第三季頂昇機與吊具安全檢查', tag: '設備', done: false }
+        ],
+        10: [
+          { id: 'm10-1', text: '10月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm10-2', text: '10月例行：防火管理人證照效期盤點與複訓報名', tag: '消防', done: false }
+        ],
+        11: [
+          { id: 'm11-1', text: '11月例行：每月水電費抄表與核對登錄', tag: '水電', done: false },
+          { id: 'm11-2', text: '11月例行：消防局年度申報前廠內預檢', tag: '消防', done: false }
+        ],
+        12: [
+          { id: 'm12-1', text: '12月例行：消防安全設備檢修申報', tag: '消防', done: true },
+          { id: 'm12-2', text: '12月例行：大樓噪音與環境自主檢測', tag: '環保', done: true },
+          { id: 'm12-3', text: '12月例行：每月水電費抄表與核對登錄', tag: '水電', done: true },
+          { id: 'm12-4', text: '12月例行：廢油廢水清運申報與合約檢視', tag: '環保', done: false },
+          { id: 'm12-5', text: '12月例行：發電機與空壓機保養巡檢', tag: '設備', done: false }
+        ]
+      },
+      stickies: [
+        { id: 's1', color: 'yellow', text: '臨時交辦：\n12/28 消防局現場抽查，請備妥申報書', x: -1, y: 20, offsetRight: 215 },
+        { id: 's2', color: 'green',  text: '注意！\n2號頂昇機年檢保養與簽核', x: -1, y: 42, offsetRight: 28 },
+        { id: 's3', color: 'blue',   text: '環保局噪音檢測報告（已回報）', x: -1, y: 210, offsetRight: 28 },
+        { id: 's4', color: 'yellow', text: '大樓水電費超支檢討 &\n12月抄表', x: -1, y: 365, offsetRight: 28 },
+        { id: 's5', color: 'yellow', text: '長官問起：\n本月消防安檢全數完成', x: -1, y: 500, offsetRight: 135 }
+      ],
+      recycleBin: []
+    };
+
+    /* ==========================================================================
+       全域狀態與儲存
+       ========================================================================== */
+    let state = loadState();
+    let zIndexCounter = 100;
+    let selectedScheduleId = null;
+    let selectedFileKey = null; // `${drawerKey}:${fileId}`
+    let openWindows = {}; // windowId -> { title, icon, minimized, maximized, el }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        }
+      } catch (e) {
+        console.warn('讀取 localStorage 失敗，使用預設資料', e);
+      }
+      return structuredClone(DEFAULT_STATE);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('寫入 localStorage 失敗', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ==========================================================================
+       SVG 像素感圖示庫
+       ========================================================================== */
+    const ICONS = {
+      computer: `<svg width="34" height="34" viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="19" fill="#c0c0c0" stroke="#000" stroke-width="1.5"/><rect x="6" y="7" width="20" height="13" fill="#008080" stroke="#404040"/><rect x="11" y="23" width="10" height="3" fill="#808080"/><rect x="7" y="26" width="18" height="3" fill="#c0c0c0" stroke="#000"/></svg>`,
+      network: `<svg width="34" height="34" viewBox="0 0 32 32"><circle cx="16" cy="14" r="10" fill="#46a3ff" stroke="#000" stroke-width="1.5"/><path d="M9 12h14M10 17h12M16 4c-3 4-3 16 0 20M16 4c3 4 3 16 0 20" stroke="#fff" fill="none"/><rect x="5" y="23" width="22" height="5" fill="#c0c0c0" stroke="#000"/></svg>`,
+      recycle: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M8 8h16l-2 20H10L8 8z" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/><rect x="6" y="5" width="20" height="3" fill="#c0c0c0" stroke="#000"/><path d="M12 12v12M16 12v12M20 12v12" stroke="#808080" stroke-width="1.5"/></svg>`,
+      folderFire: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M2 8h10l3 3h15v16H2z" fill="#f6d55c" stroke="#000" stroke-width="1.5"/><path d="M2 12h28v15H2z" fill="#ffe680" stroke="#000"/><path d="M16 14c2 2.5 4 4.2 4 6.5a4 4 0 0 1-8 0c0-2.3 2-4 4-6.5z" fill="#e53935"/></svg>`,
+      folderEnv: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M2 8h10l3 3h15v16H2z" fill="#f6d55c" stroke="#000" stroke-width="1.5"/><path d="M2 12h28v15H2z" fill="#ffe680" stroke="#000"/><path d="M11 23c1-6 6-9 10-8-1 5-4 8-10 8z" fill="#2e7d32"/></svg>`,
+      folderEnergy: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M2 8h10l3 3h15v16H2z" fill="#f6d55c" stroke="#000" stroke-width="1.5"/><path d="M2 12h28v15H2z" fill="#ffe680" stroke="#000"/><path d="M13 14c-2 2.5-3 4-3 5.5a3 3 0 0 0 6 0c0-1.5-1-3-3-5.5z" fill="#1e88e5"/><path d="M21 14l-3 5h2.5l-1 4 3.5-5h-2.5z" fill="#fbc02d" stroke="#000" stroke-width="0.5"/></svg>`,
+      folderFacility: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M2 8h10l3 3h15v16H2z" fill="#f6d55c" stroke="#000" stroke-width="1.5"/><path d="M2 12h28v15H2z" fill="#ffe680" stroke="#000"/><path d="M11 23l9-9 2 2-9 9z" fill="#607d8b" stroke="#000" stroke-width="0.7"/></svg>`,
+      txt: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M6 3h14l6 6v20H6z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M20 3v6h6" fill="#dcdcdc" stroke="#000"/><path d="M10 13h12M10 17h12M10 21h9" stroke="#333" stroke-width="1.5"/></svg>`,
+      doc: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M6 3h14l6 6v20H6z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M20 3v6h6" fill="#dcdcdc" stroke="#000"/><rect x="8" y="13" width="16" height="12" fill="#1e56a0"/><text x="16" y="22.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">W</text></svg>`,
+      xls: `<svg width="34" height="34" viewBox="0 0 32 32"><path d="M6 3h14l6 6v20H6z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M20 3v6h6" fill="#dcdcdc" stroke="#000"/><rect x="8" y="13" width="16" height="12" fill="#1e7e34"/><text x="16" y="22.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">X</text></svg>`,
+      img: `<svg width="34" height="34" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" fill="#ffe680" stroke="#000" stroke-width="1.5"/><circle cx="11" cy="12" r="2.5" fill="#e53935"/><path d="M5 24l6-6 4 4 4-5 8 7z" fill="#43a047"/></svg>`
+    };
+
+    /* ==========================================================================
+       桌面圖示渲染
+       ========================================================================== */
+    const DESKTOP_ITEMS = [
+      { id: 'computer', label: '我的電腦', icon: ICONS.computer, action: () => openComputerWindow() },
+      { id: 'network',  label: '網路鄰居', icon: ICONS.network,  action: () => openNetworkWindow() },
+      { id: 'recycle',  label: '資源回收筒', icon: ICONS.recycle, action: () => openRecycleWindow() },
+      { id: 'fire',     label: '【抽屜】消防安檢類', icon: ICONS.folderFire, action: () => openDrawerWindow('fire') },
+      { id: 'env',      label: '【抽屜】環保與噪音檢測', icon: ICONS.folderEnv, action: () => openDrawerWindow('env') },
+      { id: 'energy',   label: '【抽屜】水電與能源管理', icon: ICONS.folderEnergy, action: () => openDrawerWindow('energy') },
+      { id: 'facility', label: '【抽屜】廠房設備與大樓巡檢', icon: ICONS.folderFacility, action: () => openDrawerWindow('facility') },
+      { id: 'memo',     label: '廠長重要備忘錄.txt', icon: ICONS.txt, action: () => openMemoWindow() }
+    ];
+
+    function renderDesktopIcons() {
+      const container = document.getElementById('desktop-icons');
+      container.innerHTML = '';
+      DESKTOP_ITEMS.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'desktop-icon';
+        div.title = '雙擊開啟 ' + item.label;
+        div.innerHTML = `<div class="icon-svg">${item.icon}</div><div class="icon-label">${item.label}</div>`;
+        div.addEventListener('click', e => {
+          e.stopPropagation();
+          document.querySelectorAll('.desktop-icon').forEach(el => el.classList.remove('selected'));
+          div.classList.add('selected');
+        });
+        div.addEventListener('dblclick', e => {
+          e.stopPropagation();
+          item.action();
+        });
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById('desktop').addEventListener('click', () => {
+      document.querySelectorAll('.desktop-icon').forEach(el => el.classList.remove('selected'));
+      closeStartMenu();
+    });
+
+    /* ==========================================================================
+       視窗管理系統 (建立 / 拖曳 / 焦點 / 最小化 / 最大化 / 工作列)
+       ========================================================================== */
+    function createWindow({ id, title, icon, width, height, left, top, contentEl, onClose }) {
+      if (openWindows[id]) {
+        const win = openWindows[id];
+        win.minimized = false;
+        win.el.classList.remove('hidden');
+        focusWindow(id);
+        renderTaskbar();
+        return win.el;
+      }
+
+      const el = document.createElement('div');
+      el.className = 'win-window bevel-out';
+      el.id = 'win-' + id;
+      el.style.width = width + 'px';
+      el.style.height = height + 'px';
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+
+      el.innerHTML = `
+        <div class="win-titlebar">
+          <div class="win-title-left">
+            <span style="display:inline-flex;width:16px;height:16px;align-items:center;">${icon}</span>
+            <span>${title}</span>
+          </div>
+          <div class="win-title-controls">
+            <button class="ctrl-btn btn-min" type="button" title="最小化">_</button>
+            <button class="ctrl-btn btn-max" type="button" title="最大化">□</button>
+            <button class="ctrl-btn btn-close" type="button" title="關閉">×</button>
+          </div>
+        </div>
+        <div class="win-body"></div>
+      `;
+
+      const body = el.querySelector('.win-body');
+      body.appendChild(contentEl);
+
+      // 按鈕事件
+      el.querySelector('.btn-min').addEventListener('click', e => {
+        e.stopPropagation();
+        openWindows[id].minimized = true;
+        el.classList.add('hidden');
+        renderTaskbar();
+      });
+      el.querySelector('.btn-max').addEventListener('click', e => {
+        e.stopPropagation();
+        el.classList.toggle('maximized');
+        openWindows[id].maximized = el.classList.contains('maximized');
+      });
+      el.querySelector('.btn-close').addEventListener('click', e => {
+        e.stopPropagation();
+        el.remove();
+        delete openWindows[id];
+        if (onClose) onClose();
+        renderTaskbar();
+      });
+
+      el.addEventListener('mousedown', () => focusWindow(id));
+
+      // 拖曳視窗
+      makeDraggable(el, el.querySelector('.win-titlebar'), () => {
+        if (el.classList.contains('maximized')) return false;
+        focusWindow(id);
+        return true;
+      });
+
+      document.getElementById('windows-layer').appendChild(el);
+      openWindows[id] = { id, title, icon, minimized: false, maximized: false, el };
+      focusWindow(id);
+      renderTaskbar();
+      return el;
+    }
+
+    function focusWindow(id) {
+      document.querySelectorAll('.win-window').forEach(w => w.classList.remove('active'));
+      if (openWindows[id]) {
+        openWindows[id].el.style.zIndex = ++zIndexCounter;
+        openWindows[id].el.classList.add('active');
+      }
+      renderTaskbar();
+    }
+
+    function renderTaskbar() {
+      const container = document.getElementById('taskbar-tasks');
+      container.innerHTML = '';
+      Object.values(openWindows).forEach(win => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = win.el.classList.contains('active') && !win.minimized;
+        btn.className = 'task-btn' + (isActive ? ' active' : '');
+        btn.innerHTML = `<span style="display:inline-flex;width:14px;height:14px;flex-shrink:0;">${win.icon}</span><span style="overflow:hidden;text-overflow:ellipsis;">${win.title}</span>`;
+        btn.addEventListener('click', () => {
+          if (win.minimized) {
+            win.minimized = false;
+            win.el.classList.remove('hidden');
+            focusWindow(win.id);
+          } else if (isActive) {
+            win.minimized = true;
+            win.el.classList.add('hidden');
+            renderTaskbar();
+          } else {
+            focusWindow(win.id);
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function makeDraggable(targetEl, handleEl, canDragFn, onDragEnd) {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      handleEl.addEventListener('mousedown', e => {
+        if (e.target.closest('button') || e.target.closest('textarea') || e.target.closest('.sticky-color-dot')) return;
+        if (canDragFn && !canDragFn()) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = targetEl.getBoundingClientRect();
+        const parentRect = document.getElementById('desktop').getBoundingClientRect();
+        origX = rect.left - parentRect.left;
+        origY = rect.top - parentRect.top;
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        targetEl.style.left = Math.max(-40, origX + dx) + 'px';
+        targetEl.style.top = Math.max(0, origY + dy) + 'px';
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (dragging) {
+          dragging = false;
+          if (onDragEnd) onDragEnd(targetEl);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       核心視窗：【月份排程】年度與月度廠務行事曆
+       ========================================================================== */
+    function openScheduleWindow() {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;overflow:hidden;';
+
+      const tabs = document.createElement('div');
+      tabs.className = 'month-tabs';
+
+      const panel = document.createElement('div');
+      panel.className = 'month-tab-panel';
+
+      const listBox = document.createElement('div');
+      listBox.className = 'schedule-list bevel-in';
+
+      const footer = document.createElement('div');
+      footer.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;';
+      footer.innerHTML = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="win-btn" id="sch-add-btn" type="button">新增項目</button>
+          <button class="win-btn" id="sch-edit-btn" type="button">編輯</button>
+          <button class="win-btn" id="sch-pin-btn" type="button" title="將當月未完成事項釘選成桌面便條紙">📌 釘選成便條紙</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="win-btn primary" id="sch-ok-btn" type="button">確定</button>
+          <button class="win-btn" id="sch-cancel-btn" type="button">取消</button>
+        </div>
+      `;
+
+      panel.appendChild(listBox);
+      wrap.appendChild(tabs);
+      wrap.appendChild(panel);
+      wrap.appendChild(footer);
+
+      function renderTabsAndList() {
+        tabs.innerHTML = '';
+        for (let m = 1; m <= 12; m++) {
+          const t = document.createElement('div');
+          t.className = 'month-tab' + (state.activeMonth === m ? ' active' : '');
+          t.textContent = m + '月';
+          t.addEventListener('click', () => {
+            state.activeMonth = m;
+            selectedScheduleId = null;
+            saveState();
+            renderTabsAndList();
+          });
+          tabs.appendChild(t);
+        }
+
+        const items = state.schedules[state.activeMonth] || [];
+        listBox.innerHTML = '';
+        if (items.length === 0) {
+          listBox.innerHTML = `<div style="padding:18px;color:#666;text-align:center;">本月尚無排程項目，請點擊下方「新增項目」建立。</div>`;
+        } else {
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'schedule-row' + (item.done ? ' done' : '') + (selectedScheduleId === item.id ? ' selected' : '');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = !!item.done;
+            cb.addEventListener('click', e => {
+              e.stopPropagation();
+              item.done = cb.checked;
+              saveState();
+              renderTabsAndList();
+            });
+            const txt = document.createElement('span');
+            txt.className = 'sch-text';
+            txt.textContent = item.text + (item.done ? ' (完成)' : '');
+            const tag = document.createElement('span');
+            tag.className = 'schedule-tag';
+            tag.textContent = item.tag || '廠務';
+            row.appendChild(cb);
+            row.appendChild(txt);
+            row.appendChild(tag);
+            row.addEventListener('click', () => {
+              selectedScheduleId = item.id;
+              renderTabsAndList();
+            });
+            row.addEventListener('dblclick', () => openScheduleModal(item));
+            listBox.appendChild(row);
+          });
+        }
+      }
+
+      function openScheduleModal(existingItem = null) {
+        const isEdit = !!existingItem;
+        const m = state.activeMonth;
+        openModal(isEdit ? `編輯 ${m}月 廠務項目` : `新增 ${m}月 廠務項目`, `
+          <div class="form-row">
+            <label>項目內容：</label>
+            <input type="text" id="m-sch-text" class="win-input" value="${isEdit ? existingItem.text : m + '月例行：'}" />
+          </div>
+          <div class="form-row">
+            <label>分類標籤：</label>
+            <select id="m-sch-tag" class="win-select">
+              <option ${isEdit && existingItem.tag==='消防'?'selected':''}>消防</option>
+              <option ${isEdit && existingItem.tag==='環保'?'selected':''}>環保</option>
+              <option ${isEdit && existingItem.tag==='水電'?'selected':''}>水電</option>
+              <option ${isEdit && existingItem.tag==='設備'?'selected':''}>設備</option>
+              <option ${isEdit && existingItem.tag==='廠務'?'selected':''}>廠務</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;">
+            ${isEdit ? `<button class="win-btn" id="m-sch-del" type="button" style="margin-right:auto;color:#b00;">刪除</button>` : ''}
+            <button class="win-btn primary" id="m-sch-save" type="button">確定</button>
+            <button class="win-btn" id="m-sch-cancel" type="button">取消</button>
+          </div>
+        `, () => {
+          document.getElementById('m-sch-cancel').onclick = closeModal;
+          if (isEdit) {
+            document.getElementById('m-sch-del').onclick = () => {
+              state.schedules[m] = state.schedules[m].filter(x => x.id !== existingItem.id);
+              selectedScheduleId = null;
+              saveState();
+              renderTabsAndList();
+              closeModal();
+              showToast('已刪除該排程項目');
+            };
+          }
+          document.getElementById('m-sch-save').onclick = () => {
+            const val = document.getElementById('m-sch-text').value.trim();
+            const tag = document.getElementById('m-sch-tag').value;
+            if (!val) return;
+            if (isEdit) {
+              existingItem.text = val;
+              existingItem.tag = tag;
+            } else {
+              if (!state.schedules[m]) state.schedules[m] = [];
+              state.schedules[m].push({ id: 'sch-' + Date.now(), text: val, tag, done: false });
+            }
+            saveState();
+            renderTabsAndList();
+            closeModal();
+          };
+        });
+      }
+
+      footer.querySelector('#sch-add-btn').onclick = () => openScheduleModal(null);
+      footer.querySelector('#sch-edit-btn').onclick = () => {
+        const items = state.schedules[state.activeMonth] || [];
+        const found = items.find(x => x.id === selectedScheduleId) || items[0];
+        if (!found) { showToast('請先新增項目再進行編輯'); return; }
+        openScheduleModal(found);
+      };
+      footer.querySelector('#sch-pin-btn').onclick = () => {
+        const items = (state.schedules[state.activeMonth] || []).filter(x => !x.done);
+        if (items.length === 0) {
+          showToast(`${state.activeMonth}月 項目已全數完成！`);
+          return;
+        }
+        const summary = `【${state.activeMonth}月待辦重點】\n` + items.map(i => `• ${i.text.replace(/^\d+月例行：/, '')}`).join('\n');
+        addSticky('yellow', summary);
+        showToast(`已將 ${state.activeMonth}月 未完成項目釘選為便利貼`);
+      };
+      footer.querySelector('#sch-ok-btn').onclick = () => { saveState(); showToast('月份排程已儲存'); };
+      footer.querySelector('#sch-cancel-btn').onclick = () => {
+        const el = document.getElementById('win-schedule');
+        if (el) { el.remove(); delete openWindows['schedule']; renderTaskbar(); }
+      };
+
+      renderTabsAndList();
+
+      const vw = window.innerWidth;
+      const w = Math.min(620, vw - 40);
+      createWindow({
+        id: 'schedule',
+        title: '【月份排程】年度與月度廠務行事曆',
+        icon: ICONS.xls,
+        width: w,
+        height: 365,
+        left: Math.max(120, Math.round((vw - w) / 2) - 40),
+        top: 195,
+        contentEl: wrap
+      });
+    }
+
+    /* ==========================================================================
+       抽屜資料夾視窗 (消防 / 環保噪音 / 水電能源 / 設備巡檢)
+       ========================================================================== */
+    function openDrawerWindow(drawerKey) {
+      const drawer = state.drawers[drawerKey];
+      if (!drawer) return;
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;overflow:hidden;';
+
+      const toolbar = document.createElement('div');
+      toolbar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;';
+      toolbar.innerHTML = `
+        <span style="font-size:11px;color:#333;">雙擊檔案可查看與編輯詳細紀錄</span>
+        <button class="win-btn" id="drw-add-${drawerKey}" type="button">＋ 新增文件</button>
+      `;
+
+      const folderView = document.createElement('div');
+      folderView.className = 'folder-view bevel-in';
+
+      function renderFiles() {
+        folderView.innerHTML = '';
+        drawer.files.forEach(file => {
+          const item = document.createElement('div');
+          const key = `${drawerKey}:${file.id}`;
+          item.className = 'file-item' + (selectedFileKey === key ? ' selected' : '');
+          const iconSvg = ICONS[file.type] || ICONS.doc;
+          const badgeClass = file.status === '急件' ? 'urgent' : (file.status === '待處理' || file.status === '待追蹤' ? 'pending' : '');
+          item.innerHTML = `
+            <div style="width:36px;height:36px;">${iconSvg}</div>
+            <div class="file-name">${file.name}</div>
+            <span class="file-status-dot ${badgeClass}">${file.status || '正常'}</span>
+          `;
+          item.addEventListener('click', () => {
+            selectedFileKey = key;
+            renderFiles();
+          });
+          item.addEventListener('dblclick', () => openFileDetailModal(drawerKey, file, renderFiles));
+          folderView.appendChild(item);
+        });
+      }
+
+      toolbar.querySelector(`#drw-add-${drawerKey}`).onclick = () => {
+        openModal(`新增文件至 ${drawer.title}`, `
+          <div class="form-row">
+            <label>檔案名稱：</label>
+            <input type="text" id="nf-name" class="win-input" placeholder="例如：6. 消防設備保固書.doc" />
+          </div>
+          <div class="form-row">
+            <label>狀態：</label>
+            <select id="nf-status" class="win-select">
+              <option>已完成</option><option>待處理</option><option>待追蹤</option><option>有效中</option><option>急件</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>詳細備註：</label>
+            <textarea id="nf-note" class="win-textarea" rows="3"></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;">
+            <button class="win-btn primary" id="nf-ok" type="button">確定</button>
+            <button class="win-btn" id="nf-cancel" type="button">取消</button>
+          </div>
+        `, () => {
+          document.getElementById('nf-cancel').onclick = closeModal;
+          document.getElementById('nf-ok').onclick = () => {
+            const name = document.getElementById('nf-name').value.trim();
+            if (!name) return;
+            const ext = name.toLowerCase();
+            const type = ext.endsWith('.xls') ? 'xls' : ext.endsWith('.jpg') || ext.endsWith('.png') ? 'img' : ext.endsWith('.txt') ? 'txt' : 'doc';
+            drawer.files.push({
+              id: 'f-' + Date.now(),
+              name,
+              type,
+              status: document.getElementById('nf-status').value,
+              date: new Date().toISOString().slice(0, 10),
+              note: document.getElementById('nf-note').value.trim()
+            });
+            saveState();
+            renderFiles();
+            closeModal();
+            showToast('已新增文件');
+          };
+        });
+      };
+
+      wrap.appendChild(toolbar);
+      wrap.appendChild(folderView);
+      renderFiles();
+
+      const iconMap = { fire: ICONS.folderFire, env: ICONS.folderEnv, energy: ICONS.folderEnergy, facility: ICONS.folderFacility };
+      const offsetMap = { fire: [148, 42], env: [195, 76], energy: [230, 108], facility: [265, 138] };
+      const [left, top] = offsetMap[drawerKey] || [180, 70];
+
+      createWindow({
+        id: 'drawer-' + drawerKey,
+        title: drawer.title,
+        icon: iconMap[drawerKey] || ICONS.folderFire,
+        width: 495,
+        height: 295,
+        left,
+        top,
+        contentEl: wrap
+      });
+    }
+
+    function openFileDetailModal(drawerKey, file, onUpdated) {
+      openModal(`文件屬性與紀錄 - ${file.name}`, `
+        <div class="form-row">
+          <label>檔案名稱：</label>
+          <input type="text" id="fd-name" class="win-input" value="${file.name}" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-row">
+            <label>目前狀態：</label>
+            <select id="fd-status" class="win-select">
+              ${['已完成','待處理','待追蹤','有效中','急件'].map(s => `<option ${file.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-row">
+            <label>更新日期：</label>
+            <input type="date" id="fd-date" class="win-input" value="${file.date || '2026-12-22'}" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>備註內容：</label>
+          <textarea id="fd-note" class="win-textarea" rows="4">${file.note || ''}</textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;">
+          <button class="win-btn" id="fd-del" type="button" style="margin-right:auto;color:#b00;">刪除</button>
+          <button class="win-btn primary" id="fd-save" type="button">儲存</button>
+          <button class="win-btn" id="fd-close" type="button">關閉</button>
+        </div>
+      `, () => {
+        document.getElementById('fd-close').onclick = closeModal;
+        document.getElementById('fd-del').onclick = () => {
+          state.drawers[drawerKey].files = state.drawers[drawerKey].files.filter(x => x.id !== file.id);
+          saveState();
+          if (onUpdated) onUpdated();
+          closeModal();
+          showToast('已刪除文件');
+        };
+        document.getElementById('fd-save').onclick = () => {
+          file.name = document.getElementById('fd-name').value.trim() || file.name;
+          file.status = document.getElementById('fd-status').value;
+          file.date = document.getElementById('fd-date').value;
+          file.note = document.getElementById('fd-note').value;
+          saveState();
+          if (onUpdated) onUpdated();
+          closeModal();
+          showToast('已更新文件紀錄');
+        };
+      });
+    }
+
+    /* ==========================================================================
+       其他系統視窗：我的電腦 / 網路鄰居 / 資源回收筒 / 備忘錄記事本
+       ========================================================================== */
+    function openMemoWindow() {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;gap:6px;';
+      const ta = document.createElement('textarea');
+      ta.className = 'win-textarea bevel-in';
+      ta.style.cssText = 'flex:1;resize:none;font-size:13px;line-height:1.5;padding:8px;';
+      ta.value = state.memo || '';
+      ta.addEventListener('input', () => {
+        state.memo = ta.value;
+        saveState();
+      });
+      const tip = document.createElement('div');
+      tip.style.cssText = 'font-size:11px;color:#333;display:flex;justify-content:space-between;';
+      tip.innerHTML = `<span>記事本內容自動儲存於本機瀏覽器</span><span>尚鵬內湖廠務</span>`;
+      wrap.appendChild(ta);
+      wrap.appendChild(tip);
+
+      createWindow({
+        id: 'memo',
+        title: '廠長重要備忘錄.txt - 記事本',
+        icon: ICONS.txt,
+        width: 440,
+        height: 310,
+        left: 220,
+        top: 110,
+        contentEl: wrap
+      });
+    }
+
+    function openComputerWindow() {
+      const totalFiles = Object.values(state.drawers).reduce((sum, d) => sum + d.files.length, 0);
+      const monthItems = state.schedules[state.activeMonth] || [];
+      const doneCount = monthItems.filter(i => i.done).length;
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'font-size:12px;line-height:1.6;';
+      wrap.innerHTML = `
+        <div class="bevel-in" style="padding:10px;background:#fff;margin-bottom:10px;">
+          <b>尚鵬內湖廠務管理系統 (Win95 經典版)</b><br/>
+          目前月份：<b>${state.activeMonth} 月</b>（完成度：${doneCount} / ${monthItems.length}）<br/>
+          抽屜檔案總數：<b>${totalFiles}</b> 筆<br/>
+          桌面便利貼數量：<b>${state.stickies.length}</b> 張<br/>
+          資源回收筒項目：<b>${state.recycleBin.length}</b> 筆
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="win-btn" id="sys-export" type="button">💾 匯出 JSON 備份</button>
+          <button class="win-btn" id="sys-import" type="button">📂 匯入 JSON</button>
+          <button class="win-btn" id="sys-reset" type="button">🔄 重置示範資料</button>
+        </div>
+      `;
+      wrap.querySelector('#sys-export').onclick = exportJSON;
+      wrap.querySelector('#sys-import').onclick = () => document.getElementById('json-import-input').click();
+      wrap.querySelector('#sys-reset').onclick = resetToDefault;
+
+      createWindow({
+        id: 'computer',
+        title: '我的電腦 - 廠務系統總覽',
+        icon: ICONS.computer,
+        width: 390,
+        height: 235,
+        left: 170,
+        top: 90,
+        contentEl: wrap
+      });
+    }
+
+    function openNetworkWindow() {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'font-size:12px;line-height:1.7;';
+      wrap.innerHTML = `
+        <div class="bevel-in" style="padding:10px;background:#fff;height:100%;overflow-y:auto;">
+          <b>常用廠務與外部聯絡備註</b>
+          <hr/>
+          • 台北市政府消防局 - 消防安全設備檢修申報<br/>
+          • 環保局事業廢棄物申報與管理系統<br/>
+          • 台灣電力公司 (台電) 網路櫃檯 / 抄表核對<br/>
+          • 台灣自來水公司電子帳單服務<br/>
+          <br/>
+          <span style="color:#555;">（提示：可於「廠長重要備忘錄.txt」隨時增補電話與窗口姓名）</span>
+        </div>
+      `;
+      createWindow({
+        id: 'network',
+        title: '網路鄰居',
+        icon: ICONS.network,
+        width: 370,
+        height: 220,
+        left: 200,
+        top: 130,
+        contentEl: wrap
+      });
+    }
+
+    function openRecycleWindow() {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;gap:6px;';
+      const list = document.createElement('div');
+      list.className = 'bevel-in';
+      list.style.cssText = 'flex:1;overflow-y:auto;padding:6px;background:#fff;';
+
+      function renderBin() {
+        list.innerHTML = '';
+        if (state.recycleBin.length === 0) {
+          list.innerHTML = '<div style="padding:16px;text-align:center;color:#666;">資源回收筒是空的</div>';
+          return;
+        }
+        state.recycleBin.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:5px;border-bottom:1px solid #ddd;gap:8px;';
+          row.innerHTML = `<span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📝 ${item.text.replace(/\n/g,' ')}</span>`;
+          const btn = document.createElement('button');
+          btn.className = 'win-btn';
+          btn.style.minWidth = '54px';
+          btn.textContent = '還原';
+          btn.onclick = () => {
+            state.stickies.push(item);
+            state.recycleBin.splice(idx, 1);
+            saveState();
+            renderStickies();
+            renderBin();
+            showToast('已還原便利貼至桌面');
+          };
+          row.appendChild(btn);
+          list.appendChild(row);
+        });
+      }
+
+      const foot = document.createElement('div');
+      foot.style.cssText = 'display:flex;justify-content:flex-end;';
+      const clearBtn = document.createElement('button');
+      clearBtn.className = 'win-btn';
+      clearBtn.textContent = '清空回收筒';
+      clearBtn.onclick = () => {
+        state.recycleBin = [];
+        saveState();
+        renderBin();
+        showToast('已清空資源回收筒');
+      };
+      foot.appendChild(clearBtn);
+
+      renderBin();
+      wrap.appendChild(list);
+      wrap.appendChild(foot);
+
+      createWindow({
+        id: 'recycle',
+        title: '資源回收筒',
+        icon: ICONS.recycle,
+        width: 390,
+        height: 240,
+        left: 210,
+        top: 140,
+        contentEl: wrap
+      });
+    }
+
+    /* ==========================================================================
+       便利貼系統 (自由拖曳 / 編輯 / 變色 / 刪除進回收筒)
+       ========================================================================== */
+    function renderStickies() {
+      const layer = document.getElementById('stickies-layer');
+      layer.innerHTML = '';
+      const desktopW = document.getElementById('desktop').clientWidth || window.innerWidth;
+
+      state.stickies.forEach(note => {
+        const el = document.createElement('div');
+        el.className = `sticky-note ${note.color || 'yellow'}`;
+        el.dataset.id = note.id;
+
+        // 首次計算右側相對座標
+        let left = note.x;
+        if (left === -1 || typeof left !== 'number') {
+          left = Math.max(120, desktopW - (note.offsetRight || 40) - 178);
+          note.x = left;
+        }
+        el.style.left = left + 'px';
+        el.style.top = (note.y || 30) + 'px';
+        el.style.zIndex = 60;
+
+        el.innerHTML = `
+          <div class="sticky-header">
+            <div class="sticky-dots">
+              <span class="sticky-color-dot" style="background:#fdf59a" data-c="yellow" title="黃色"></span>
+              <span class="sticky-color-dot" style="background:#a8f0a4" data-c="green" title="綠色"></span>
+              <span class="sticky-color-dot" style="background:#a8e4f9" data-c="blue" title="藍色"></span>
+              <span class="sticky-color-dot" style="background:#ffc4d6" data-c="pink" title="粉紅"></span>
+            </div>
+            <button class="sticky-del-btn" type="button" title="移至資源回收筒">×</button>
+          </div>
+          <textarea class="sticky-textarea" spellcheck="false">${note.text}</textarea>
+        `;
+
+        el.addEventListener('mousedown', () => {
+          el.style.zIndex = ++zIndexCounter;
+        });
+
+        // 變色
+        el.querySelectorAll('.sticky-color-dot').forEach(dot => {
+          dot.addEventListener('click', e => {
+            e.stopPropagation();
+            note.color = dot.dataset.c;
+            el.className = `sticky-note ${note.color}`;
+            saveState();
+          });
+        });
+
+        // 刪除至資源回收筒
+        el.querySelector('.sticky-del-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          state.recycleBin.unshift(note);
+          state.stickies = state.stickies.filter(s => s.id !== note.id);
+          saveState();
+          renderStickies();
+          showToast('便利貼已移至資源回收筒');
+        });
+
+        // 即時儲存文字
+        const ta = el.querySelector('.sticky-textarea');
+        ta.addEventListener('input', () => {
+          note.text = ta.value;
+          saveState();
+        });
+
+        // 拖曳
+        makeDraggable(el, el, () => true, target => {
+          note.x = parseInt(target.style.left, 10) || 0;
+          note.y = parseInt(target.style.top, 10) || 0;
+          saveState();
+        });
+
+        layer.appendChild(el);
+      });
+    }
+
+    function addSticky(color = 'yellow', text = '新便利貼：\n點擊這裡直接編輯內容') {
+      const desktopW = document.getElementById('desktop').clientWidth || window.innerWidth;
+      state.stickies.push({
+        id: 'st-' + Date.now(),
+        color,
+        text,
+        x: Math.max(180, desktopW - 320 + Math.floor(Math.random() * 60)),
+        y: 80 + Math.floor(Math.random() * 90)
+      });
+      saveState();
+      renderStickies();
+    }
+
+    /* ==========================================================================
+       對話框 (Modal) / 開始選單 / 匯出匯入 / 時鐘
+       ========================================================================== */
+    function openModal(title, htmlContent, onMount) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-content').innerHTML = htmlContent;
+      document.getElementById('modal-overlay').classList.add('open');
+      if (onMount) onMount();
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+    }
+    document.getElementById('modal-close-x').onclick = closeModal;
+
+    const startBtn = document.getElementById('start-btn');
+    const startMenu = document.getElementById('start-menu');
+    function closeStartMenu() {
+      startMenu.classList.remove('open');
+      startBtn.classList.remove('active');
+    }
+    startBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      startMenu.classList.toggle('open');
+      startBtn.classList.toggle('active');
+    });
+    startMenu.addEventListener('click', e => {
+      const item = e.target.closest('.start-item');
+      if (!item) return;
+      const act = item.dataset.action;
+      if (act === 'open-schedule') openScheduleWindow();
+      if (act === 'open-drawer') openDrawerWindow(item.dataset.drawer);
+      if (act === 'new-sticky') addSticky('yellow', '臨時交辦：\n');
+      if (act === 'open-memo') openMemoWindow();
+      if (act === 'open-recycle') openRecycleWindow();
+      if (act === 'export-json') exportJSON();
+      if (act === 'import-json') document.getElementById('json-import-input').click();
+      if (act === 'reset-default') resetToDefault();
+      closeStartMenu();
+    });
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `尚鵬內湖廠務備份_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    }
+
+    document.getElementById('json-import-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = Object.assign(structuredClone(DEFAULT_STATE), parsed);
+          saveState();
+          location.reload();
+        } catch (err) {
+          showToast('JSON 格式錯誤，無法匯入');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function resetToDefault() {
+      openModal('確認還原預設資料', `
+        <p style="font-size:12px;margin:6px 0 14px;">確定要還原所有抽屜、月份排程與便利貼至預設示範狀態嗎？</p>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button class="win-btn primary" id="rst-yes" type="button">確定還原</button>
+          <button class="win-btn" id="rst-no" type="button">取消</button>
+        </div>
+      `, () => {
+        document.getElementById('rst-no').onclick = closeModal;
+        document.getElementById('rst-yes').onclick = () => {
+          localStorage.removeItem(STORAGE_KEY);
+          location.reload();
+        };
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const period = h >= 12 ? '下午' : '上午';
+      h = h % 12 || 12;
+      document.getElementById('systray-clock').textContent = `${period} ${String(h).padStart(2, '0')}:${m}`;
+    }
+
+    /* ==========================================================================
+       啟動初始化（對齊概念圖預設開啟視窗）
+       ========================================================================== */
+    window.addEventListener('load', () => {
+      renderDesktopIcons();
+      renderStickies();
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // 預設開啟「【抽屜】消防安檢類」與「【月份排程】」
+      openDrawerWindow('fire');
+      openScheduleWindow();
+      focusWindow('schedule');
+    });
+  </script>
+</body>
+</html>
