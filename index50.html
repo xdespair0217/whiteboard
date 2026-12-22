@@ -3,1238 +3,1893 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stellantis 台灣總代理全車系規格與輪胎底盤藍圖指南 v7（24車型・3品牌完整版）</title>
+<title>AutoDMS 工單編輯與列印工具</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root {
-    --bg: #070d17;
-    --bg-grid: rgba(56, 189, 248, 0.055);
-    --panel: #0c1626;
-    --panel-2: #112038;
-    --border: #203e66;
-    --text: #eef4fc;
-    --muted: #9ab3d1;
-    --accent: #38bdf8;
-    --accent-2: #f59e0b;
-    --qv-red: #ef4444;
-    --peugeot-blue: #60a5fa;
-    --jeep-green: #22c55e;
-    --diff-bg: rgba(245, 158, 11, 0.14);
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    --ui-bg: #f1f5f9;
+    --ui-panel: #ffffff;
+    --ui-border: #cbd5e1;
+    --ui-primary: #16a34a;
+    --ui-primary-hover: #15803d;
+    --ui-text: #1e293b;
+    --ui-muted: #64748b;
   }
-
   * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    font-family: var(--sans);
-    font-size: 16px;
-    color: var(--text);
-    background-color: var(--bg);
-    background-image:
-      linear-gradient(var(--bg-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-    background-size: 32px 32px;
-    line-height: 1.6;
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--ui-bg);
+    color: var(--ui-text);
   }
 
-  .container {
-    max-width: 1640px;
-    margin: 0 auto;
-    padding: 24px 20px 60px;
-  }
-
-  header {
+  /* ===== APP LAYOUT ===== */
+  .app-shell {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 22px;
-  }
-
-  .title-block .kicker {
-    font-family: var(--mono);
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-    margin-bottom: 6px;
-  }
-
-  .title-block h1 {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 700;
-  }
-
-  .title-block p {
-    margin: 6px 0 0;
-    font-size: 15px;
-    color: var(--muted);
-  }
-
-  .badge-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .chip {
-    font-family: var(--mono);
-    font-size: 13px;
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--muted);
-    border-radius: 4px;
-  }
-  .chip strong { color: var(--accent); }
-
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-
-  .view-switch {
-    display: flex;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    height: 100vh;
     overflow: hidden;
   }
-
-  .view-switch button {
-    cursor: pointer;
-    background: var(--panel);
-    border: none;
-    color: var(--muted);
-    padding: 12px 20px;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: var(--sans);
-  }
-
-  .view-switch button.active {
-    background: var(--accent);
-    color: #06101d;
-  }
-
-  .brand-bar {
+  .editor-pane {
+    width: 485px;
+    min-width: 400px;
+    max-width: 550px;
+    background: var(--ui-panel);
+    border-right: 1px solid var(--ui-border);
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 14px;
+    flex-direction: column;
+    height: 100vh;
+    z-index: 10;
   }
-
-  .brand-btn {
-    cursor: pointer;
-    background: #060b14;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
-    font-family: var(--sans);
-    transition: all 0.15s ease;
-  }
-  .brand-btn.active {
-    background: var(--accent-2);
-    color: #06101d;
-    border-color: var(--accent-2);
-  }
-
-  .model-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  .tab-btn {
-    cursor: pointer;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    color: var(--muted);
+  .editor-header {
     padding: 11px 15px;
-    border-radius: 6px;
-    font-family: var(--sans);
-    font-size: 15px;
-    text-align: left;
-    transition: all 0.15s ease;
-  }
-
-  .tab-btn .yr {
-    display: block;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-
-  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
-  .tab-btn.active {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: var(--accent);
+    background: #0f172a;
     color: #fff;
-  }
-  .tab-btn.active.qv {
-    background: rgba(239, 68, 68, 0.16);
-    border-color: var(--qv-red);
-  }
-  .tab-btn.active.peugeot {
-    background: rgba(96, 165, 250, 0.18);
-    border-color: var(--peugeot-blue);
-  }
-  .tab-btn.active.jeep {
-    background: rgba(34, 197, 94, 0.18);
-    border-color: var(--jeep-green);
-  }
-
-  .panel-section { display: none; }
-  .panel-section.active { display: block; }
-
-  .grid-main {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 20px;
-  }
-
-  @media (max-width: 1024px) {
-    .grid-main { grid-template-columns: 1fr; }
-  }
-
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-  }
-
-  .card-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px dashed var(--border);
+    justify-content: space-between;
+    gap: 8px;
   }
-
-  .card-title {
-    font-family: var(--mono);
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    font-weight: 700;
+  .editor-header h1 {
+    margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: 0.5px;
   }
-
-  .card-sub {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--muted);
+  .editor-header .ver {
+    font-size: 11px; background: #16a34a; padding: 2px 8px; border-radius: 99px; color: #fff; font-weight: 600;
   }
-
-  .blueprint-wrap {
-    background: #060b14;
-    border: 1px solid #162a47;
+  .toolbar {
+    padding: 9px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--ui-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .format-bar {
+    padding: 8px 14px;
+    background: #f0fdf4;
+    border-bottom: 1px solid #bbf7d0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .format-bar label {
+    font-size: 12px; font-weight: 700; color: #166534; white-space: nowrap;
+  }
+  .format-bar select {
+    flex: 1;
+    border: 1.5px solid #22c55e;
     border-radius: 6px;
-    padding: 16px;
-    margin-bottom: 16px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #14532d;
+    background: #fff;
+    font-family: inherit;
+    cursor: pointer;
   }
-
-  svg { width: 100%; height: auto; display: block; }
-
-  .hotspot { cursor: pointer; }
-  .hotspot circle.pulse {
-    fill: rgba(56, 189, 248, 0.2);
-    stroke: var(--accent);
-    stroke-width: 2;
-  }
-  .hotspot circle.core { fill: var(--accent); }
-  .hotspot:hover circle.pulse, .hotspot.selected circle.pulse {
-    fill: rgba(245, 158, 11, 0.3);
-    stroke: var(--accent-2);
-  }
-  .hotspot:hover circle.core, .hotspot.selected circle.core {
-    fill: var(--accent-2);
-  }
-
-  .dim-line { stroke: #4b7bb5; stroke-width: 1.2; stroke-dasharray: 4,3; }
-  .dim-text { fill: #bfdbfe; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 600; }
-
-  .inspector-box {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent-2);
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    padding: 6px 10px;
     border-radius: 6px;
-    padding: 16px 18px;
-    min-height: 92px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: inherit;
+    transition: all 0.12s;
   }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn-primary {
+    background: var(--ui-primary); border-color: var(--ui-primary); color: #fff;
+  }
+  .btn-primary:hover { background: var(--ui-primary-hover); border-color: var(--ui-primary-hover); }
+  .btn-sm { padding: 3px 7px; font-size: 11.5px; }
+  .btn-danger { color: #dc2626; border-color: #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
 
-  .inspector-box .label {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--accent-2);
-    margin-bottom: 4px;
+  /* Dropzone */
+  .dropzone {
+    margin: 9px 14px 4px;
+    border: 2px dashed #3b82f6;
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+  }
+  .dropzone .dz-title { font-size: 12.5px; font-weight: 700; color: #1d4ed8; }
+  .dropzone .dz-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+  .status-bar {
+    margin: 4px 14px 4px;
+    font-size: 11.5px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    display: none;
+  }
+  .status-bar.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .status-bar.warn { display: block; background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .status-bar.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--ui-border);
+    padding: 0 14px;
+    background: #fff;
+    gap: 4px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 11px;
+    font-size: 12.5px;
     font-weight: 700;
+    color: var(--ui-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    color: var(--ui-primary);
+    border-bottom-color: var(--ui-primary);
   }
 
-  .inspector-box .val {
-    font-size: 18px;
+  .editor-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 24px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .sec-title {
+    font-size: 12px;
     font-weight: 700;
-    margin-bottom: 4px;
+    color: #0f766e;
+    background: #f0fdfa;
+    border-left: 3px solid #14b8a6;
+    padding: 4px 8px;
+    margin: 12px 0 8px;
+    border-radius: 0 4px 4px 0;
   }
+  .sec-title:first-child { margin-top: 0; }
 
-  .inspector-box .desc {
-    font-size: 15px;
-    color: var(--muted);
-  }
-
-  .tire-pair {
+  .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-bottom: 16px;
+    gap: 7px 10px;
   }
+  .form-grid.col1 { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 2px; }
+  .field.span2 { grid-column: span 2; }
+  .field label { font-size: 11.5px; color: #475569; font-weight: 600; }
+  .field input, .field select, .field textarea {
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: #0f172a;
+    background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+  }
+  .field textarea { resize: vertical; min-height: 46px; }
 
-  .tire-card {
-    background: #060b14;
-    border: 1px solid #162a47;
+  /* Items Editor Table */
+  .items-toolbar {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap;
+  }
+  .item-card {
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
-    padding: 14px;
-    text-align: center;
+    padding: 7px 8px;
+    margin-bottom: 7px;
+    background: #f8fafc;
   }
-
-  .tire-pos {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--muted);
+  .item-card-top {
+    display: flex; align-items: center; gap: 5px; margin-bottom: 5px;
   }
-
-  .tire-size {
-    font-family: var(--mono);
-    font-size: 20px;
-    font-weight: 700;
-    color: #fff;
-    margin: 6px 0 4px;
+  .item-seq {
+    width: 24px; height: 22px; background: #338033; color: #fff;
+    border-radius: 4px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-
-  .tire-rim {
-    font-family: var(--mono);
-    font-size: 14px;
-    color: var(--accent);
+  .item-card input, .item-card select {
+    border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 5px; font-size: 12px; font-family: inherit;
+    background: #fff;
   }
-
-  .tire-svg-ring {
-    width: 96px;
-    height: 96px;
-    margin: 8px auto 4px;
+  .item-card-bot {
+    display: grid; grid-template-columns: 1fr 1fr 0.65fr 0.75fr 0.85fr; gap: 5px;
   }
+  .item-mini-label { font-size: 10px; color: #64748b; display: block; margin-bottom: 1px; }
 
-  .spec-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
+  /* ===== PREVIEW PANE ===== */
+  .preview-pane {
+    flex: 1;
+    overflow: auto;
+    background: #525659;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 20px 50px;
   }
-
-  .spec-row {
+  .preview-bar {
+    width: 100%;
+    max-width: 820px;
     display: flex;
     justify-content: space-between;
-    gap: 16px;
-    padding: 9px 12px;
-    background: rgba(17, 32, 56, 0.65);
-    border: 1px solid rgba(32, 62, 102, 0.8);
-    border-radius: 4px;
-    font-size: 15px;
-  }
-
-  .spec-row .k { color: var(--muted); white-space: nowrap; }
-  .spec-row .v { font-family: var(--mono); text-align: right; color: var(--text); }
-
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
     align-items: center;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 14px 16px;
-    border-radius: 8px;
-    margin-bottom: 16px;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .preview-bar select {
+    background: #334155; color: #fff; border: 1px solid #475569; border-radius: 4px; padding: 3px 6px; font-size: 12px;
   }
 
-  .filter-btn {
-    cursor: pointer;
-    background: #060b14;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 8px 14px;
-    border-radius: 5px;
-    font-size: 14px;
-    font-family: var(--sans);
+  /* ===== 1:1 PRINT DOCUMENT (EXACT AutoDMS結帳.pdf & AutoDMS維修.pdf GEOMETRY) ===== */
+  .paper-wrapper {
+    transform-origin: top center;
+    display: flex;
+    flex-direction: column;
+    gap: 18pt;
   }
-  .filter-btn.active {
-    background: var(--accent);
-    color: #06101d;
-    border-color: var(--accent);
+  .paper-sheet {
+    width: 612pt;
+    height: 792pt;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    padding: 14pt 17.34pt 12pt 17.34pt;
+    color: #000000;
+    font-family: "Cambria", "Microsoft JhengHei", serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    position: relative;
+    overflow: hidden;
+  }
+  .paper-sheet.expandable {
+    height: auto;
+    min-height: 792pt;
+    overflow: visible;
+  }
+
+  /* Header */
+  .doc-header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2pt;
+  }
+  .doc-header-left { width: 225pt; }
+  .doc-logo {
+    height: 31pt;
+    width: auto;
+    max-width: 155pt;
+    object-fit: contain;
+    object-position: left center;
+    display: block;
+    margin-bottom: 1.5pt;
+  }
+  .doc-company {
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 10pt;
     font-weight: 700;
+    line-height: 1.26;
+    color: #000;
   }
-
-  .toggle-diff {
-    margin-left: auto;
+  .doc-company-sub {
+    font-family: "Cambria", "Microsoft JhengHei", sans-serif;
+    font-size: 8pt;
+    line-height: 1.3;
+    color: #000;
+  }
+  .doc-header-mid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 8pt;
+    text-align: center;
+    pointer-events: none;
+  }
+  .doc-title {
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 16pt;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #000;
+  }
+  .doc-header-right {
+    width: 185pt;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .barcode-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    cursor: pointer;
-    color: var(--accent-2);
-    font-weight: 600;
+    justify-content: flex-end;
+    gap: 5pt;
+    width: 100%;
+    margin-top: 1pt;
   }
-  .toggle-diff input { width: 18px; height: 18px; cursor: pointer; }
-
-  .table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel);
+  .order-no-label {
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8pt;
+    color: #000;
+    white-space: nowrap;
+    margin-bottom: 8pt;
+  }
+  .barcode-box {
+    width: 150pt;
+    text-align: center;
+  }
+  .barcode-box svg {
+    width: 150pt;
+    height: 27pt;
+    display: block;
+  }
+  .barcode-text {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 10.5pt;
+    font-weight: 700;
+    letter-spacing: 0.8pt;
+    line-height: 1.1;
+    color: #000;
+  }
+  .doc-meta-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    font-family: "Cambria", "Microsoft JhengHei", sans-serif;
+    font-size: 8pt;
+    margin-top: 25pt;
+    gap: 58pt;
   }
 
-  table.matrix-table {
+  /* Customer Info Box */
+  .cust-box {
+    width: 100%;
+    background: #D6F7DE;
+    border: 0.6pt solid #808080;
+    border-bottom: none;
+    padding: 2pt 4pt 2pt 4pt;
+    font-size: 9pt;
+    line-height: 13.1pt;
+  }
+  .cust-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
-    min-width: 2900px;
+    table-layout: fixed;
   }
-
-  table.matrix-table th, table.matrix-table td {
-    padding: 11px 12px;
-    border-bottom: 1px solid var(--border);
-    border-right: 1px solid rgba(32, 62, 102, 0.45);
-    vertical-align: top;
+  .cust-table td {
+    padding: 0;
+    vertical-align: middle;
+    height: 13.1pt;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .c-lbl {
+    text-align: right;
+    color: #000;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.8pt;
+    padding-right: 3pt !important;
+  }
+  .c-val {
     text-align: left;
+    color: #0000CC;
+    font-family: "Cambria", "Microsoft JhengHei", serif;
+    font-size: 9.2pt;
+    font-weight: 700;
+  }
+  .badge-fb {
+    height: 10.5pt;
+    vertical-align: middle;
+    margin-left: 28pt;
   }
 
-  table.matrix-table th {
-    background: #060b14;
-    color: var(--accent);
-    font-family: var(--sans);
-    font-size: 14px;
-    position: sticky;
-    top: 0;
+  /* Main Work Order Table */
+  .main-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 0.6pt solid #808080;
+  }
+  .main-table th {
+    background: #338033;
+    color: #FFFFFF;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    height: 12.75pt;
+    padding: 0 2pt;
+    border: 0.6pt solid #808080;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .main-table td {
+    height: 12.6pt;
+    padding: 0 2.5pt;
+    font-size: 8.8pt;
+    vertical-align: middle;
+    border-left: 0.6pt solid #808080;
+    border-right: 0.6pt solid #808080;
+    border-top: none;
+    border-bottom: none;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .main-table .dbl-r { border-right: 2.2pt double #808080 !important; }
+  .main-table .col-seq { text-align: center; color: #000; font-family: "Cambria", serif; }
+  .main-table .col-cat { text-align: center; color: #0000AA; font-family: "Microsoft JhengHei", sans-serif; font-size: 8.5pt; }
+  .main-table .col-code { text-align: left; color: #0000AA; font-family: "Cambria", "Microsoft JhengHei", serif; font-weight: 700; }
+  .main-table .col-name { text-align: left; color: #0000AA; font-family: "Microsoft JhengHei", sans-serif; font-size: 8.5pt; }
+  .main-table .col-num { text-align: right; color: #0000AA; font-family: "Microsoft JhengHei", sans-serif; font-size: 8.5pt; }
+  .main-table .col-mint { background: #D6F7DE; }
+
+  /* Totals rows */
+  .totals-row td {
+    border-top: 0.6pt solid #808080 !important;
+    background: #D6F7DE;
+    height: 13.3pt;
+    color: #0000AA;
+    font-weight: 700;
+  }
+  .totals-row .tot-lbl {
+    text-align: center;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 9pt;
+  }
+  .totals-row .tot-num {
+    text-align: right;
+    font-family: "Cambria", serif;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+  .totals-pad td {
+    background: #D6F7DE;
+    height: 13.2pt;
+  }
+  .totals-pad-last td {
+    background: #D6F7DE;
+    height: 13.2pt;
+    border-bottom: 0.6pt solid #808080 !important;
   }
 
-  table.matrix-table th .sub-yr {
-    display: block;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 400;
+  /* Notes Box */
+  .notes-box {
+    width: 100%;
+    border-left: 0.6pt solid #808080;
+    border-right: 0.6pt solid #808080;
+    padding: 2.5pt 4pt 8pt 4pt;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.4pt;
+    line-height: 1.38;
+    color: #000;
+    min-height: 82pt;
   }
-
-  table.matrix-table tr.is-diff td.item-col {
-    border-left: 4px solid var(--accent-2);
-  }
-  table.matrix-table tr.is-diff td {
-    background: var(--diff-bg);
-  }
-
-  .diff-tag {
-    display: inline-block;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent-2);
-    border: 1px solid rgba(245, 158, 11, 0.6);
-    padding: 1px 4px;
-    border-radius: 3px;
-    margin-left: 5px;
-  }
-
-  .brand-pill {
-    display: inline-block;
-    font-family: var(--mono);
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 3px;
-    margin-bottom: 3px;
-    background: rgba(56, 189, 248, 0.14);
-    color: var(--accent);
-  }
-  .brand-pill.peugeot {
-    background: rgba(96, 165, 250, 0.18);
-    color: #93c5fd;
-  }
-  .brand-pill.jeep {
-    background: rgba(34, 197, 94, 0.18);
-    color: #86efac;
-  }
-
-  .compare-selectors {
+  .notes-box.tall { min-height: 98pt; padding-bottom: 14pt; }
+  .note-line {
     display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 1pt;
+  }
+  .note-lbl {
+    width: 44pt;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .note-tri {
+    width: 7.5pt;
+    height: 8.5pt;
+    margin: 2pt 3pt 0 2pt;
+    flex-shrink: 0;
+  }
+  .note-text {
+    flex: 1;
+    word-break: break-all;
+  }
+  .disclaimer {
+    margin-top: 1pt;
+    line-height: 1.35;
+  }
+
+  /* Billing Table */
+  .bill-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 0.6pt solid #48DB6D;
+  }
+  .bill-table th {
+    background: #3CB371;
+    color: #FFFFFF;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    height: 13pt;
+    border: 0.6pt solid #48DB6D;
+    text-align: center;
+  }
+  .bill-table td {
+    height: 13pt;
+    padding: 0 3pt;
+    border: 0.6pt solid #48DB6D;
+    color: #0000AA;
+    font-size: 8.5pt;
+    font-family: "Microsoft JhengHei", sans-serif;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .bill-table .dbl-grn { border-right: 2.2pt double #48DB6D !important; }
+  .bill-table .b-num { text-align: right; }
+  .bill-table .b-ctr { text-align: center; }
+  .bill-table .b-mint { background: #D6F7DE; }
+  .bill-recv-flex {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 14px 16px;
-    border-radius: 8px;
+    padding: 0 2pt;
   }
 
-  select {
-    background: #060b14;
-    border: 1px solid var(--border);
-    color: #fff;
-    padding: 10px 14px;
-    border-radius: 5px;
-    font-family: var(--sans);
-    font-size: 15px;
+  /* Staff Bar (維修車歷 single-row) */
+  .staff-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 0.6pt solid #48DB6D;
+    border-top: none;
+  }
+  .staff-table td {
+    width: 25%;
+    background: #3CB371;
+    color: #FFFFFF;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    height: 13.25pt;
+    text-align: center;
+    border: 0.6pt solid #48DB6D;
   }
 
-  .note {
-    margin-top: 20px;
-    font-size: 14px;
-    color: var(--muted);
-    border-top: 1px solid var(--border);
-    padding-top: 14px;
+  /* Staff Signature Box (結帳工單 2-row: header + 49pt signature cells) */
+  .checkout-staff-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 0.6pt solid #48DB6D;
+    border-top: none;
+  }
+  .checkout-staff-table th {
+    width: 25%;
+    background: #3CB371;
+    color: #FFFFFF;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    height: 13.25pt;
+    text-align: center;
+    border: 0.6pt solid #48DB6D;
+  }
+  .checkout-staff-table td {
+    width: 25%;
+    height: 48pt;
+    padding: 4pt 4pt;
+    background: #FFFFFF;
+    color: #0000AA;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 9pt;
+    vertical-align: middle;
+    text-align: left;
+    border: 0.6pt solid #48DB6D;
+  }
+  .checkout-staff-table td.customer-copy-stamp {
+    text-align: center;
+    font-size: 13pt;
+    color: #0000AA;
+    letter-spacing: 0.5pt;
+  }
+
+  /* Signature Line */
+  .sig-row {
+    display: flex;
+    justify-content: center;
+    gap: 75pt;
+    margin-top: 10pt;
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 8.8pt;
+    color: #000;
+  }
+  .sig-item {
+    display: flex;
+    align-items: flex-end;
+    gap: 2pt;
+  }
+  .sig-line {
+    display: inline-block;
+    width: 105pt;
+    border-bottom: 0.7pt solid #000;
+    height: 10pt;
+  }
+
+  /* ===== PRINT MODE ===== */
+  @page {
+    size: letter portrait;
+    margin: 0;
+    @top-left { content: none; }
+    @top-center { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-center { content: none; }
+    @bottom-right { content: none; }
+  }
+  @media print {
+    html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+    .app-shell { display: block !important; height: auto !important; overflow: visible !important; }
+    .editor-pane, .preview-bar { display: none !important; }
+    .preview-pane {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #fff !important;
+      overflow: visible !important;
+      display: block !important;
+    }
+    .paper-wrapper {
+      transform: none !important;
+      gap: 0 !important;
+      display: block !important;
+    }
+    .paper-sheet {
+      box-shadow: none !important;
+      margin: 0 auto !important;
+      width: 612pt !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .paper-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="title-block">
-      <div class="kicker">STELLANTIS TAIWAN // MULTI-BRAND SPEC BLUEPRINT v7</div>
-      <h1>台灣總代理全車系規格與差異查詢藍圖（24車型・3品牌）</h1>
-      <p>整合 Alfa Romeo（9款）、PEUGEOT（11款）與 Jeep Wrangler（4款：一般版＋85th &amp; Whitecap 特仕）官方規配資料</p>
-    </div>
-    <div class="badge-row">
-      <span class="chip"><strong>3</strong> 品牌</span>
-      <span class="chip"><strong>24</strong> 車型等級</span>
-      <span class="chip"><strong>25</strong> 核心欄位</span>
-    </div>
-  </header>
-
-  <div class="top-bar">
-    <div class="view-switch">
-      <button id="btnBlueprint" class="active">藍圖檢視（分品牌）</button>
-      <button id="btnMatrix">全系列差異總表（跨品牌）</button>
-      <button id="btnCompare">兩車並排比較（跨品牌）</button>
-    </div>
-    <div class="chip">對比模式皆支援 <strong>Alfa Romeo × PEUGEOT × Jeep</strong> 全系列跨品牌比較</div>
-  </div>
-
-  <!-- 1. Blueprint View -->
-  <div id="blueprintPanel" class="panel-section active">
-    <div class="brand-bar" id="brandBar">
-      <button class="brand-btn active" data-brand="ALL">全部品牌 (24)</button>
-      <button class="brand-btn" data-brand="Alfa Romeo">Alfa Romeo (9)</button>
-      <button class="brand-btn" data-brand="PEUGEOT">PEUGEOT (11)</button>
-      <button class="brand-btn" data-brand="Jeep">Jeep (4)</button>
+<div class="app-shell">
+  <!-- ===== LEFT EDITOR PANEL ===== -->
+  <aside class="editor-pane">
+    <div class="editor-header">
+      <h1>AutoDMS 工單編輯列印工具</h1>
+      <span class="ver">v2.0 結帳/維修雙版型</span>
     </div>
 
-    <div class="model-tabs" id="modelTabs"></div>
+    <div class="format-bar">
+      <label for="f_printFormat">格式：</label>
+      <select id="f_printFormat" onchange="onFormatChange()">
+        <option value="checkout_2copy">結帳工單（一式兩份：簽名聯＋收執聯）</option>
+        <option value="checkout_copy1">結帳工單（僅第 1 聯：客戶簽名聯）</option>
+        <option value="checkout_copy2">結帳工單（僅第 2 聯：客戶收執聯）</option>
+        <option value="history">維修車歷（單頁版）</option>
+      </select>
+      <select id="f_brandLogo" onchange="syncAndRender()" style="flex:0 0 118px;">
+        <option value="auto">Logo: 自動</option>
+        <option value="peugeot">PEUGEOT</option>
+        <option value="citroen">CITROËN</option>
+      </select>
+    </div>
 
-    <div class="grid-main">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">BLUEPRINT // 側視尺碼與底盤熱點圖</span>
-          <span class="card-sub" id="bpTag">-</span>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+      <button class="btn" onclick="exportJson()">💾 存檔 JSON</button>
+      <button class="btn" onclick="document.getElementById('jsonFile').click()">📂 讀取 JSON</button>
+      <button class="btn" onclick="loadSample()">🔄 範例資料</button>
+      <input type="file" id="jsonFile" accept=".json" style="display:none" onchange="importJson(event)">
+    </div>
+
+    <div id="dropzone" class="dropzone" onclick="document.getElementById('pdfFile').click()">
+      <div class="dz-title">📄 拖曳「結帳工單」或「維修車歷」PDF 到這裡</div>
+      <div class="dz-sub">自動識別 Logo、條碼、折扣欄與所有明細，再由上方自由選擇列印格式</div>
+      <input type="file" id="pdfFile" accept=".pdf" style="display:none" onchange="handlePdfSelect(event)">
+    </div>
+    <div id="statusBar" class="status-bar"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('basic', this)">① 基本/車主</button>
+      <button class="tab-btn" onclick="switchTab('items', this)">② 工單明細 (<span id="itemCountBadge">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('footer', this)">③ 備註/帳款/人員</button>
+    </div>
+
+    <div class="editor-body">
+      <!-- TAB 1: BASIC & CUSTOMER -->
+      <div id="tab-basic" class="tab-panel active">
+        <div class="sec-title">表頭與單號設定</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>單據標題（會隨上方格式自動切換）</label>
+            <input id="f_title" list="titleList" oninput="syncAndRender()">
+            <datalist id="titleList">
+              <option value="結帳工單">
+              <option value="維修車歷">
+              <option value="結算試算">
+            </datalist>
+          </div>
+          <div class="field">
+            <label>工單單號（輸入或按 🎲 可換條碼）</label>
+            <div style="display:flex; gap:4px;">
+              <input id="f_orderNo" placeholder="預設保留原 PDF 條碼" oninput="onOrderNoManualEdit()" style="flex:1; min-width:0;">
+              <button type="button" class="btn btn-sm" title="隨機產生新條碼" onclick="rollRandomOrderNo()">🎲</button>
+            </div>
+          </div>
+          <div class="field span2">
+            <label>保養廠名稱</label>
+            <input id="f_company" oninput="syncAndRender()">
+          </div>
+          <div class="field span2">
+            <label>地址</label>
+            <input id="f_compAddr" oninput="syncAndRender()">
+          </div>
+          <div class="field">
+            <label>電話</label>
+            <input id="f_compTel" oninput="syncAndRender()">
+          </div>
+          <div class="field">
+            <label>傳真</label>
+            <input id="f_compFax" oninput="syncAndRender()">
+          </div>
+          <div class="field">
+            <label>頁次顯示</label>
+            <input id="f_pageText" oninput="syncAndRender()">
+          </div>
+          <div class="field">
+            <label>顯示車牌旁小標記（F-B / J-B）</label>
+            <select id="f_showBadge" onchange="syncAndRender()">
+              <option value="1">顯示</option>
+              <option value="0">隱藏</option>
+            </select>
+          </div>
         </div>
-        <div class="blueprint-wrap">
-          <svg id="carSvg" viewBox="0 0 640 250" aria-label="車身藍圖"></svg>
+
+        <div class="sec-title">車主資料（左側）</div>
+        <div class="form-grid">
+          <div class="field"><label>車主</label><input id="f_owner" oninput="syncAndRender()"></div>
+          <div class="field"><label>統一編號</label><input id="f_taxId" oninput="syncAndRender()"></div>
+          <div class="field"><label>電話(H)</label><input id="f_telH" oninput="syncAndRender()"></div>
+          <div class="field"><label>電話(O)</label><input id="f_telO" oninput="syncAndRender()"></div>
+          <div class="field"><label>行動電話</label><input id="f_mobile" oninput="syncAndRender()"></div>
+          <div class="field"><label>駕駛</label><input id="f_driver" oninput="syncAndRender()"></div>
+          <div class="field"><label>駕駛電話</label><input id="f_driverTel" oninput="syncAndRender()"></div>
+          <div class="field"><label>車主Email</label><input id="f_email" oninput="syncAndRender()"></div>
+          <div class="field span2"><label>車主地址</label><input id="f_address" oninput="syncAndRender()"></div>
         </div>
-        <div class="inspector-box">
-          <div class="label" id="insLabel">HOTSPOT // 選擇圖面節點</div>
-          <div class="val" id="insVal">點擊藍圖圓點查看細節</div>
-          <div class="desc" id="insDesc">涵蓋輪胎尺寸、輪圈 J 值、輪距、卡鉗塗裝、懸吊、差速器與內裝特色。</div>
+
+        <div class="sec-title">車輛資料（中間）</div>
+        <div class="form-grid">
+          <div class="field"><label>牌照號碼</label><input id="f_plate" oninput="syncAndRender()"></div>
+          <div class="field"><label>車型</label><input id="f_model" oninput="syncAndRender()"></div>
+          <div class="field span2"><label>VIN#</label><input id="f_vin" oninput="syncAndRender()"></div>
+          <div class="field"><label>引擎#</label><input id="f_engine" oninput="syncAndRender()"></div>
+          <div class="field"><label>領牌日期</label><input id="f_regDate" oninput="syncAndRender()"></div>
+          <div class="field span2"><label>車身#</label><input id="f_bodyNo" oninput="syncAndRender()"></div>
+        </div>
+
+        <div class="sec-title">工單與保險資訊（右側）</div>
+        <div class="form-grid">
+          <div class="field"><label>工單類別</label><input id="f_woType" oninput="syncAndRender()"></div>
+          <div class="field"><label>里程</label><input id="f_mileage" oninput="syncAndRender()"></div>
+          <div class="field"><label>開單時間</label><input id="f_openTime" oninput="syncAndRender()"></div>
+          <div class="field"><label>交車日期</label><input id="f_delivTime" oninput="syncAndRender()"></div>
+          <div class="field"><label>結帳日期</label><input id="f_closeDate" oninput="syncAndRender()"></div>
+          <div class="field"><label>保險公司</label><input id="f_insComp" oninput="syncAndRender()"></div>
+          <div class="field"><label>續保到期</label><input id="f_insExp" oninput="syncAndRender()"></div>
+          <div class="field"><label>聯絡方式</label><input id="f_contact" oninput="syncAndRender()"></div>
+          <div class="field span2"><label>理賠案號（留空且非保險單可隱藏）</label><input id="f_claimNo" oninput="syncAndRender()"></div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">WHEELS &amp; SPEC // 輪胎與核心數據</span>
-          <span class="card-sub" id="specSub">-</span>
-        </div>
-        <div class="tire-pair">
-          <div class="tire-card">
-            <div class="tire-pos">FRONT / 前輪</div>
-            <svg class="tire-svg-ring" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="44" fill="#0c1626" stroke="#38bdf8" stroke-width="5"/>
-              <circle cx="50" cy="50" r="30" fill="#060b14" stroke="#7dd3fc" stroke-width="2"/>
-              <circle cx="50" cy="50" r="6" fill="#38bdf8"/>
-              <g stroke="#38bdf8" stroke-width="2">
-                <line x1="50" y1="20" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="80"/>
-                <line x1="20" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="80" y2="50"/>
-              </g>
-            </svg>
-            <div class="tire-size" id="frontTire">-</div>
-            <div class="tire-rim" id="frontRim">-</div>
-          </div>
-          <div class="tire-card">
-            <div class="tire-pos">REAR / 後輪</div>
-            <svg class="tire-svg-ring" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="44" fill="#0c1626" stroke="#f59e0b" stroke-width="5"/>
-              <circle cx="50" cy="50" r="30" fill="#060b14" stroke="#fcd34d" stroke-width="2"/>
-              <circle cx="50" cy="50" r="6" fill="#f59e0b"/>
-              <g stroke="#f59e0b" stroke-width="2">
-                <line x1="50" y1="20" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="80"/>
-                <line x1="20" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="80" y2="50"/>
-              </g>
-            </svg>
-            <div class="tire-size" id="rearTire">-</div>
-            <div class="tire-rim" id="rearRim">-</div>
+      <!-- TAB 2: LINE ITEMS -->
+      <div id="tab-items" class="tab-panel">
+        <div class="items-toolbar">
+          <button class="btn btn-primary btn-sm" onclick="addItem()">＋ 新增項目</button>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:11.5px; color:#475569; display:flex; align-items:center; gap:3px;">
+              <input type="checkbox" id="f_showDiscount" onchange="syncAndRender()"> 顯示折扣欄
+            </label>
+            <label style="font-size:11.5px; color:#475569; display:flex; align-items:center; gap:3px;">
+              <input type="checkbox" id="f_pad20" checked onchange="syncAndRender()"> 補滿20列
+            </label>
           </div>
         </div>
-        <div class="spec-list" id="specList"></div>
+        <div id="itemsContainer"></div>
+      </div>
+
+      <!-- TAB 3: NOTES, BILLING & STAFF -->
+      <div id="tab-footer" class="tab-panel">
+        <div class="sec-title">提醒與說明</div>
+        <div class="form-grid col1">
+          <div class="field"><label>提醒</label><input id="f_remind" oninput="syncAndRender()"></div>
+          <div class="field">
+            <label>說明欄標題</label>
+            <select id="f_noteLabel" onchange="syncAndRender()">
+              <option value="客戶說明">客戶說明</option>
+              <option value="服務說明">服務說明</option>
+            </select>
+          </div>
+          <div class="field"><label>說明內容</label><textarea id="f_custNote" oninput="syncAndRender()"></textarea></div>
+          <div class="field"><label>條款 1</label><textarea id="f_clause1" oninput="syncAndRender()"></textarea></div>
+          <div class="field"><label>條款 2</label><textarea id="f_clause2" oninput="syncAndRender()"></textarea></div>
+          <div class="field"><label>條款 3</label><textarea id="f_clause3" oninput="syncAndRender()"></textarea></div>
+        </div>
+
+        <div class="sec-title">帳款對象與收款</div>
+        <div class="form-grid">
+          <div class="field span2"><label>帳款對象</label><input id="f_billTo" oninput="syncAndRender()"></div>
+          <div class="field"><label>發票號碼</label><input id="f_invoiceNo" oninput="syncAndRender()"></div>
+          <div class="field"><label>收款方式</label><input id="f_payType" oninput="syncAndRender()"></div>
+          <div class="field span2">
+            <label style="display:flex; align-items:center; gap:5px;">
+              <input type="checkbox" id="f_autoTax" checked onchange="syncAndRender()"> 自動計算 5% 內含稅額（取消勾選可手動輸入稅額）
+            </label>
+            <input id="f_manualTax" type="number" placeholder="手動稅額" oninput="syncAndRender()" style="margin-top:3px;">
+          </div>
+        </div>
+
+        <div class="sec-title">人員簽核列</div>
+        <div class="form-grid">
+          <div class="field"><label>服務專員</label><input id="f_sa" oninput="syncAndRender()"></div>
+          <div class="field"><label>承修技師</label><input id="f_tech" oninput="syncAndRender()"></div>
+          <div class="field"><label>終檢</label><input id="f_qc" oninput="syncAndRender()"></div>
+          <div class="field"><label>第四格（維修車歷用，通常留空）</label><input id="f_staff4" oninput="syncAndRender()"></div>
+        </div>
       </div>
     </div>
-  </div>
+  </aside>
 
-  <!-- 2. Full Matrix View -->
-  <div id="matrixPanel" class="panel-section">
-    <div class="filter-bar">
-      <button class="filter-btn active" data-cat="all">全部項目</button>
-      <button class="filter-btn" data-cat="chassis">輪胎與底盤</button>
-      <button class="filter-btn" data-cat="power">動力與尺碼</button>
-      <button class="filter-btn" data-cat="trim">外觀與內裝</button>
-      <button class="filter-btn" data-cat="audio">音響與油耗</button>
-      <label class="toggle-diff">
-        <input type="checkbox" id="onlyDiffMatrix">
-        只看有差異項目
-      </label>
+  <!-- ===== RIGHT 1:1 LIVE PREVIEW ===== -->
+  <main class="preview-pane">
+    <div class="preview-bar">
+      <span id="previewTitleInfo">即時列印預覽（結帳工單：一式兩份）</span>
+      <div>
+        縮放：
+        <select id="zoomSel" onchange="applyZoom()">
+          <option value="0.75">75%</option>
+          <option value="0.85">85%</option>
+          <option value="1" selected>100%</option>
+          <option value="1.15">115%</option>
+        </select>
+      </div>
     </div>
-    <div class="table-wrap">
-      <table class="matrix-table">
-        <thead id="matrixHead"></thead>
-        <tbody id="matrixBody"></tbody>
-      </table>
-    </div>
-  </div>
 
-  <!-- 3. Pairwise Compare View -->
-  <div id="comparePanel" class="panel-section">
-    <div class="compare-selectors">
-      <label for="cmpA" style="font-weight:700;">車型 A：</label>
-      <select id="cmpA"></select>
-      <label for="cmpB" style="font-weight:700; margin-left:8px;">車型 B：</label>
-      <select id="cmpB"></select>
-      <label class="toggle-diff">
-        <input type="checkbox" id="onlyDiffPair">
-        只看兩車不同處
-      </label>
-    </div>
-    <div class="table-wrap">
-      <table class="matrix-table" style="min-width:760px;">
-        <thead>
-          <tr>
-            <th style="width:24%;">比較項目</th>
-            <th id="thA" style="width:38%;">車型 A</th>
-            <th id="thB" style="width:38%;">車型 B</th>
-          </tr>
-        </thead>
-        <tbody id="compareBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="note">
-    資料來源：台灣總代理寶嘉聯合官方型錄／規配 PDF（Alfa Romeo Giulia / Stelvio / Junior、PEUGEOT 2008 / 3008 / 408 / 5008 HYBRID、Jeep Wrangler 一般版及 85th &amp; Whitecap 特仕版）。實車配備與選配請依交車現場為準。
-  </div>
+    <div id="paperWrapper" class="paper-wrapper"></div>
+  </main>
 </div>
 
 <script>
-const MODELS = [
-  {
-    id: "g_sprint", brand: "Alfa Romeo", body: "sedan", name: "Giulia Sprint", year: "2025-09", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.2 秒 / 240 km/h",
-    drive: "Q4 全輪驅動", lengthVal: "4,650", heightVal: "1,438", dims: "4,650 × 1,860 × 1,438 mm",
-    wheelbase: "2,820 mm", track: "前 1,556 / 後 1,629 mm", trunk: "480 L", weight: "1,623 kg",
-    frontTire: "225/45 R18", rearTire: "225/45 R18", frontRim: "8J × 18 10輻渦輪", rearRim: "8J × 18 10輻渦輪",
-    tirePack: "失壓續跑胎 (RFT) / 前後同配",
-    suspension: "Alfa™ Link 雙A臂/多連桿（無 SDC）", diff: "開放式差速器",
-    brake: "Brembo 前對四 / 後單向單活塞", caliper: "霧銀色烤漆 / 黑字",
-    dna: "d、n、a 模式", steeringRatio: "11.9:1",
-    exterior: "黑高光後視鏡、標配無天窗/無深色玻璃",
-    interior: "鋁質格紋飾板、標準黑真皮方向盤",
-    audio: "標準音響 8 支", fuel: "11.9 km/L (4級) / 年 1,261 L"
-  },
-  {
-    id: "g_intensa", brand: "Alfa Romeo", body: "sedan", name: "Giulia Intensa", year: "2025-09", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.2 秒 / 240 km/h",
-    drive: "Q4 全輪驅動", lengthVal: "4,650", heightVal: "1,438", dims: "4,650 × 1,860 × 1,438 mm",
-    wheelbase: "2,820 mm", track: "前 1,556 / 後 1,629 mm", trunk: "480 L", weight: "1,688 kg",
-    frontTire: "225/40 R19", rearTire: "255/35 R19", frontRim: "8J × 19 琉金五環", rearRim: "9J × 19 琉金五環",
-    tirePack: "失壓續跑胎 (RFT) / 前後配",
-    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
-    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤黑色烤漆 / 金字",
-    dna: "d、n、a 模式", steeringRatio: "11.9:1",
-    exterior: "義大利旗標後視鏡、全景天窗、黑窗框、深色尾管",
-    interior: "鋁質格紋飾板、INTENSA 雙色針織內裝與刺繡扶手",
-    audio: "harman/kardon® 14 支 (900W)", fuel: "11.6 km/L (4級) / 年 1,293 L"
-  },
-  {
-    id: "g_estrema", brand: "Alfa Romeo", body: "sedan", name: "Giulia Estrema", year: "2026-11", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.2 秒 / 240 km/h",
-    drive: "Q4 全輪驅動", lengthVal: "4,650", heightVal: "1,438", dims: "4,650 × 1,860 × 1,438 mm",
-    wheelbase: "2,820 mm", track: "前 1,556 / 後 1,629 mm", trunk: "480 L", weight: "1,690 kg",
-    frontTire: "225/40 R19", rearTire: "255/35 R19", frontRim: "8J × 19 五環黑化", rearRim: "9J × 19 五環黑化",
-    tirePack: "失壓續跑胎 (RFT) / 前後配",
-    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
-    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤紅色烤漆 / 白字",
-    dna: "d、n、a 模式", steeringRatio: "11.9:1",
-    exterior: "Estrema 葉子板銘牌、全景天窗、黑窗框、深色尾管",
-    interior: "3D 碳纖維格紋飾板、義緻競技紅皮革縫線",
-    audio: "harman/kardon® 14 支 (900W)", fuel: "11.9 km/L (4級) / 年 1,216 L"
-  },
-  {
-    id: "g_qv", brand: "Alfa Romeo", body: "sedan", name: "Giulia QV", year: "2025-09", isQV: true,
-    engine: "2.9L V6 雙渦輪 (2,891 c.c.)", power: "520 hp / 600 Nm", accel: "3.9 秒 / 308 km/h",
-    drive: "Q2 後輪驅動", lengthVal: "4,639", heightVal: "1,433", dims: "4,639 × 1,874 × 1,433 mm",
-    wheelbase: "2,820 mm", track: "前 1,553 / 後 1,609 mm", trunk: "480 L", weight: "1,726 kg",
-    frontTire: "245/35 ZR19", rearTire: "285/30 ZR19", frontRim: "8.5J × 19 黑魂五環", rearRim: "10J × 19 黑魂五環",
-    tirePack: "Tire Kit 補胎劑 / 超寬前後配",
-    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "機械式限滑後差速器",
-    brake: "Brembo 前對六 / 後對四+獨立手煞", caliper: "高光澤紅色烤漆 / 白字",
-    dna: "d、n、a、RACE 模式", steeringRatio: "11.9:1",
-    exterior: "碳纖維引擎蓋/車頂/側裙/主動分流器、雙邊四出",
-    interior: "3D 碳纖維飾板、麂皮方向盤含四葉草徽飾",
-    audio: "harman/kardon® 14 支 (900W)", fuel: "10.0 km/L (5級) / 年 1,500 L"
-  },
-  {
-    id: "s_sprint", brand: "Alfa Romeo", body: "suv", name: "Stelvio Sprint", year: "2025-09", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.7 秒 / 230 km/h",
-    drive: "Q4 全輪驅動", lengthVal: "4,686", heightVal: "1,654", dims: "4,686 × 1,903 × 1,654 mm",
-    wheelbase: "2,818 mm", track: "前 1,627 / 後 1,649 mm", trunk: "525~1,600 L", weight: "1,770 kg",
-    frontTire: "235/55 R19", rearTire: "235/55 R19", frontRim: "8J × 19 五環競化", rearRim: "8J × 19 五環競化",
-    tirePack: "Tire Kit 補胎劑 / 前後同配",
-    suspension: "Alfa™ Link 雙A臂/多連桿（無 SDC）", diff: "開放式差速器",
-    brake: "Brembo 前對四 / 後單向單活塞", caliper: "霧銀色烤漆 / 黑字",
-    dna: "d、n、a 模式", steeringRatio: "12.0:1",
-    exterior: "VOLCANO 黑外觀套件、腳踢電尾門",
-    interior: "鋁質格紋飾板、標準黑真皮方向盤",
-    audio: "標準音響 8 支", fuel: "10.6 km/L (5級) / 年 1,415 L"
-  },
-  {
-    id: "s_intensa", brand: "Alfa Romeo", body: "suv", name: "Stelvio Intensa", year: "2025-09", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.7 秒 / 230 km/h",
-    drive: "Q4 全輪驅動", lengthVal: "4,686", heightVal: "1,654", dims: "4,686 × 1,903 × 1,654 mm",
-    wheelbase: "2,818 mm", track: "前 1,627 / 後 1,649 mm", trunk: "525~1,600 L", weight: "1,815 kg",
-    frontTire: "255/45 R20", rearTire: "255/45 R20", frontRim: "8.5J × 20 琉金五環", rearRim: "8.5J × 20 琉金五環",
-    tirePack: "Tire Kit 補胎劑 / 前後同配",
-    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
-    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤黑色烤漆 / 金字",
-    dna: "d、n、a 模式", steeringRatio: "12.0:1",
-    exterior: "義大利旗標後視鏡、全景天窗、黑窗框、深色尾管",
-    interior: "鋁質格紋飾板、INTENSA 雙色針織內裝與刺繡扶手",
-    audio: "harman/kardon® 14 支 (900W)", fuel: "11.4 km/L (5級) / 年 1,316 L"
-  },
-  {
-    id: "s_estrema", brand: "Alfa Romeo", body: "suv", name: "Stelvio Estrema", year: "2026-11", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "280 hp / 400 Nm", accel: "5.7 秒 / 230 km/h",
-    drive: "Q4 全輪驅動", lengthVal: "4,686", heightVal: "1,670", dims: "4,686 × 1,903 × 1,670 mm",
-    wheelbase: "2,818 mm", track: "前 1,627 / 後 1,674 mm", trunk: "525~1,600 L", weight: "1,835 kg",
-    frontTire: "255/40 R21", rearTire: "255/40 R21", frontRim: "8.5J × 21 熾黑五環", rearRim: "8.5J × 21 熾黑五環",
-    tirePack: "Tire Kit 補胎劑 / 前後同配",
-    suspension: "Alfa™ SDC 主動懸吊 + CDC", diff: "限滑後差速器",
-    brake: "Brembo 前對四 / 後單向單活塞", caliper: "高光澤紅色烤漆 / 白字",
-    dna: "d、n、a 模式", steeringRatio: "12.0:1",
-    exterior: "Estrema 葉子板銘牌、VOLCANO 黑外觀套件、全景天窗、深色尾管",
-    interior: "3D 碳纖維格紋飾板、義緻競技紅皮革縫線",
-    audio: "harman/kardon® 14 支 (900W)", fuel: "10.6 km/L (5級) / 年 1,415 L"
-  },
-  {
-    id: "j_ibrida", brand: "Alfa Romeo", body: "cuv", name: "Junior Ibrida", year: "2026-04", isQV: false,
-    engine: "1.2L L3 渦輪 + 48V P2 Hybrid", power: "綜效 145 PS (e-DCS6)", accel: "8.9 秒 / 200 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,173", heightVal: "1,539", dims: "4,173 × 1,781 × 1,539 mm",
-    wheelbase: "2,557 mm", track: "前 1,535 / 後 1,541 mm", trunk: "415~1,280 L", weight: "1,355 kg",
-    frontTire: "215/55 R18", rearTire: "215/55 R18", frontRim: "18吋五環鑽切鋁圈", rearRim: "18吋五環鑽切鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣 / 後扭力樑（半拖曳臂）", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "d、n、a 模式", steeringRatio: "15.8:1",
-    exterior: "Scudetto 經典蛇紋水箱護罩、Coda Tronca 截尾、腳踢電尾門",
-    interior: "黑曜壓紋飾板、黑紅混織皮革座椅（駕駛8向電調+按摩）",
-    audio: "標準音響 6 支 / 10.1吋螢幕", fuel: "21.2 km/L (1級 NEDC)"
-  },
-  {
-    id: "j_elettrica", brand: "Alfa Romeo", body: "cuv", name: "Junior Elettrica 280", year: "2026-04", isQV: false,
-    engine: "純電馬達 (280 Veloce)", power: "280 PS / 343 Nm", accel: "極速 200 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,173", heightVal: "約 1,514 (降25mm)", dims: "4,173 × 1,781 × ~1,514 mm",
-    wheelbase: "2,557 mm", track: "前 1,535 mm (後依實車)", trunk: "400~1,265 L", weight: "依實車規配為準",
-    frontTire: "225/40 R20", rearTire: "225/40 R20", frontRim: "20吋四葉競化鋁圈", rearRim: "20吋四葉競化鋁圈",
-    tirePack: "Tire Kit 補胎劑 / 前後同配",
-    suspension: "運動化底盤（降25mm）+ 運動化防傾桿", diff: "Torsen® 機械式限滑前差速器",
-    brake: "固定式對向四活塞 + 382mm 碟盤", caliper: "紅色烤漆 / 白字",
-    dna: "d、n、a 模式", steeringRatio: "14.6:1",
-    exterior: "Scudetto 盾型進化蛇紋水箱護罩、Coda Tronca 截尾、腳踢電尾門",
-    interior: "專屬黑魂飾板、Sabelt® Corsa 麂皮賽車桶椅、麂皮方向盤",
-    audio: "10.1吋螢幕 + 10.25吋數位儀錶", fuel: "純電（電池 8 年 16 萬公里保固）"
-  },
-  {
-    id: "p_2008_gt", brand: "PEUGEOT", body: "cuv", name: "2008 HYBRID GT PACK", year: "2026-04", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "8.3 秒 / 206 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,300", heightVal: "1,565", dims: "4,300 × 1,770 × 1,565 mm",
-    wheelbase: "2,605 mm", track: "前 1,545 / 後 1,545 mm", trunk: "434~1,467 L", weight: "1,340 kg",
-    frontTire: "215/55 R18", rearTire: "215/55 R18", frontRim: "18吋黑銀雙采鋁圈", rearRim: "18吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.4 m）",
-    exterior: "FULL LED 頭燈、3D 鬃毛水箱罩、黑化車頂架與車頂",
-    interior: "3D QUARTZ 儀錶、黑頂篷、麂皮雙材質跑車座椅(8向電調+按摩)",
-    audio: "10吋HD觸控螢幕 / i-CONNECT", fuel: "21.50 km/L (1級) / 年 698 L"
-  },
-  {
-    id: "p_2008_cielo", brand: "PEUGEOT", body: "cuv", name: "2008 GT PACK CIELO", year: "2026-04", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "8.3 秒 / 206 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,300", heightVal: "1,565", dims: "4,300 × 1,770 × 1,565 mm",
-    wheelbase: "2,605 mm", track: "前 1,545 / 後 1,545 mm", trunk: "434~1,467 L", weight: "1,340 kg",
-    frontTire: "215/55 R18", rearTire: "215/55 R18", frontRim: "18吋黑銀雙采鋁圈", rearRim: "18吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.4 m）",
-    exterior: "同 GT PACK + CIELO 全景可開啟式玻璃車頂",
-    interior: "3D QUARTZ 儀錶、黑頂篷、麂皮雙材質跑車座椅(8向電調+按摩)",
-    audio: "10吋HD觸控螢幕 / i-CONNECT", fuel: "21.50 km/L (1級) / 年 698 L"
-  },
-  {
-    id: "p_3008_allure", brand: "PEUGEOT", body: "suv", name: "3008 HYBRID ALLURE", year: "2026-07", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 201 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,542", heightVal: "1,666", dims: "4,542 × 1,895 × 1,666 mm",
-    wheelbase: "2,730 mm", track: "前 1,616 / 後 1,618 mm", trunk: "588~1,663 L", weight: "1,658 kg",
-    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.3 m）",
-    exterior: "ECO LED 頭燈、獅爪 LED 尾燈、腳踢電尾門",
-    interior: "雙10吋數位儀錶、皮革/織布雙材質跑車座椅",
-    audio: "高傳真音響 6 支 / DSP", fuel: "20.20 km/L (2級) / 年 743 L"
-  },
-  {
-    id: "p_3008_gt_cielo", brand: "PEUGEOT", body: "suv", name: "3008 GT CIELO", year: "2026-07", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 201 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,542", heightVal: "1,666", dims: "4,542 × 1,895 × 1,666 mm",
-    wheelbase: "2,730 mm", track: "前 1,616 / 後 1,618 mm", trunk: "588~1,663 L", weight: "1,658 kg",
-    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.3 m）",
-    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗",
-    interior: "21吋全景曲面螢幕、i-TOGGLES、麂皮/皮革/織布三材質座椅",
-    audio: "高傳真音響 6 支 / TOMTOM 導航", fuel: "20.20 km/L (2級) / 年 743 L"
-  },
-  {
-    id: "p_3008_gt_nappa", brand: "PEUGEOT", body: "suv", name: "3008 GT NAPPA CIELO", year: "2026-07", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 201 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,542", heightVal: "1,666", dims: "4,542 × 1,895 × 1,666 mm",
-    wheelbase: "2,730 mm", track: "前 1,616 / 後 1,618 mm", trunk: "588~1,663 L", weight: "1,658 kg",
-    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.3 m）",
-    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗",
-    interior: "21吋全景螢幕、NAPPA 皮椅、AGR 雙前座14向電調/通風/加熱/按摩",
-    audio: "高傳真音響 6 支 / TOMTOM 導航", fuel: "20.20 km/L (2級) / 年 743 L"
-  },
-  {
-    id: "p_408_allure", brand: "PEUGEOT", body: "fastback", name: "408 HYBRID ALLURE", year: "2026-09", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "9.4 秒 / 205 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,687", heightVal: "1,485", dims: "4,687 × 1,848 × 1,485 mm",
-    wheelbase: "2,787 mm", track: "前 1,597 / 後 1,601 mm", trunk: "536~1,611 L", weight: "1,472 kg",
-    frontTire: "215/65 R17", rearTire: "215/65 R17", frontRim: "17吋槍灰鋁合金輪圈", rearRim: "17吋槍灰鋁合金輪圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.60 m）",
-    exterior: "LED 頭燈、3D 立體幾何水箱罩、貫穿式尾燈、獅耳尾翼",
-    interior: "淺灰頂篷、10吋數位儀錶、半皮布跑車座椅",
-    audio: "高傳真音響 6 支 / 10吋螢幕", fuel: "21.00 km/L (1級) / 年 714 L"
-  },
-  {
-    id: "p_408_gt", brand: "PEUGEOT", body: "fastback", name: "408 HYBRID GT", year: "2026-09", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "9.4 秒 / 205 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,687", heightVal: "1,485", dims: "4,687 × 1,848 × 1,485 mm",
-    wheelbase: "2,787 mm", track: "前 1,597 / 後 1,601 mm", trunk: "536~1,611 L", weight: "約 1,472+ kg",
-    frontTire: "205/55 R19", rearTire: "205/55 R19", frontRim: "19吋黑銀雙采鑽切圈", rearRim: "19吋黑銀雙采鑽切圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.60 m）",
-    exterior: "MATRIX LED 2.0、發光盾形獅徽、電尾門、GT 銘牌",
-    interior: "黑頂篷、3D 儀錶、i-TOGGLES、AGR 12向電調按摩座椅",
-    audio: "高傳真音響 6 支 / 10吋螢幕", fuel: "21.00 km/L (1級) / 年 714 L"
-  },
-  {
-    id: "p_408_gt_focal", brand: "PEUGEOT", body: "fastback", name: "408 HYBRID GT FOCAL", year: "2026-09", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "9.4 秒 / 205 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,687", heightVal: "1,485", dims: "4,687 × 1,848 × 1,485 mm",
-    wheelbase: "2,787 mm", track: "前 1,597 / 後 1,601 mm", trunk: "508~1,583 L", weight: "1,527 kg",
-    frontTire: "205/55 R19", rearTire: "205/55 R19", frontRim: "19吋黑銀雙采鑽切圈", rearRim: "19吋黑銀雙采鑽切圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.60 m）",
-    exterior: "MATRIX LED 2.0、發光盾形獅徽、電尾門（可加選 CIELO 天窗 $50,000）",
-    interior: "黑頂篷、3D 儀錶、i-TOGGLES、AGR 12向電調按摩座椅",
-    audio: "FOCAL® Hi-Fi 10 支頂級音響", fuel: "21.00 km/L (1級) / 年 714 L"
-  },
-  {
-    id: "p_5008_allure", brand: "PEUGEOT", body: "suv7", name: "5008 HYBRID ALLURE (7座)", year: "2026-04", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 198 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,791", heightVal: "1,731", dims: "4,791 × 1,895 × 1,731 mm",
-    wheelbase: "2,894 mm", track: "前 1,616 / 後 1,618 mm", trunk: "348/916/2,232 L", weight: "1,768 kg",
-    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.6 m）",
-    exterior: "ECO LED 頭燈、縱向車頂架、腳踢電尾門",
-    interior: "雙10吋儀錶、三區恆溫、2+3+2 七人座、皮布雙材質椅",
-    audio: "高傳真音響 6 支 / DSP", fuel: "20.00 km/L (2級) / 年 750 L"
-  },
-  {
-    id: "p_5008_gt_cielo", brand: "PEUGEOT", body: "suv7", name: "5008 GT CIELO (7座)", year: "2026-04", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 198 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,791", heightVal: "1,731", dims: "4,791 × 1,895 × 1,731 mm",
-    wheelbase: "2,894 mm", track: "前 1,616 / 後 1,618 mm", trunk: "348/916/2,232 L", weight: "1,768 kg",
-    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.6 m）",
-    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗、遮陽簾",
-    interior: "21吋全景螢幕、i-TOGGLES、三區恆溫、麂皮三材質7人座椅",
-    audio: "高傳真音響 6 支 / DSP", fuel: "20.00 km/L (2級) / 年 750 L"
-  },
-  {
-    id: "p_5008_gt_nappa", brand: "PEUGEOT", body: "suv7", name: "5008 GT NAPPA CIELO (7座)", year: "2026-04", isQV: false,
-    engine: "1.2L PureTech 渦輪 + 48V P2 (EB2LTDH2)", power: "綜效 145 PS (eDCS6)", accel: "10.2 秒 / 198 km/h",
-    drive: "前輪驅動 (FWD)", lengthVal: "4,791", heightVal: "1,731", dims: "4,791 × 1,895 × 1,731 mm",
-    wheelbase: "2,894 mm", track: "前 1,616 / 後 1,618 mm", trunk: "348/916/2,232 L", weight: "1,768 kg",
-    frontTire: "225/55 R19", rearTire: "225/55 R19", frontRim: "19吋黑銀雙采鋁圈", rearRim: "19吋黑銀雙采鋁圈",
-    tirePack: "前後同配",
-    suspension: "前麥花臣附防傾桿 / 後扭力樑附防傾", diff: "開放式前差速器",
-    brake: "四輪碟煞", caliper: "標準卡鉗",
-    dna: "ECO / NORMAL / SPORT 模式", steeringRatio: "EPS（迴轉半徑 5.6 m）",
-    exterior: "PIXEL LED 頭燈、3D 晶透尾燈、CIELO 全景天窗、遮陽簾",
-    interior: "21吋全景螢幕、NAPPA 皮椅、AGR 雙前座14向電調/通風/加熱/按摩",
-    audio: "高傳真音響 6 支 / DSP", fuel: "20.00 km/L (2級) / 年 750 L"
-  },
-  {
-    id: "jp_sahara", brand: "Jeep", body: "offroad", name: "Wrangler Sahara", year: "2025-12", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
-    drive: "4WD Selec-Trac (2.72:1)", lengthVal: "4,882", heightVal: "1,848", dims: "4,882 × 1,894 × 1,848 mm",
-    wheelbase: "3,008 mm", track: "前 1,598 / 後 1,598 mm", trunk: "533~2,050 L", weight: "2,060 kg",
-    frontTire: "255/70 R18", rearTire: "255/70 R18", frontRim: "7.5J × 18 岩石灰銀切削", rearRim: "7.5J × 18 岩石灰銀切削",
-    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
-    suspension: "剛性軸+圈狀彈簧（Dana M186/M220）", diff: "Trac-Lok 限滑後差速器",
-    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
-    dna: "2H / 4H Auto / 4H PT / N / 4L", steeringRatio: "電子液壓（半徑 6.14 m）",
-    exterior: "鉑銀七槽水箱罩、同色輪拱、消光黑硬頂、Gorilla 玻璃",
-    interior: "McKinley 皮革座椅(12向電調)、沙漠黃縫線、12.3吋螢幕",
-    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.6 km/L (4級) / 年 1,415 L"
-  },
-  {
-    id: "jp_sahara_wc", brand: "Jeep", body: "offroad", name: "Sahara Whitecap (特仕)", year: "2026-11", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
-    drive: "4WD Selec-Trac (2.72:1)", lengthVal: "4,882", heightVal: "1,950", dims: "4,882 × 1,894 × 1,950 mm",
-    wheelbase: "3,008 mm", track: "前 1,598 / 後 1,598 mm", trunk: "533~2,050 L", weight: "2,060 kg",
-    frontTire: "255/70 R18", rearTire: "255/70 R18", frontRim: "7.5J × 18 岩石灰銀切削", rearRim: "7.5J × 18 岩石灰銀切削",
-    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
-    suspension: "剛性軸+圈狀彈簧（Dana M186/M220）", diff: "Trac-Lok 限滑後差速器",
-    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
-    dna: "2H / 4H Auto / 4H PT / N / 4L", steeringRatio: "電子液壓（半徑 6.14 m）",
-    exterior: "白框鉑銀水箱罩、白色三片式硬頂、1941白飾貼、YAKIMA車頂架",
-    interior: "McKinley 皮革座椅(12向電調)、12.3吋螢幕、V2L 150W",
-    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.6 km/L (4級) / 年 1,415 L"
-  },
-  {
-    id: "jp_rubicon", brand: "Jeep", body: "offroad", name: "Wrangler Rubicon", year: "2025-12", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
-    drive: "4WD Rock-Trac (4:1)", lengthVal: "4,882", heightVal: "1,848", dims: "4,882 × 1,931 × 1,848 mm",
-    wheelbase: "3,008 mm", track: "前 1,636 / 後 1,636 mm", trunk: "533~2,050 L", weight: "2,124 kg",
-    frontTire: "255/75 R17", rearTire: "255/75 R17", frontRim: "7.5J × 17 鍛岩黑銀切削", rearRim: "7.5J × 17 鍛岩黑銀切削",
-    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
-    suspension: "剛性軸+電子可斷開前防傾桿（Dana M210/M220 HD）", diff: "Tru-Lok® 前後電子鎖定差速器",
-    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
-    dna: "2H / 4H Auto / 4H PT / N / 4L + OFF-ROAD+", steeringRatio: "電子液壓（半徑 6.14 m）",
-    exterior: "剽悍灰水箱罩、消光黑輪拱與硬頂、離地252mm/涉水762mm",
-    interior: "Nappa 皮革座椅(12向電調)、熔岩紅縫線、7吋數位儀錶",
-    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.1 km/L (5級) / 年 1,485 L"
-  },
-  {
-    id: "jp_rubicon_85", brand: "Jeep", body: "offroad", name: "Rubicon 85th (特仕)", year: "2026-11", isQV: false,
-    engine: "2.0L L4 渦輪 (1,995 c.c.)", power: "272 ps / 400 Nm", accel: "7.6 秒",
-    drive: "4WD Rock-Trac (4:1)", lengthVal: "4,882", heightVal: "1,848", dims: "4,882 × 1,931 × 1,848 mm",
-    wheelbase: "3,008 mm", track: "前 1,636 / 後 1,636 mm", trunk: "533~2,050 L", weight: "2,124 kg",
-    frontTire: "255/75 R17", rearTire: "255/75 R17", frontRim: "7.5J × 17 專屬氧霧灰", rearRim: "7.5J × 17 專屬氧霧灰",
-    tirePack: "全地形胎 (A/T) / 附全尺寸備胎",
-    suspension: "剛性軸+電子可斷開前防傾桿（Dana M210/M220 HD）", diff: "Tru-Lok® 前後電子鎖定差速器",
-    brake: "四輪碟煞（前單向雙/後單向單）", caliper: "標準卡鉗",
-    dna: "2H / 4H Auto / 4H PT / N / 4L + OFF-ROAD+", steeringRatio: "電子液壓（半徑 6.14 m）",
-    exterior: "85th銅字徽飾、古銅金拖曳鉤、龍舌蘭藍飾貼、氧霧灰圈",
-    interior: "Heritage 復古格紋皮布雙材質椅、馬雅金縫線、Berber 踏墊、AUX 4組",
-    audio: "Alpine® 環繞 8支+重低音 (552W)", fuel: "10.1 km/L (5級) / 年 1,485 L"
+const ASSETS = {
+  logoCitroen: "data:image/jpeg;base64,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",
+  logoPeugeot: "data:image/png;base64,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",
+  badge: "data:image/png;base64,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",
+  tri: "data:image/png;base64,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"
+};
+
+// ===== PURE JS CODE 128B SVG BARCODE GENERATOR =====
+const C128_PATTERNS = [
+  "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+  "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+  "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+  "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+  "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+  "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+  "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+  "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+  "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+  "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+  "114131","311141","411131","211412","211214","211232","2331112"
+];
+function generateCode128Svg(text) {
+  const clean = (text || "").replace(/[^\x20-\x7E]/g, "");
+  if (!clean) return "";
+  const codes = [104];
+  let checksum = 104;
+  for (let i = 0; i < clean.length; i++) {
+    const val = clean.charCodeAt(i) - 32;
+    codes.push(val);
+    checksum += val * (i + 1);
   }
+  codes.push(checksum % 103);
+  codes.push(106);
+  let x = 6;
+  let rects = "";
+  for (const c of codes) {
+    const pat = C128_PATTERNS[c];
+    for (let i = 0; i < pat.length; i++) {
+      const w = parseInt(pat[i], 10);
+      if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="40" fill="#000"/>`;
+      x += w;
+    }
+  }
+  const totalW = x + 6;
+  return `<svg viewBox="0 0 ${totalW} 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+}
+
+// ===== RANDOM ORDER NUMBER =====
+function generateRandomOrderNo() {
+  let yymm = "";
+  const ot = (state && state.openTime) ? String(state.openTime) : "";
+  const m = ot.match(/20(\d{2})-(\d{2})/);
+  if (m) yymm = m[1] + m[2];
+  else yymm = "26" + String(Math.floor(Math.random() * 12) + 1).padStart(2, "0");
+  const seq = String(Math.floor(Math.random() * 99999) + 1).padStart(5, "0");
+  return "B" + yymm + seq;
+}
+
+function onOrderNoManualEdit() {
+  state.barcodeImg = "";
+  syncAndRender();
+}
+
+function rollRandomOrderNo() {
+  state.barcodeImg = "";
+  state.orderNo = generateRandomOrderNo();
+  const el = document.getElementById("f_orderNo");
+  if (el) el.value = state.orderNo;
+  renderPreview();
+}
+
+// ===== STATE =====
+let state = {};
+
+function getSampleState() {
+  return {
+    printFormat: "checkout_2copy",
+    brandLogo: "auto",
+    title: "結帳工單",
+    orderNo: "B260900691",
+    logoImg: "",
+    badgeImg: "",
+    barcodeImg: "",
+    company: "尚鵬汽車 - 內湖保養廠",
+    compAddr: "地址:114 台北市內湖區民善街70號",
+    compTel: "電話:02-27968166",
+    compFax: "傳真:02-2796-8169",
+    pageText: "頁次: 1/1",
+    showBadge: "1",
+    owner: "陳正興",
+    taxId: "",
+    telH: "",
+    telO: "",
+    mobile: "0911708927",
+    driver: "",
+    driverTel: "",
+    address: "241新北市三重區力行路二段136號36弄20號",
+    email: "",
+    plate: "BWB-1392",
+    model: "BERLINGO",
+    vin: "VR7ECYHZ3RJ519411",
+    engine: "",
+    bodyNo: "VR7ECYHZ3RJ519411",
+    regDate: "2023-10-17",
+    woType: "保險",
+    mileage: "14191 公里",
+    openTime: "2026-09-29 09:01",
+    delivTime: "2026-11-16 17:10",
+    closeDate: "2026-11-16",
+    insComp: "",
+    insExp: "",
+    claimNo: "0015CBC0001287 新光產物",
+    contact: "",
+    showDiscount: false,
+    pad20: true,
+    items: [
+      { cat: "零件", code: "98172915BJ", name: "頂篷開關面板", uLab: "", uPart: "3515", qty: "1.00", disc: "", note: "" },
+      { cat: "零件", code: "98604374XK", name: "車頂行李架－左", uLab: "", uPart: "7355", qty: "1.00", disc: "", note: "" },
+      { cat: "零件", code: "98274139DX", name: "銘牌ＸＴＲ－右", uLab: "", uPart: "2155", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "左車頂行李架拆裝", uLab: "", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "右前門鈑金", uLab: "110", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9997", name: "右前門烤漆", uLab: "6900", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "右前門受損配件拆裝", uLab: "", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "右後門鈑金", uLab: "2500", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "右後門受損配件拆裝", uLab: "", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9997", name: "右後門烤漆", uLab: "6900", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "右後葉鈑金", uLab: "", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9997", name: "右後葉烤漆", uLab: "8050", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "車頂頂蓬,天線,行李架拆裝", uLab: "", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9997", name: "車頂烤漆", uLab: "13680", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9997", name: "烤漆房及調漆費用", uLab: "2400", uPart: "", qty: "1.00", disc: "", note: "" },
+      { cat: "工資", code: "9996", name: "車頂鈑金", uLab: "2250", uPart: "", qty: "1.00", disc: "", note: "" }
+    ],
+    remind: "下次定保日期:2027-03",
+    noteLabel: "客戶說明",
+    custNote: "新光產物(本車)案號:0015CBC0001287經辦:潘科佃TEL:(02)2507-5335 #68547統編:03458403地址:114台北市內湖區瑞光路258巷51號1樓(杜育德收)",
+    clause1: "1.客戶交修車輛應自行保險，本廠不負天災地變、火災竊盜及其他不可抗力災害原因造成汽車或車內物品毀損遺失之損害賠償。",
+    clause2: "2.車內貴重物品請客戶自行帶回或交代託管，客戶同意本廠對無法修護之零件經報價後予以更換並允許維修人員試車。",
+    clause3: "3.客戶自備油品或零配件，因本廠無法判定來源，故衍出相關機件損傷時，客戶須自行向油品或零配件提供者提出補償申請作業。",
+    billTo: "新光產物保險股份有限公司",
+    invoiceNo: "HR80568180",
+    payType: "應收",
+    autoTax: true,
+    manualTax: "",
+    sa: "賴建良",
+    tech: "劉建昌",
+    qc: "陳哲峰",
+    staff4: ""
+  };
+}
+
+const FIELD_KEYS = [
+  "printFormat","brandLogo","title","orderNo","company","compAddr","compTel","compFax","pageText","showBadge",
+  "owner","taxId","telH","telO","mobile","driver","driverTel","address","email",
+  "plate","model","vin","engine","bodyNo","regDate",
+  "woType","mileage","openTime","delivTime","closeDate","insComp","insExp","claimNo","contact",
+  "remind","noteLabel","custNote","clause1","clause2","clause3",
+  "billTo","invoiceNo","payType","manualTax","sa","tech","qc","staff4"
 ];
 
-const FIELDS = [
-  { key: "brand", label: "品牌", cat: "power" },
-  { key: "frontTire", label: "前輪胎尺寸", cat: "chassis" },
-  { key: "rearTire", label: "後輪胎尺寸", cat: "chassis" },
-  { key: "frontRim", label: "前輪圈規格", cat: "chassis" },
-  { key: "rearRim", label: "後輪圈規格", cat: "chassis" },
-  { key: "tirePack", label: "輪胎配置與備胎", cat: "chassis" },
-  { key: "suspension", label: "懸吊系統", cat: "chassis" },
-  { key: "diff", label: "限滑 / 鎖定差速器", cat: "chassis" },
-  { key: "brake", label: "煞車卡鉗型式", cat: "chassis" },
-  { key: "caliper", label: "卡鉗塗裝式樣", cat: "chassis" },
-  { key: "steeringRatio", label: "轉向齒比 / 半徑", cat: "chassis" },
-  { key: "dna", label: "駕駛 / 四驅模式", cat: "chassis" },
-  { key: "engine", label: "引擎 / 動力型式", cat: "power" },
-  { key: "power", label: "最大輸出", cat: "power" },
-  { key: "accel", label: "0-100 / 極速", cat: "power" },
-  { key: "drive", label: "驅動方式", cat: "power" },
-  { key: "dims", label: "車長 × 寬 × 高", cat: "power" },
-  { key: "wheelbase", label: "軸距", cat: "power" },
-  { key: "track", label: "前 / 後輪距", cat: "power" },
-  { key: "trunk", label: "行李廂容積", cat: "power" },
-  { key: "weight", label: "空車重", cat: "power" },
-  { key: "exterior", label: "外觀重點差異", cat: "trim" },
-  { key: "interior", label: "內裝重點差異", cat: "trim" },
-  { key: "audio", label: "音響 / 螢幕系統", cat: "audio" },
-  { key: "fuel", label: "油耗 / 能耗與保固", cat: "audio" }
-];
-
-let activeCat = "all";
-let activeBrand = "ALL";
-let currentModelId = "jp_rubicon_85";
-
-function init() {
-  const cmpA = document.getElementById("cmpA");
-  const cmpB = document.getElementById("cmpB");
-
-  MODELS.forEach(m => {
-    const label = `[${m.brand}] ${m.name} (${m.year})`;
-    cmpA.add(new Option(label, m.id));
-    cmpB.add(new Option(label, m.id));
-  });
-
-  cmpA.value = "jp_sahara_wc";
-  cmpB.value = "jp_rubicon_85";
-  cmpA.onchange = renderCompare;
-  cmpB.onchange = renderCompare;
-  document.getElementById("onlyDiffPair").onchange = renderCompare;
-  document.getElementById("onlyDiffMatrix").onchange = renderMatrix;
-
-  document.getElementById("btnBlueprint").onclick = () => switchPanel("blueprint");
-  document.getElementById("btnMatrix").onclick = () => switchPanel("matrix");
-  document.getElementById("btnCompare").onclick = () => switchPanel("compare");
-
-  document.querySelectorAll(".brand-btn").forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(".brand-btn").forEach(x => x.classList.remove("active"));
-      btn.classList.add("active");
-      activeBrand = btn.dataset.brand;
-      renderTabs();
-      const first = MODELS.find(m => activeBrand === "ALL" || m.brand === activeBrand);
-      if (first) selectModel(first.id);
-    };
-  });
-
-  document.querySelectorAll(".filter-btn").forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
-      btn.classList.add("active");
-      activeCat = btn.dataset.cat;
-      renderMatrix();
-    };
-  });
-
-  renderTabs();
-  selectModel(currentModelId);
-  renderMatrix();
-  renderCompare();
+function fillFormFromState() {
+  for (const k of FIELD_KEYS) {
+    const el = document.getElementById("f_" + k);
+    if (el) el.value = state[k] ?? "";
+  }
+  document.getElementById("f_showDiscount").checked = !!state.showDiscount;
+  document.getElementById("f_pad20").checked = !!state.pad20;
+  document.getElementById("f_autoTax").checked = !!state.autoTax;
+  document.getElementById("f_manualTax").disabled = !!state.autoTax;
+  renderItemsEditor();
+  renderPreview();
 }
 
-function renderTabs() {
-  const tabs = document.getElementById("modelTabs");
-  tabs.innerHTML = "";
-  MODELS.filter(m => activeBrand === "ALL" || m.brand === activeBrand).forEach(m => {
-    const b = document.createElement("button");
-    const extraClass = m.isQV ? " qv" : (m.brand === "PEUGEOT" ? " peugeot" : (m.brand === "Jeep" ? " jeep" : ""));
-    b.className = "tab-btn" + extraClass;
-    b.dataset.id = m.id;
-    b.innerHTML = `<span class="yr">${m.brand} · ${m.year}</span><strong>${m.name}</strong>`;
-    b.onclick = () => selectModel(m.id);
-    tabs.appendChild(b);
-  });
-}
-
-function switchPanel(name) {
-  document.getElementById("btnBlueprint").classList.toggle("active", name === "blueprint");
-  document.getElementById("btnMatrix").classList.toggle("active", name === "matrix");
-  document.getElementById("btnCompare").classList.toggle("active", name === "compare");
-  document.getElementById("blueprintPanel").classList.toggle("active", name === "blueprint");
-  document.getElementById("matrixPanel").classList.toggle("active", name === "matrix");
-  document.getElementById("comparePanel").classList.toggle("active", name === "compare");
-}
-
-function selectModel(id) {
-  currentModelId = id;
-  const m = MODELS.find(x => x.id === id);
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.id === id));
-  document.getElementById("bpTag").textContent = `${m.brand.toUpperCase()} // ${m.name.toUpperCase()}`;
-  document.getElementById("specSub").textContent = `資料版次 ${m.year}`;
-  document.getElementById("frontTire").textContent = m.frontTire;
-  document.getElementById("rearTire").textContent = m.rearTire;
-  document.getElementById("frontRim").textContent = m.frontRim;
-  document.getElementById("rearRim").textContent = m.rearRim;
-
-  const list = [
-    ["驅動 / 動力", `${m.drive} · ${m.power}`],
-    ["前 / 後輪距", m.track],
-    ["輪胎配置", m.tirePack],
-    ["懸吊系統", m.suspension],
-    ["差速器", m.diff],
-    ["卡鉗", `${m.brake} (${m.caliper})`],
-    ["行李廂容積", m.trunk],
-    ["內裝重點", m.interior],
-    ["音響/螢幕", m.audio],
-    ["油耗/能耗", m.fuel]
-  ];
-  document.getElementById("specList").innerHTML = list.map(([k, v]) => `
-    <div class="spec-row"><span class="k">${k}</span><span class="v">${v}</span></div>
-  `).join("");
-
-  renderSVG(m);
-  setInspector("POWERTRAIN // 動力與驅動", `${m.engine} · ${m.power}`, `驅動：${m.drive} ｜ 加速/極速：${m.accel} ｜ 車重：${m.weight}`);
-}
-
-function setInspector(l, v, d) {
-  document.getElementById("insLabel").textContent = l;
-  document.getElementById("insVal").textContent = v;
-  document.getElementById("insDesc").textContent = d;
-}
-
-function renderSVG(m) {
-  const svg = document.getElementById("carSvg");
-  const isSUV = m.body === "suv" || m.body === "suv7" || m.body === "cuv" || m.body === "offroad";
-  const accent = m.isQV ? "#ef4444" : (m.brand === "PEUGEOT" ? "#60a5fa" : (m.brand === "Jeep" ? "#22c55e" : "#38bdf8"));
-
-  let bodyPath = "";
-  if (m.body === "offroad") {
-    bodyPath = "M 102 150 L 106 108 L 222 104 L 244 62 L 502 62 L 510 150 L 456 150 A 38 38 0 0 0 380 150 L 226 150 A 38 38 0 0 0 150 150 Z";
-  } else if (m.body === "cuv") {
-    bodyPath = "M 118 154 L 122 126 Q 140 112 195 108 L 258 80 Q 328 70 422 76 L 490 100 L 516 126 L 520 154 L 470 154 A 34 34 0 0 0 402 154 L 234 154 A 34 34 0 0 0 166 154 Z";
-  } else if (m.body === "fastback") {
-    bodyPath = "M 86 154 L 94 128 Q 124 114 205 108 L 274 82 Q 355 72 440 88 L 516 112 L 548 122 L 552 154 L 488 154 A 34 34 0 0 0 420 154 L 218 154 A 34 34 0 0 0 150 154 Z";
-  } else if (m.body === "suv7") {
-    bodyPath = "M 76 152 L 82 120 Q 104 106 168 102 L 236 68 Q 340 60 476 66 L 538 82 L 554 118 L 558 152 L 498 152 A 36 36 0 0 0 426 152 L 218 152 A 36 36 0 0 0 146 152 Z";
-  } else if (m.body === "suv") {
-    bodyPath = "M 92 152 L 96 122 Q 112 108 175 104 L 245 72 Q 320 62 435 68 L 515 96 L 542 122 L 546 152 L 490 152 A 36 36 0 0 0 418 152 L 222 152 A 36 36 0 0 0 150 152 Z";
+function onFormatChange() {
+  const fmt = document.getElementById("f_printFormat").value;
+  state.printFormat = fmt;
+  // Auto-sync title between 結帳工單 and 維修車歷
+  if (fmt.startsWith("checkout")) {
+    state.title = "結帳工單";
   } else {
-    bodyPath = "M 88 156 L 94 134 Q 114 118 190 112 L 258 84 Q 332 74 410 88 L 486 114 L 548 124 L 552 156 L 490 156 A 34 34 0 0 0 422 156 L 218 156 A 34 34 0 0 0 150 156 Z";
+    state.title = "維修車歷";
+  }
+  document.getElementById("f_title").value = state.title;
+  renderPreview();
+}
+
+function syncAndRender() {
+  for (const k of FIELD_KEYS) {
+    const el = document.getElementById("f_" + k);
+    if (el) state[k] = el.value;
+  }
+  state.showDiscount = document.getElementById("f_showDiscount").checked;
+  state.pad20 = document.getElementById("f_pad20").checked;
+  state.autoTax = document.getElementById("f_autoTax").checked;
+  document.getElementById("f_manualTax").disabled = state.autoTax;
+  renderPreview();
+}
+
+// ===== ITEMS EDITOR =====
+function renderItemsEditor() {
+  const c = document.getElementById("itemsContainer");
+  document.getElementById("itemCountBadge").textContent = state.items.length;
+  c.innerHTML = state.items.map((it, i) => `
+    <div class="item-card">
+      <div class="item-card-top">
+        <span class="item-seq">${i + 1}</span>
+        <select onchange="updItem(${i},'cat',this.value)" style="width:58px;">
+          <option value="工資" ${it.cat==="工資"?"selected":""}>工資</option>
+          <option value="零件" ${it.cat==="零件"?"selected":""}>零件</option>
+          <option value="外包" ${it.cat==="外包"?"selected":""}>外包</option>
+          <option value="" ${!it.cat?"selected":""}>(空)</option>
+        </select>
+        <input value="${esc(it.code)}" placeholder="項目/料號" oninput="updItem(${i},'code',this.value)" style="width:88px;">
+        <input value="${esc(it.name)}" placeholder="項目名稱" oninput="updItem(${i},'name',this.value)" style="flex:1;">
+        <button class="btn btn-sm" title="上移" onclick="moveItem(${i},-1)">↑</button>
+        <button class="btn btn-sm" title="下移" onclick="moveItem(${i},1)">↓</button>
+        <button class="btn btn-sm btn-danger" title="刪除" onclick="delItem(${i})">✕</button>
+      </div>
+      <div class="item-card-bot">
+        <div><span class="item-mini-label">單價-工資</span><input value="${esc(it.uLab)}" placeholder="0" oninput="updItem(${i},'uLab',this.value)" style="width:100%;"></div>
+        <div><span class="item-mini-label">單價-零件</span><input value="${esc(it.uPart)}" placeholder="0" oninput="updItem(${i},'uPart',this.value)" style="width:100%;"></div>
+        <div><span class="item-mini-label">數量</span><input value="${esc(it.qty)}" placeholder="1.00" oninput="updItem(${i},'qty',this.value)" style="width:100%;"></div>
+        <div><span class="item-mini-label">折扣(%)</span><input value="${esc(it.disc || '')}" placeholder="100" oninput="updItem(${i},'disc',this.value)" style="width:100%;"></div>
+        <div><span class="item-mini-label">備註</span><input value="${esc(it.note)}" placeholder="" oninput="updItem(${i},'note',this.value)" style="width:100%;"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function updItem(i, key, val) {
+  state.items[i][key] = val;
+  if (key === "disc" && val.trim() !== "" && !state.showDiscount) {
+    state.showDiscount = true;
+    document.getElementById("f_showDiscount").checked = true;
+  }
+  renderPreview();
+}
+function addItem() {
+  state.items.push({ cat: "工資", code: "9996", name: "", uLab: "", uPart: "", qty: "1.00", disc: "", note: "" });
+  renderItemsEditor();
+  renderPreview();
+  const body = document.querySelector(".editor-body");
+  body.scrollTop = body.scrollHeight;
+}
+function delItem(i) {
+  state.items.splice(i, 1);
+  renderItemsEditor();
+  renderPreview();
+}
+function moveItem(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= state.items.length) return;
+  [state.items[i], state.items[j]] = [state.items[j], state.items[i]];
+  renderItemsEditor();
+  renderPreview();
+}
+
+// ===== FORMATTERS =====
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function parseNum(v) {
+  if (v === null || v === undefined) return NaN;
+  const s = String(v).replace(/,/g, "").trim();
+  if (!s) return NaN;
+  return Number(s);
+}
+function fmtInt(n) {
+  if (!isFinite(n)) return "";
+  return Math.round(n).toLocaleString("en-US");
+}
+function fmtDec2(v) {
+  const n = parseNum(v);
+  return isFinite(n) ? n.toFixed(2) : esc(v);
+}
+
+// ===== BUILD ONE SHEET HTML (copyMode: 'history' | 'checkout_copy1' | 'checkout_copy2') =====
+function buildSheetHtml(copyMode) {
+  const hasDisc = !!state.showDiscount;
+  let sumLab = 0, sumPart = 0;
+  const rowsHtml = [];
+  const totalDisplayRows = state.pad20 ? Math.max(20, state.items.length) : state.items.length;
+
+  for (let i = 0; i < totalDisplayRows; i++) {
+    if (i < state.items.length) {
+      const it = state.items[i];
+      const uLab = parseNum(it.uLab);
+      const uPart = parseNum(it.uPart);
+      const qty = parseNum(it.qty);
+      const disc = parseNum(it.disc);
+      const q = isFinite(qty) ? qty : 1;
+      const mult = (hasDisc && isFinite(disc) && disc > 0) ? (disc / 100) : 1;
+      const aLab = isFinite(uLab) ? Math.round(uLab * q * mult) : NaN;
+      const aPart = isFinite(uPart) ? Math.round(uPart * q * mult) : NaN;
+      if (isFinite(aLab)) sumLab += aLab;
+      if (isFinite(aPart)) sumPart += aPart;
+
+      rowsHtml.push(`
+        <tr>
+          <td class="col-seq">${i + 1}</td>
+          <td class="col-cat">${esc(it.cat)}</td>
+          <td class="col-code">${esc(it.code)}</td>
+          <td class="col-name">${esc(it.name)}</td>
+          <td class="col-num">${isFinite(uLab) ? fmtInt(uLab) : ""}</td>
+          <td class="col-num dbl-r">${isFinite(uPart) ? fmtInt(uPart) : ""}</td>
+          <td class="col-num ${hasDisc ? '' : 'dbl-r'}">${fmtDec2(it.qty)}</td>
+          ${hasDisc ? `<td class="col-num dbl-r">${isFinite(disc) ? disc.toFixed(2) : ""}</td>` : ""}
+          <td class="col-num col-mint">${isFinite(aLab) ? fmtInt(aLab) : ""}</td>
+          <td class="col-num">${isFinite(aPart) ? fmtInt(aPart) : ""}</td>
+          <td class="col-num col-mint dbl-r"></td>
+          <td>${esc(it.note)}</td>
+        </tr>
+      `);
+    } else {
+      rowsHtml.push(`
+        <tr>
+          <td></td><td></td><td></td><td></td><td></td>
+          <td class="dbl-r"></td>
+          <td class="${hasDisc ? '' : 'dbl-r'}"></td>
+          ${hasDisc ? `<td class="dbl-r"></td>` : ""}
+          <td class="col-mint"></td><td></td><td class="col-mint dbl-r"></td><td></td>
+        </tr>
+      `);
+    }
   }
 
-  const wx1 = m.body === "cuv" ? 200 : (m.body === "offroad" ? 188 : (m.body === "suv7" ? 182 : 184));
-  const wx2 = m.body === "cuv" ? 436 : (m.body === "offroad" ? 418 : (m.body === "suv7" ? 462 : 454));
-  const wheelY = m.body === "offroad" ? 150 : ((m.body === "suv" || m.body === "suv7") ? 152 : 154);
-  const rOut = m.body === "offroad" ? 36 : (m.body === "cuv" ? 31 : ((m.body === "suv" || m.body === "suv7") ? 33 : 31));
-  const rIn = rOut - 12;
+  const grandTotal = sumLab + sumPart;
+  const taxVal = state.autoTax
+    ? Math.round(grandTotal / 1.05 * 0.05)
+    : (isFinite(parseNum(state.manualTax)) ? Math.round(parseNum(state.manualTax)) : 0);
 
-  const hs = [
-    { x: wx1, y: wheelY, l: "FRONT WHEEL // 前輪與煞車", v: `${m.frontTire} ｜ ${m.frontRim}`, d: `${m.brake}｜塗裝：${m.caliper}` },
-    { x: wx2, y: wheelY, l: "REAR WHEEL // 後輪與差速", v: `${m.rearTire} ｜ ${m.rearRim}`, d: `${m.diff}｜${m.tirePack}` },
-    { x: wx1 - 12, y: isSUV ? 114 : 122, l: "POWERTRAIN // 動力系統", v: m.engine, d: `${m.power}｜${m.drive}｜油耗：${m.fuel}` },
-    { x: 318, y: isSUV ? 132 : 136, l: "CHASSIS & TRIM // 底盤與內裝", v: m.suspension, d: `內裝：${m.interior}｜音響：${m.audio}` }
+  let logoSrc = state.logoImg || ASSETS.logoCitroen;
+  if (state.brandLogo === "peugeot") logoSrc = ASSETS.logoPeugeot;
+  else if (state.brandLogo === "citroen") logoSrc = ASSETS.logoCitroen;
+  const badgeSrc = state.badgeImg || ASSETS.badge;
+  const badgeHtml = state.showBadge === "1" ? `<img class="badge-fb" src="${badgeSrc}" alt="badge">` : "";
+
+  const colgroupHtml = hasDisc
+    ? `<colgroup>
+        <col style="width:14.9pt"><col style="width:31.7pt"><col style="width:82.5pt"><col style="width:135.0pt">
+        <col style="width:40.4pt"><col style="width:46.1pt"><col style="width:28.8pt"><col style="width:28.8pt">
+        <col style="width:40.4pt"><col style="width:51.9pt"><col style="width:51.9pt"><col style="width:24.8pt">
+      </colgroup>`
+    : `<colgroup>
+        <col style="width:14.9pt"><col style="width:31.7pt"><col style="width:93.4pt"><col style="width:153.0pt">
+        <col style="width:40.4pt"><col style="width:46.1pt"><col style="width:28.8pt">
+        <col style="width:40.4pt"><col style="width:51.9pt"><col style="width:51.9pt"><col style="width:24.8pt">
+      </colgroup>`;
+
+  const totLeftSpan = hasDisc ? 7 : 6;
+  const isCheckout = copyMode !== "history";
+  const showClaimRow = !!(state.claimNo || state.woType === "保險");
+
+  // Bottom staff & signature section per mode
+  let footerHtml = "";
+  if (copyMode === "history") {
+    footerHtml = `
+      <table class="staff-table">
+        <tr>
+          <td>${state.sa ? "服務專員:" + esc(state.sa) : ""}</td>
+          <td>${state.tech ? "承修技師:" + esc(state.tech) : ""}</td>
+          <td>${state.qc ? "終檢:" + esc(state.qc) : ""}</td>
+          <td>${esc(state.staff4)}</td>
+        </tr>
+      </table>
+      <div class="sig-row">
+        <div class="sig-item"><span>主管:</span><span class="sig-line"></span></div>
+        <div class="sig-item"><span>出納人員:</span><span class="sig-line"></span></div>
+      </div>
+    `;
+  } else if (copyMode === "checkout_copy1") {
+    footerHtml = `
+      <table class="checkout-staff-table">
+        <tr>
+          <th>服務專員:</th>
+          <th>承修技師:</th>
+          <th>終檢:</th>
+          <th>客戶簽名</th>
+        </tr>
+        <tr>
+          <td>${esc(state.sa)}</td>
+          <td>${esc(state.tech)}</td>
+          <td>${esc(state.qc)}</td>
+          <td></td>
+        </tr>
+      </table>
+      <div class="sig-row">
+        <div class="sig-item"><span>主管:</span><span class="sig-line"></span></div>
+        <div class="sig-item"><span>出納人員:</span><span class="sig-line"></span></div>
+      </div>
+    `;
+  } else {
+    // checkout_copy2 (客戶收執聯)
+    footerHtml = `
+      <table class="checkout-staff-table">
+        <tr>
+          <th>服務專員:</th>
+          <th>承修技師:</th>
+          <th>終檢:</th>
+          <th></th>
+        </tr>
+        <tr>
+          <td>${esc(state.sa)}</td>
+          <td>${esc(state.tech)}</td>
+          <td>${esc(state.qc)}</td>
+          <td class="customer-copy-stamp">本聯為客戶收執聯</td>
+        </tr>
+      </table>
+    `;
+  }
+
+  const expandableClass = state.items.length > 20 ? "expandable" : "";
+
+  return `
+    <div class="paper-sheet ${expandableClass}">
+      <!-- HEADER -->
+      <div class="doc-header">
+        <div class="doc-header-left">
+          <img class="doc-logo" src="${logoSrc}" alt="Brand Logo">
+          <div class="doc-company">${esc(state.company)}</div>
+          <div class="doc-company-sub">${esc(state.compAddr)}</div>
+          <div class="doc-company-sub">${esc(state.compTel)}</div>
+          <div class="doc-company-sub">${esc(state.compFax)}</div>
+        </div>
+        <div class="doc-header-mid">
+          <div class="doc-title">${esc(state.title)}</div>
+        </div>
+        <div class="doc-header-right">
+          <div class="barcode-row">
+            <span class="order-no-label">單號</span>
+            <div class="barcode-box">
+              ${state.barcodeImg
+                ? `<img src="${state.barcodeImg}" alt="barcode" style="width:150pt; height:41.25pt; display:block; object-fit:contain;">`
+                : `${generateCode128Svg(state.orderNo)}<div class="barcode-text">${esc(state.orderNo)}</div>`
+              }
+            </div>
+          </div>
+          <div class="doc-meta-row">
+            <span>預約車[</span>
+            <span>${esc(state.pageText)}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER INFO BOX -->
+      <div class="cust-box">
+        <table class="cust-table">
+          <colgroup>
+            <col style="width:54pt"><col style="width:162pt">
+            <col style="width:52pt"><col style="width:142pt">
+            <col style="width:56pt"><col style="width:103pt">
+          </colgroup>
+          <tr>
+            <td class="c-lbl">車主:</td><td class="c-val">${esc(state.owner)}</td>
+            <td class="c-lbl">牌照號碼:</td><td class="c-val">${esc(state.plate)}${badgeHtml}</td>
+            <td class="c-lbl">工單類別:</td><td class="c-val">${esc(state.woType)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">統一編號:</td><td class="c-val">${esc(state.taxId)}</td>
+            <td class="c-lbl">車型:</td><td class="c-val">${esc(state.model)}</td>
+            <td class="c-lbl">里程:</td><td class="c-val">${esc(state.mileage)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">電話(H):</td><td class="c-val">${esc(state.telH)}</td>
+            <td class="c-lbl">VIN#:</td><td class="c-val">${esc(state.vin)}</td>
+            <td class="c-lbl">開單時間:</td><td class="c-val">${esc(state.openTime)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">電話(O):</td><td class="c-val">${esc(state.telO)}</td>
+            <td class="c-lbl">引擎#:</td><td class="c-val">${esc(state.engine)}</td>
+            <td class="c-lbl">交車日期:</td><td class="c-val">${esc(state.delivTime)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">行動電話:</td><td class="c-val">${esc(state.mobile)}</td>
+            <td class="c-lbl">車身#:</td><td class="c-val">${esc(state.bodyNo)}</td>
+            <td class="c-lbl">結帳日期:</td><td class="c-val">${esc(state.closeDate)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">駕駛:</td><td class="c-val">${esc(state.driver)}</td>
+            <td class="c-lbl">領牌日期:</td><td class="c-val">${esc(state.regDate)}</td>
+            <td class="c-lbl">保險公司:</td><td class="c-val">${esc(state.insComp)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">駕駛電話:</td><td class="c-val">${esc(state.driverTel)}</td>
+            <td class="c-lbl"></td><td class="c-val"></td>
+            <td class="c-lbl">續保到期:</td><td class="c-val">${esc(state.insExp)}</td>
+          </tr>
+          <tr>
+            <td class="c-lbl">車主地址:</td><td class="c-val" colspan="3">${esc(state.address)}</td>
+            ${showClaimRow
+              ? `<td class="c-lbl">理賠案號:</td><td class="c-val">${esc(state.claimNo)}</td>`
+              : `<td class="c-lbl">聯絡方式:</td><td class="c-val">${esc(state.contact)}</td>`
+            }
+          </tr>
+          <tr>
+            <td class="c-lbl">車主Email:</td><td class="c-val" colspan="3">${esc(state.email)}</td>
+            ${showClaimRow
+              ? `<td class="c-lbl">聯絡方式:</td><td class="c-val">${esc(state.contact)}</td>`
+              : `<td class="c-lbl"></td><td class="c-val"></td>`
+            }
+          </tr>
+        </table>
+      </div>
+
+      <!-- MAIN TABLE -->
+      <table class="main-table">
+        ${colgroupHtml}
+        <thead>
+          <tr>
+            <th colspan="4">結帳工單內容</th>
+            <th colspan="2" class="dbl-r">單價</th>
+            <th ${hasDisc ? 'colspan="2"' : ''} class="dbl-r" style="border-bottom:none;"></th>
+            <th colspan="3" class="dbl-r">金額</th>
+            <th style="border-bottom:none;"></th>
+          </tr>
+          <tr>
+            <th>序</th><th>類別</th><th>項目</th><th>名稱</th>
+            <th>工資</th><th class="dbl-r">零件</th>
+            <th class="${hasDisc ? '' : 'dbl-r'}" style="border-top:none;">數量</th>
+            ${hasDisc ? `<th class="dbl-r" style="border-top:none;">折扣</th>` : ""}
+            <th>工資</th><th>零件</th><th class="dbl-r">小計</th>
+            <th style="border-top:none;">備註</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml.join("")}
+          <tr class="totals-row">
+            <td colspan="${totLeftSpan}" rowspan="3" class="${hasDisc ? '' : 'dbl-r'}" style="background:#D6F7DE; border-bottom:0.6pt solid #808080 !important;"></td>
+            <td class="tot-lbl dbl-r">合計</td>
+            <td class="tot-num">${fmtInt(sumLab)}</td>
+            <td class="tot-num">${sumPart === 0 && sumLab > 0 ? "0" : fmtInt(sumPart)}</td>
+            <td class="tot-num dbl-r">${fmtInt(grandTotal)}</td>
+            <td></td>
+          </tr>
+          <tr class="totals-pad">
+            <td class="dbl-r"></td><td></td><td></td><td class="dbl-r"></td><td></td>
+          </tr>
+          <tr class="totals-pad-last">
+            <td class="dbl-r"></td><td></td><td></td><td class="dbl-r"></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- NOTES & DISCLAIMERS -->
+      <div class="notes-box ${isCheckout ? '' : 'tall'}">
+        <div class="note-line">
+          <span class="note-lbl">提醒</span>
+          <img class="note-tri" src="${ASSETS.tri}" alt="">
+          <span class="note-text">${esc(state.remind)}</span>
+        </div>
+        <div class="note-line">
+          <span class="note-lbl">${esc(state.noteLabel || "客戶說明")}</span>
+          <img class="note-tri" src="${ASSETS.tri}" alt="">
+          <span class="note-text">${esc(state.custNote)}</span>
+        </div>
+        <div class="disclaimer">${esc(state.clause1)}</div>
+        <div class="disclaimer">${esc(state.clause2)}</div>
+        <div class="disclaimer">${esc(state.clause3)}</div>
+      </div>
+
+      <!-- BILLING TABLE -->
+      <table class="bill-table">
+        <colgroup>
+          <col style="width:132.1pt"><col style="width:46.1pt"><col style="width:46.1pt"><col style="width:57.7pt">
+          <col style="width:34.6pt"><col style="width:57.7pt"><col style="width:69.2pt"><col style="width:133.8pt">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="dbl-grn">帳款對象</th>
+            <th>工資</th><th>零件</th>
+            <th class="dbl-grn">合計</th>
+            <th>稅額</th><th>應收總額</th>
+            <th class="dbl-grn">發票號碼</th>
+            <th>收款內容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="dbl-grn">${esc(state.billTo)}</td>
+            <td class="b-num">${sumLab > 0 ? fmtInt(sumLab) : ""}</td>
+            <td class="b-num">${sumPart > 0 ? fmtInt(sumPart) : ""}</td>
+            <td class="b-num dbl-grn">${fmtInt(grandTotal)}</td>
+            <td class="b-num">${fmtInt(taxVal)}</td>
+            <td class="b-num b-mint">${fmtInt(grandTotal)}</td>
+            <td class="b-ctr dbl-grn">${esc(state.invoiceNo)}</td>
+            <td><div class="bill-recv-flex"><span>${esc(state.payType)}</span><span>${fmtInt(grandTotal)}</span></div></td>
+          </tr>
+          <tr>
+            <td class="dbl-grn"></td><td></td><td></td><td class="dbl-grn"></td>
+            <td></td><td class="b-mint"></td><td class="dbl-grn"></td><td></td>
+          </tr>
+          <tr>
+            <td class="dbl-grn"></td><td></td><td></td><td class="dbl-grn"></td>
+            <td></td><td class="b-mint"></td><td class="dbl-grn"></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      ${footerHtml}
+    </div>
+  `;
+}
+
+function renderPreview() {
+  const wrap = document.getElementById("paperWrapper");
+  const info = document.getElementById("previewTitleInfo");
+  const fmt = state.printFormat || "checkout_2copy";
+
+  if (fmt === "checkout_2copy") {
+    info.textContent = "即時列印預覽：結帳工單（一式兩份 — 第 1 聯簽名聯 ＋ 第 2 聯客戶收執聯）";
+    wrap.innerHTML = buildSheetHtml("checkout_copy1") + buildSheetHtml("checkout_copy2");
+  } else if (fmt === "checkout_copy1") {
+    info.textContent = "即時列印預覽：結帳工單（僅第 1 聯：客戶簽名聯）";
+    wrap.innerHTML = buildSheetHtml("checkout_copy1");
+  } else if (fmt === "checkout_copy2") {
+    info.textContent = "即時列印預覽：結帳工單（僅第 2 聯：客戶收執聯）";
+    wrap.innerHTML = buildSheetHtml("checkout_copy2");
+  } else {
+    info.textContent = "即時列印預覽：維修車歷（單頁版）";
+    wrap.innerHTML = buildSheetHtml("history");
+  }
+}
+
+// ===== PDF.JS DRAG-AND-DROP PARSER =====
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+function showStatus(msg, cls) {
+  const el = document.getElementById("statusBar");
+  el.textContent = msg;
+  el.className = "status-bar " + cls;
+}
+
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", e => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  const file = e.dataTransfer.files[0];
+  if (file) parsePdfFile(file);
+});
+function handlePdfSelect(e) {
+  const file = e.target.files[0];
+  if (file) parsePdfFile(file);
+  e.target.value = "";
+}
+
+function normalizeKangxi(s) {
+  return (s || "").replace(/\u00A0/g, " ").replace(/[\u2E80-\u2FDF]/g, ch => ch.normalize("NFKC"));
+}
+
+function cropRegion(fullCanvas, xPt, yPt, wPt, hPt, scale) {
+  const c = document.createElement("canvas");
+  const sx = Math.round(xPt * scale);
+  const sy = Math.round(yPt * scale);
+  const sw = Math.round(wPt * scale);
+  const sh = Math.round(hPt * scale);
+  c.width = sw;
+  c.height = sh;
+  c.getContext("2d").drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+  return c.toDataURL("image/png");
+}
+
+async function parsePdfFile(file) {
+  if (!window.pdfjsLib) {
+    showStatus("⚠️ 無法載入 PDF.js 解析引擎（請確認網路連線）。", "err");
+    return;
+  }
+  showStatus("⏳ 正在解析 PDF：" + file.name + " ...", "warn");
+  try {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const allPagesRows = [];
+
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const vp = page.getViewport({ scale: 1.0 });
+      const tc = await page.getTextContent();
+      const items = tc.items
+        .map(it => ({
+          str: normalizeKangxi(it.str),
+          x: it.transform[4],
+          y: vp.height - it.transform[5],
+          w: it.width || 0
+        }))
+        .filter(it => it.str.trim().length > 0);
+
+      items.sort((a, b) => a.y - b.y || a.x - b.x);
+      const lines = [];
+      for (const it of items) {
+        let line = lines.find(l => Math.abs(l.y - it.y) < 4.0);
+        if (!line) {
+          line = { y: it.y, items: [] };
+          lines.push(line);
+        }
+        line.items.push(it);
+      }
+      lines.forEach(l => l.items.sort((a, b) => a.x - b.x));
+      allPagesRows.push({ pageNum: p, lines });
+    }
+
+    // Capture exact Brand Logo, Barcode, and Badge from Page 1 at 3x resolution
+    let capLogo = "", capBarcode = "", capBadge = "";
+    try {
+      const page1 = await pdf.getPage(1);
+      const scale = 3.0;
+      const vpFull = page1.getViewport({ scale });
+      const fullCanvas = document.createElement("canvas");
+      fullCanvas.width = Math.ceil(vpFull.width);
+      fullCanvas.height = Math.ceil(vpFull.height);
+      await page1.render({ canvasContext: fullCanvas.getContext("2d"), viewport: vpFull }).promise;
+
+      capLogo    = cropRegion(fullCanvas, 15,  12, 160, 36, scale);
+      capBarcode = cropRegion(fullCanvas, 444, 16, 151, 43, scale);
+      capBadge   = cropRegion(fullCanvas, 376, 98, 30,  12, scale);
+    } catch (e) {
+      console.warn("Image crop fallback:", e);
+    }
+
+    applyParsedPdf(allPagesRows, file.name, pdf.numPages, { capLogo, capBarcode, capBadge });
+  } catch (err) {
+    console.error(err);
+    showStatus("❌ PDF 解析失敗：" + err.message, "err");
+  }
+}
+
+function joinRange(items, xMin, xMax, sep = "") {
+  return items.filter(it => it.x >= xMin && it.x < xMax).map(it => it.str).join(sep).trim();
+}
+
+function applyParsedPdf(pages, fileName, numPages, caps) {
+  const prevFmt = state.printFormat || "checkout_2copy";
+  const next = getSampleState();
+  for (const k of [
+    "owner","taxId","telH","telO","mobile","driver","driverTel","address","email",
+    "plate","model","vin","engine","bodyNo","regDate",
+    "woType","mileage","openTime","delivTime","closeDate","insComp","insExp","claimNo","contact",
+    "remind","custNote","billTo","invoiceNo","payType","sa","tech","qc","staff4"
+  ]) next[k] = "";
+  next.items = [];
+  next.orderNo = "";
+  next.logoImg = caps.capLogo || "";
+  next.brandLogo = "auto";
+  next.barcodeImg = caps.capBarcode || "";
+  next.badgeImg = caps.capBadge || "";
+  next.showDiscount = false;
+  next.noteLabel = "客戶說明";
+
+  const fnOrder = fileName.match(/([A-Z]\d{8,})/);
+  if (fnOrder) next.orderNo = fnOrder[1];
+
+  const p1 = pages[0].lines;
+
+  // Detect if Page 2 is just the 2nd copy (客戶收執聯) of a 2-copy 結帳工單!
+  let isTwoCopyCheckout = false;
+  if (pages.length === 2) {
+    const p2Text = pages[1].lines.map(l => l.items.map(i => i.str).join("")).join("");
+    if (p2Text.includes("本聯為客戶收執聯")) {
+      isTwoCopyCheckout = true;
+    }
+  }
+  const contentPages = isTwoCopyCheckout ? [pages[0]] : pages;
+  next.pageText = `頁次: 1/${contentPages.length}`;
+
+  // 1. Header (y < 98)
+  let detectedTitle = "";
+  for (const l of p1) {
+    if (l.y < 52) {
+      const mid = joinRange(l.items, 180, 400);
+      if (mid) detectedTitle = mid;
+      const rightTxt = joinRange(l.items, 430, 620);
+      const mOrd = rightTxt.match(/[A-Z]\d{7,}/);
+      if (mOrd) next.orderNo = mOrd[0];
+    } else if (l.y < 97) {
+      const left = joinRange(l.items, 0, 350);
+      if (left.startsWith("地址")) next.compAddr = left;
+      else if (left.startsWith("電話")) next.compTel = left;
+      else if (left.startsWith("傳真")) next.compFax = left;
+      else if (left && !left.includes("預約")) next.company = left;
+    }
+  }
+
+  // Keep user's chosen print format (default 結帳工單一式兩份 as requested!)
+  next.printFormat = prevFmt;
+  next.title = prevFmt.startsWith("checkout") ? "結帳工單" : (detectedTitle || "維修車歷");
+
+  // 2. Customer Info Box (y 97..222)
+  const labelMap = [
+    ["車主:", "owner", 0, 230],
+    ["統一編號:", "taxId", 0, 230],
+    ["電話(H):", "telH", 0, 230],
+    ["電話(O):", "telO", 0, 230],
+    ["行動電話:", "mobile", 0, 230],
+    ["駕駛:", "driver", 0, 230],
+    ["駕駛電話:", "driverTel", 0, 230],
+    ["車主地址:", "address", 0, 420],
+    ["車主Email:", "email", 0, 420],
+    ["牌照號碼:", "plate", 220, 420],
+    ["車型:", "model", 220, 420],
+    ["VIN#:", "vin", 220, 420],
+    ["引擎#:", "engine", 220, 420],
+    ["車身#:", "bodyNo", 220, 420],
+    ["領牌日期:", "regDate", 220, 420],
+    ["工單類別:", "woType", 410, 620],
+    ["里程:", "mileage", 410, 620],
+    ["開單時間:", "openTime", 410, 620],
+    ["交車日期:", "delivTime", 410, 620],
+    ["結帳日期:", "closeDate", 410, 620],
+    ["保險公司:", "insComp", 410, 620],
+    ["續保到期:", "insExp", 410, 620],
+    ["理賠案號:", "claimNo", 410, 620],
+    ["聯絡方式:", "contact", 410, 620]
   ];
+  for (const l of p1) {
+    if (l.y < 97 || l.y > 222) continue;
+    for (const [lbl, key, x1, x2] of labelMap) {
+      const seg = joinRange(l.items, x1, x2);
+      const idx = seg.indexOf(lbl);
+      if (idx !== -1) next[key] = seg.slice(idx + lbl.length).trim();
+    }
+  }
 
-  svg.innerHTML = `
-    <line x1="90" y1="34" x2="548" y2="34" class="dim-line"/>
-    <text x="319" y="25" text-anchor="middle" class="dim-text">車長 ${m.lengthVal} mm</text>
-    <line x1="${wx1}" y1="208" x2="${wx2}" y2="208" class="dim-line"/>
-    <text x="319" y="228" text-anchor="middle" class="dim-text">軸距 ${m.wheelbase}（輪距 ${m.track}）</text>
-    <line x1="584" y1="${isSUV ? 62 : 78}" x2="584" y2="${wheelY + rOut}" class="dim-line"/>
-    <text x="594" y="132" class="dim-text" style="writing-mode: vertical-rl;">高 ${m.heightVal}</text>
-    <line x1="45" y1="${wheelY + rOut}" x2="595" y2="${wheelY + rOut}" stroke="#203e66" stroke-width="1.5"/>
-    <path d="${bodyPath}" style="stroke:${accent}; stroke-width:2; fill:rgba(56,189,248,0.06);"/>
-    ${m.body === "offroad" ? `<rect x="510" y="92" width="16" height="44" rx="4" fill="#0c1626" stroke="${accent}" stroke-width="2"/>` : ""}
-    <circle cx="${wx1}" cy="${wheelY}" r="${rOut}" fill="#070d17" stroke="${accent}" stroke-width="3"/>
-    <circle cx="${wx1}" cy="${wheelY}" r="${rIn}" fill="#0c1626" stroke="#93c5fd" stroke-width="1.5"/>
-    <circle cx="${wx2}" cy="${wheelY}" r="${rOut}" fill="#070d17" stroke="#f59e0b" stroke-width="3"/>
-    <circle cx="${wx2}" cy="${wheelY}" r="${rIn}" fill="#0c1626" stroke="#fcd34d" stroke-width="1.5"/>
-    <text x="${wx1}" y="${wheelY + rOut + 16}" text-anchor="middle" class="dim-text">${m.frontTire}</text>
-    <text x="${wx2}" y="${wheelY + rOut + 16}" text-anchor="middle" class="dim-text" style="fill:#fcd34d;">${m.rearTire}</text>
-    ${hs.map((h, i) => `<g class="hotspot" data-i="${i}"><circle class="pulse" cx="${h.x}" cy="${h.y}" r="13"/><circle class="core" cx="${h.x}" cy="${h.y}" r="5"/></g>`).join("")}
-  `;
+  // 3. Line Items (auto-detects whether 折扣 column exists!)
+  for (const pg of contentPages) {
+    let inTable = false;
+    let hasDisc = false;
+    for (const l of pg.lines) {
+      const full = l.items.map(i => i.str).join("");
+      if (full.includes("類別") && full.includes("項目") && full.includes("名稱")) {
+        inTable = true;
+        hasDisc = full.includes("折扣");
+        if (hasDisc) next.showDiscount = true;
+        continue;
+      }
+      if (full.includes("合計") || full.includes("提醒") || full.includes("帳款對象")) {
+        inTable = false;
+        continue;
+      }
+      if (!inTable) continue;
+      const seqStr = joinRange(l.items, 0, 33);
+      if (/^\d+$/.test(seqStr)) {
+        if (hasDisc) {
+          // 12-col layout (AutoDMS結帳.pdf with 折扣)
+          next.items.push({
+            cat:   joinRange(l.items, 31, 65),
+            code:  joinRange(l.items, 63, 147),
+            name:  joinRange(l.items, 145, 282),
+            uLab:  joinRange(l.items, 280, 323).replace(/,/g, ""),
+            uPart: joinRange(l.items, 321, 369).replace(/,/g, ""),
+            qty:   joinRange(l.items, 367, 398) || "1.00",
+            disc:  joinRange(l.items, 396, 428),
+            note:  joinRange(l.items, 570, 620)
+          });
+        } else {
+          // 11-col layout (AutoDMS維修.pdf / AutoDMS.pdf without 折扣)
+          next.items.push({
+            cat:   joinRange(l.items, 31, 65),
+            code:  joinRange(l.items, 63, 158),
+            name:  joinRange(l.items, 156, 311),
+            uLab:  joinRange(l.items, 309, 352).replace(/,/g, ""),
+            uPart: joinRange(l.items, 350, 398).replace(/,/g, ""),
+            qty:   joinRange(l.items, 396, 428) || "1.00",
+            disc:  "",
+            note:  joinRange(l.items, 570, 620)
+          });
+        }
+      }
+    }
+  }
 
-  svg.querySelectorAll(".hotspot").forEach(el => {
-    el.onclick = () => {
-      svg.querySelectorAll(".hotspot").forEach(x => x.classList.remove("selected"));
-      el.classList.add("selected");
-      const h = hs[Number(el.dataset.i)];
-      setInspector(h.l, h.v, h.d);
-    };
-  });
+  // 4. Notes, Billing & Staff (from last content page)
+  const lastLines = contentPages[contentPages.length - 1].lines;
+  let custNoteBuf = [];
+  let inCustNote = false;
+  let billHeaderY = -1;
+  let staffHeaderY = -1;
+
+  for (const l of lastLines) {
+    const full = l.items.map(i => i.str).join("").trim();
+    if (full.startsWith("提醒")) {
+      // Preserve spacing between 下次定保日期 and 下次定保里程
+      next.remind = joinRange(l.items, 62, 600, "　").replace(/^提醒\s*/, "").trim();
+      inCustNote = false;
+      continue;
+    }
+    if (full.startsWith("客戶說明") || full.startsWith("服務說明")) {
+      next.noteLabel = full.startsWith("服務說明") ? "服務說明" : "客戶說明";
+      custNoteBuf.push(full.replace(/^(客戶說明|服務說明)\s*/, "").trim());
+      inCustNote = true;
+      continue;
+    }
+    if (/^[123]\./.test(full)) {
+      inCustNote = false;
+      if (full.startsWith("1.")) next.clause1 = full;
+      if (full.startsWith("2.")) next.clause2 = full;
+      if (full.startsWith("3.")) next.clause3 = full;
+      continue;
+    }
+    if (inCustNote && !full.includes("帳款對象")) {
+      custNoteBuf.push(full);
+      continue;
+    }
+    if (full.includes("帳款對象") && full.includes("應收總額")) {
+      billHeaderY = l.y;
+      continue;
+    }
+    if (billHeaderY > 0 && l.y > billHeaderY + 4 && l.y < billHeaderY + 22 && !next.billTo) {
+      next.billTo = joinRange(l.items, 0, 150);
+      next.invoiceNo = joinRange(l.items, 390, 465);
+      const recv = joinRange(l.items, 462, 540);
+      next.payType = recv.replace(/[0-9,.\s]/g, "") || "應收";
+      continue;
+    }
+    // Staff: Handle BOTH 1-line (維修車歷) and 2-line (結帳工單) formats!
+    if (full.includes("服務專員:") || full.includes("承修技師:") || full.includes("終檢:")) {
+      const mSa = full.match(/服務專員:\s*(.*?)(?=\s*承修技師:|\s*終檢:|\s*客戶簽名|$)/);
+      const mTech = full.match(/承修技師:\s*(.*?)(?=\s*終檢:|\s*客戶簽名|$)/);
+      const mQc = full.match(/終檢:\s*(.*?)(?=\s*客戶簽名|$)/);
+      const saVal = mSa ? mSa[1].trim() : "";
+      const techVal = mTech ? mTech[1].trim() : "";
+      const qcVal = mQc ? mQc[1].trim() : "";
+      if (saVal || techVal || qcVal) {
+        next.sa = saVal;
+        next.tech = techVal;
+        next.qc = qcVal;
+      } else {
+        // 結帳工單 2-line format: names appear on the next row below!
+        staffHeaderY = l.y;
+      }
+      continue;
+    }
+    if (staffHeaderY > 0 && l.y > staffHeaderY + 5 && l.y < staffHeaderY + 55 && !full.includes("主管:")) {
+      const s1 = joinRange(l.items, 0, 160);
+      const s2 = joinRange(l.items, 160, 305);
+      const s3 = joinRange(l.items, 305, 450);
+      if (s1) next.sa = s1;
+      if (s2) next.tech = s2;
+      if (s3) next.qc = s3;
+      staffHeaderY = -1;
+    }
+  }
+  if (custNoteBuf.length) next.custNote = custNoteBuf.join("");
+
+  state = next;
+  fillFormFromState();
+  const srcType = detectedTitle || "AutoDMS";
+  showStatus(`✅ 已匯入「${fileName}」（原檔：${srcType}，${state.items.length} 筆明細，已自動擷取 Logo 與條碼）。上方可自由切換列印格式！`, "ok");
 }
 
-function renderMatrix() {
-  const onlyDiff = document.getElementById("onlyDiffMatrix").checked;
-  document.getElementById("matrixHead").innerHTML = `
-    <tr>
-      <th style="min-width:155px;">比較項目</th>
-      ${MODELS.map(m => {
-        const cls = m.brand === "PEUGEOT" ? "peugeot" : (m.brand === "Jeep" ? "jeep" : "");
-        return `<th><span class="brand-pill ${cls}">${m.brand}</span><br>${m.name}<span class="sub-yr">${m.year}</span></th>`;
-      }).join("")}
-    </tr>
-  `;
-
-  const rows = FIELDS.filter(f => activeCat === "all" || f.cat === activeCat).map(f => {
-    const vals = MODELS.map(m => m[f.key]);
-    const isDiff = new Set(vals).size > 1;
-    if (onlyDiff && !isDiff) return "";
-    return `<tr class="${isDiff ? "is-diff" : ""}">
-      <td class="item-col"><strong>${f.label}</strong>${isDiff ? '<span class="diff-tag">DIFF</span>' : ''}</td>
-      ${vals.map(v => `<td>${v}</td>`).join("")}
-    </tr>`;
-  }).join("");
-
-  document.getElementById("matrixBody").innerHTML = rows || `<tr><td colspan="25" style="text-align:center; padding:24px;">目前篩選條件下沒有差異項目</td></tr>`;
+// ===== UI HELPERS =====
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + name).classList.add("active");
+}
+function applyZoom() {
+  const z = document.getElementById("zoomSel").value;
+  document.getElementById("paperWrapper").style.transform = `scale(${z})`;
+}
+function loadSample() {
+  state = getSampleState();
+  fillFormFromState();
+  showStatus("🔄 已載入範例工單。", "ok");
+}
+function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.plate || state.orderNo || "AutoDMS") + ".json";
+  a.click();
+}
+function importJson(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      state = JSON.parse(r.result);
+      fillFormFromState();
+      showStatus("✅ 已讀取存檔：" + f.name, "ok");
+    } catch (err) {
+      showStatus("❌ JSON 格式錯誤", "err");
+    }
+  };
+  r.readAsText(f, "utf-8");
+  e.target.value = "";
 }
 
-function renderCompare() {
-  const a = MODELS.find(x => x.id === document.getElementById("cmpA").value);
-  const b = MODELS.find(x => x.id === document.getElementById("cmpB").value);
-  const onlyDiff = document.getElementById("onlyDiffPair").checked;
-  document.getElementById("thA").textContent = `[${a.brand}] ${a.name} (${a.year})`;
-  document.getElementById("thB").textContent = `[${b.brand}] ${b.name} (${b.year})`;
-
-  const rows = FIELDS.map(f => {
-    const isDiff = a[f.key] !== b[f.key];
-    if (onlyDiff && !isDiff) return "";
-    return `<tr class="${isDiff ? "is-diff" : ""}">
-      <td class="item-col"><strong>${f.label}</strong>${isDiff ? '<span class="diff-tag">DIFF</span>' : ''}</td>
-      <td>${a[f.key]}</td>
-      <td>${b[f.key]}</td>
-    </tr>`;
-  }).join("");
-
-  document.getElementById("compareBody").innerHTML = rows || `<tr><td colspan="3" style="text-align:center; padding:24px;">兩車所選項目完全相同</td></tr>`;
-}
-
-init();
+// Init
+state = getSampleState();
+fillFormFromState();
 </script>
 </body>
 </html>
