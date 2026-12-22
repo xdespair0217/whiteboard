@@ -730,13 +730,18 @@
       <div class="start-item" data-action="open-drawer" data-drawer="energy">📁 【抽屜】水電與能源管理</div>
       <div class="start-item" data-action="open-drawer" data-drawer="facility">📁 【抽屜】廠房設備與大樓巡檢</div>
       <div class="start-sep"></div>
-      <div class="start-item" data-action="new-sticky">📝 新增桌面便利貼</div>
+      <div class="start-item" data-action="new-sticky">📝 + 新增便利貼</div>
       <div class="start-item" data-action="open-memo">🗒️ 廠長重要備忘錄.txt</div>
       <div class="start-item" data-action="open-recycle">🗑️ 資源回收筒</div>
       <div class="start-sep"></div>
       <div class="start-item" data-action="export-json">💾 匯出 JSON 備份</div>
       <div class="start-item" data-action="import-json">📂 匯入 JSON 備份</div>
-      <div class="start-item" data-action="reset-default">🔄 還原預設示範資料</div>
+      <div class="start-item" data-action="reset-default">🔄 重置為預設值</div>
+      <div class="start-sep"></div>
+      <div style="padding:4px 10px 6px;font-size:11px;color:#333;line-height:1.4;">
+        <div><b>自動記憶：已開啟 (localStorage)</b></div>
+        <div id="last-saved-time" style="color:#555;">最後儲存：剛剛</div>
+      </div>
     </div>
   </div>
 
@@ -896,6 +901,14 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const savedEl = document.getElementById('last-saved-time');
+        if (savedEl) {
+          savedEl.textContent = `最後儲存：${hh}:${mm}:${ss}`;
+        }
       } catch (e) {
         console.warn('寫入 localStorage 失敗', e);
       }
@@ -1735,7 +1748,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `尚鵬內湖廠務備份_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `neihu-factory-win95-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('已匯出 JSON 備份檔');
@@ -1750,7 +1763,15 @@
           const parsed = JSON.parse(reader.result);
           state = Object.assign(structuredClone(DEFAULT_STATE), parsed);
           saveState();
-          location.reload();
+          renderStickies();
+          openModal('匯入備份成功', `
+            <p style="font-size:12px;margin:6px 0 14px;">已成功讀取並還原 <b>${file.name}</b>，系統即將重新載入桌面畫面。</p>
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="win-btn primary" id="imp-ok" type="button">確定</button>
+            </div>
+          `, () => {
+            document.getElementById('imp-ok').onclick = () => location.reload();
+          });
         } catch (err) {
           showToast('JSON 格式錯誤，無法匯入');
         }
