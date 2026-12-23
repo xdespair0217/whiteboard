@@ -2896,43 +2896,18 @@
             let cleaned = rawText
                 .replace(/客戶端已看過車\s*無法接受此品質/g, '')
                 .replace(/^\s*檢查為\s*/g, '')
+                .replace(/\r?\n+/g, '')
                 .trim();
             if (!cleaned) return [];
 
-            // 匹配所有 "數字 + 分隔符號(. ． 、 ) ）)" 開頭的片段，支援連在一起寫或換行寫
-            const regex = /(?:^|[\s\n\r,;，；])(\d+)\s*[\.．、\)）]\s*([^\d\n\r]+?(?=(?:\s*\d+\s*[\.．、\)）])|$))/g;
-            let results = [];
+            // 精準支援單號（1.）、連號（7.8. / 7、8.）與內文數字（2處 / 3mm），絕不吃字或產出空列
+            const itemRe = /((?:\d+\s*[\.．、\)）])+)\s*([\s\S]+?)(?=(?:(?:\d+\s*[\.．、\)）])+[^\d\.．、\)）\s])|$)/g;
+            const results = [];
             let match;
-            while ((match = regex.exec(cleaned)) !== null) {
+            while ((match = itemRe.exec(cleaned)) !== null) {
                 const itemText = match[2].trim();
-                if (itemText) {
-                    results.push(itemText);
-                }
+                if (itemText) results.push(itemText);
             }
-
-            // 備援：若中間數字緊貼前一個中文字（例如 "1.左前門護定漆粒2.左後門內漆粒"），使用無前導空白邊界匹配
-            if (results.length === 0) {
-                const tightRegex = /(\d+)\s*[\.．、\)）]\s*(.+?)(?=(?:\d+\s*[\.．、\)）])|$)/gs;
-                while ((match = tightRegex.exec(cleaned)) !== null) {
-                    const itemText = match[2].trim();
-                    if (itemText) {
-                        results.push(itemText);
-                    }
-                }
-            } else {
-                // 若第一段匹配漏掉緊貼在文字後的 "2."，再用 tightRegex 確保 100% 拆乾淨
-                const tightCheck = [];
-                const tightRegex = /(\d+)\s*[\.．、\)）]\s*(.+?)(?=(?:\d+\s*[\.．、\)）])|$)/gs;
-                let m2;
-                while ((m2 = tightRegex.exec(cleaned)) !== null) {
-                    const t = m2[2].trim();
-                    if (t) tightCheck.push(t);
-                }
-                if (tightCheck.length > results.length) {
-                    results = tightCheck;
-                }
-            }
-
             return results;
         }
 
@@ -3338,8 +3313,10 @@ ${rawCheck}`.trim();
             }
             document.getElementById('field_check').value = '';
 
-            // 5. 第一段與第二段同時自動帶入三禾瑕疵清單（並自動拆解生成估價單 $8,500 明細）
-            const defectLine = normalizePdiDefectText(car.defects);
+            // 5. 第一段與第二段同時自動帶入三禾瑕疵清單（保留原字不斷行，並精準拆解估價單 $8,500 明細）
+            const defectLine = (typeof car.rawDefectText === 'string' && car.rawDefectText.trim())
+                ? car.rawDefectText.replace(/\r?\n+/g, '').trim()
+                : normalizePdiDefectText(car.defects);
             document.getElementById('field_info').value = defectLine;
             document.getElementById('field_reason').value = defectLine;
 
