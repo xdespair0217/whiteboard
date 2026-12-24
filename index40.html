@@ -254,40 +254,42 @@
 
   .dropdown-menu {
     display: none;
-    position: absolute;
-    right: 0;
-    top: 32px;
+    position: fixed;
+    right: 12px;
+    top: 40px;
     background: #1E293B;
     border: 1px solid var(--gold-accent);
     border-radius: 6px;
-    min-width: 195px;
+    min-width: 215px;
     box-shadow: 0 12px 28px rgba(0,0,0,0.65);
-    padding: 5px;
-    z-index: 500;
+    padding: 6px;
+    z-index: 9999;
     flex-direction: column;
     gap: 4px;
   }
 
   .dropdown-menu.open { display: flex; }
 
-  .dropdown-item {
-    width: 100%;
-    justify-content: flex-start;
-    background: transparent;
-    border: none;
-    padding: 6px 10px;
-    font-size: 12.5px;
+  .dropdown-menu .dropdown-item {
+    width: 100% !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
     color: #F8FAFC;
     border-radius: 4px;
     cursor: pointer;
-    display: flex;
+    display: flex !important;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
   }
 
-  .dropdown-item:hover {
-    background: var(--navy-brand);
-    color: #FBBF24;
+  .dropdown-menu .dropdown-item:hover {
+    background: var(--navy-brand) !important;
+    color: #FBBF24 !important;
   }
 
   /* 上方分頁導覽列 */
@@ -643,8 +645,7 @@
     flex-wrap: nowrap !important;
     row-gap: 4px !important;
     column-gap: 5px !important;
-    overflow-x: auto;
-    overflow-y: visible;
+    overflow: visible !important;
   }
   .brand-title {
     flex-shrink: 0;
@@ -4528,7 +4529,21 @@
 
   function toggleMoreMenu(e) {
     e.stopPropagation();
-    document.getElementById('moreMenu').classList.toggle('open');
+    const menu = document.getElementById('moreMenu');
+    if (!menu) return;
+    const willOpen = !menu.classList.contains('open');
+    menu.classList.toggle('open', willOpen);
+    if (willOpen) {
+      const btn = e.currentTarget || e.target.closest('button');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        const menuW = Math.max(215, menu.offsetWidth || 215);
+        const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+        menu.style.left = `${Math.round(left)}px`;
+        menu.style.right = 'auto';
+        menu.style.top = `${Math.round(rect.bottom + 5)}px`;
+      }
+    }
   }
 
   function closeMoreMenu() {
