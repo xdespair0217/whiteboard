@@ -449,13 +449,13 @@
     overflow: hidden;
     position: relative;
     width: 100%;
-    height: 100%;
+    min-height: 0;
   }
 
   .canvas-viewport {
     flex: 1;
     width: 100%;
-    height: 100%;
+    min-height: 0;
     overflow: hidden;
     background: #090D16;
     display: flex;
@@ -638,48 +638,60 @@
   /* Compact single-row responsive header (.toolbar) that never overlaps or cuts off canvas */
   header {
     height: auto !important;
-    min-height: 38px;
-    padding: 4px 8px !important;
-    flex-wrap: wrap !important;
+    min-height: 36px;
+    padding: 4px 6px !important;
+    flex-wrap: nowrap !important;
     row-gap: 4px !important;
-    column-gap: 6px !important;
+    column-gap: 5px !important;
+    overflow-x: auto;
+    overflow-y: visible;
   }
   .brand-title {
     flex-shrink: 0;
     gap: 4px !important;
   }
+  .brand-badge {
+    font-size: 9.5px !important;
+    padding: 2px 5px !important;
+  }
   .report-title-input {
-    width: 105px !important;
-    font-size: 12px !important;
-    padding: 2px 6px !important;
+    width: 88px !important;
+    font-size: 11.5px !important;
+    padding: 2px 5px !important;
   }
   .project-switcher-select {
-    max-width: 115px !important;
-    font-size: 11.5px !important;
+    max-width: 96px !important;
+    font-size: 11px !important;
+    padding: 1px 4px !important;
   }
   .project-batch-btn {
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     padding: 0 5px !important;
   }
   .toolbar {
     display: flex;
     align-items: center;
-    flex-wrap: wrap !important;
-    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
     min-width: 0;
+    flex-shrink: 0;
   }
   .toolbar button,
   .toolbar label.btn-label,
   .toolbar label.lock-checkbox-label,
   .toolbar select.stroke-select {
-    padding: 3px 6px !important;
-    font-size: 11.5px !important;
-    height: 26px !important;
+    padding: 2px 5px !important;
+    font-size: 11px !important;
+    height: 25px !important;
     white-space: nowrap;
   }
   .toolbar .tool-divider {
     margin: 0 1px !important;
-    height: 16px !important;
+    height: 15px !important;
+  }
+  @media (max-width: 1360px) {
+    header { flex-wrap: wrap !important; }
+    .toolbar { flex-wrap: wrap !important; flex-shrink: 1; }
   }
 
   @media print {
@@ -1859,7 +1871,7 @@
         <option value="">🚗 車型/案件底圖庫 (0)</option>
       </select>
       <label class="project-batch-btn" title="一次全選多個 .json 檔案匯入清單（支援自動記憶於本機瀏覽器）">
-        📂 載入多份 JSON
+        📂 載入JSON
         <input type="file" id="batchJsonFileInput" accept=".json" multiple onchange="importMultipleProjectJSONs(event)">
       </label>
     </div>
@@ -1867,37 +1879,37 @@
 
   <div class="toolbar">
     <label class="btn-label edit-only view-tab-only" title="在目前視角分頁上傳車輛底圖（自動置中）">
-      🚗 + 底圖
+      🚗底圖
       <input type="file" accept="image/*" multiple onchange="handleBaseCarUpload(event)">
     </label>
 
     <label id="lockMapLabel" class="lock-checkbox-label locked edit-only view-tab-only" title="勾選時固定底圖防誤觸；取消勾選可拖曳或縮放底圖">
       <input type="checkbox" id="lockMapCheckbox" checked onchange="toggleMapLock(this.checked)">
-      <span>🔒 鎖定底圖</span>
+      <span>🔒鎖圖</span>
     </label>
 
     <button class="edit-only view-tab-only" onclick="centerCurrentBaseMaps()" title="將當前分頁的車輛底圖精準置中於版面正中央">
-      ⊞ 置中
+      ⊞置中
     </button>
 
     <div class="tool-divider edit-only view-tab-only"></div>
 
     <label class="btn-label edit-only view-tab-only" title="在目前分頁建立新的部位卡片（最多可一次選 5 張照片）">
-      📸 + 部位群組(最多5張)
+      📸+部位
       <input type="file" accept="image/*" multiple onchange="handleNewDefectGroup(event)">
     </label>
 
     <button id="toolCircleBtn" class="edit-only active-tool" onclick="setAnnoTool('circle')" title="切換畫紅圈模式">
-      ⭕ 紅圈
+      ⭕紅圈
     </button>
     <button id="toolArrowBtn" class="edit-only" onclick="setAnnoTool('arrow')" title="切換畫箭頭模式">
-      ↗️ 箭頭
+      ↗️箭頭
     </button>
     <button id="toolBrushBtn" class="edit-only" onclick="setAnnoTool('brush')" title="切換自由手繪畫筆模式，可任意圈選不規則區域或線條">
-      ✏️ 畫筆
+      ✏️畫筆
     </button>
     <button id="toolNumberBtn" class="edit-only" onclick="setAnnoTool('number')" title="切換數字印章模式，點擊照片即可蓋上 1～10 圓形編號">
-      🔢 數字
+      🔢數字
     </button>
     <select id="stampNumberSelect" class="stroke-select edit-only" onchange="setStampNumber(this.value, true)" title="選擇要蓋上的數字印章 (1～10)">
       <option value="1" selected>#1</option>
@@ -1913,27 +1925,27 @@
     </select>
 
     <select id="strokeWidthSelect" class="stroke-select edit-only" onchange="setStrokeThickness(this.value)" title="選擇紅圈、箭頭、畫筆與數字印章的大小">
-      <option value="3">細 (3px)</option>
-      <option value="4.5" selected>加粗 (4.5px)</option>
-      <option value="6.5">特粗 (6.5px)</option>
+      <option value="3">細</option>
+      <option value="4.5" selected>中</option>
+      <option value="6.5">粗</option>
     </select>
 
     <div class="tool-divider"></div>
 
     <button id="focusToggleBtn" class="view-tab-only" onclick="toggleFocusMode()" title="滑鼠移上紅點時，自動淡化其他線條">
-      🎯 聚焦：關
+      🎯聚焦:關
     </button>
 
     <button id="printBtn" onclick="printAllPagesAsPDF()" title="僅列印有添加照片的分頁（自動略過無照片空白頁），另存 PDF 時自動以車身號碼作為檔名">
-      🖨️ 列印全部 PDF
+      🖨️PDF
     </button>
 
     <button class="danger-outline edit-only" onclick="clearAllPhotosOnly()" title="清空所有分頁的瑕疵照片與車籍單據照片，但完整保留各視角的車輛底圖">
-      🗑️ 清空照片
+      🗑️清空
     </button>
 
     <div class="dropdown-wrap edit-only">
-      <button onclick="toggleMoreMenu(event)">⚙️ 更多 ▾</button>
+      <button onclick="toggleMoreMenu(event)">⚙️更多▾</button>
       <div class="dropdown-menu" id="moreMenu">
         <button class="dropdown-item" onclick="openManual(); closeMoreMenu();">📖 操作說明書</button>
         <button class="dropdown-item" onclick="exportProjectJSON(); closeMoreMenu();">💾 備份專案 (.json)</button>
@@ -1952,19 +1964,19 @@
     <div class="tool-divider edit-only"></div>
 
     <button id="overseasPdfBtn" class="overseas-pdf-btn edit-only" onclick="printOverseasEnglishPDF()" title="一鍵下載國外原廠專用英文 PDF（原圖高畫質、自動排除報價單、正向橫式 A4）">
-      🌍 英文 PDF
+      🌍英PDF
     </button>
 
     <button id="exportExcelBtn" class="excel-export-btn edit-only" onclick="exportPdiWarrantyExcel()" title="一鍵輸出新車 PDI 漆面事先授權 Excel (.xlsm)，自動帶入車籍、三段敘述、依部位分排照片與獨立報價單分頁">
-      📊 輸出 Excel
+      📊Excel
     </button>
 
     <button class="primary edit-only" onclick="exportStandaloneHTML(false)" title="打包成中文唯讀 HTML 檔案">
-      🚀 匯出中文版
+      🚀中文
     </button>
 
     <button id="exportEnBtn" class="intl-export edit-only" onclick="exportStandaloneHTML(true)" title="自動將所有標題、分頁、車籍單據與瑕疵說明翻譯成英文，匯出給國外原廠">
-      🌐 匯出英文版
+      🌐英文
     </button>
   </div>
 </header>
@@ -2154,8 +2166,8 @@
       <button type="button" class="num-pick-btn" data-num="10" onclick="setStampNumber(10, true)">10</button>
     </div>
     <div class="num-pick-group">
-      <label class="num-auto-pill" title="勾選：每點擊蓋上一個數字後，自動切換到下一個數字 (1→2→…→10)">
-        <input type="checkbox" id="lbNumAutoIncChk" checked onchange="setAutoIncrementStamp(this.checked)">
+      <label class="num-auto-pill" title="勾選：每點擊蓋上一個數字後自動 +1；未勾選（預設）：持續記憶並固定在您選的數字">
+        <input type="checkbox" id="lbNumAutoIncChk" onchange="setAutoIncrementStamp(this.checked)">
         <span>蓋章後自動 +1</span>
       </label>
       <span style="color:#94A3B8; font-size:11px;">點擊照片蓋章・拖移已蓋數字可微調・右鍵可刪除單顆</span>
@@ -2292,10 +2304,23 @@
     ]
   };
 
+  const STAMP_NUM_STORAGE_KEY = 'pdi_preauth_stamp_num_v1';
+  const STAMP_AUTO_STORAGE_KEY = 'pdi_preauth_stamp_auto_v1';
   let currentAnnoTool = 'circle';
   let currentStrokeWidth = 4.5;
-  let currentStampNumber = 1;
-  let autoIncrementStampNumber = true;
+  let currentStampNumber = (() => {
+    try {
+      const saved = parseInt(localStorage.getItem(STAMP_NUM_STORAGE_KEY), 10);
+      if (saved >= 1 && saved <= 10) return saved;
+    } catch (e) {}
+    return 1;
+  })();
+  let autoIncrementStampNumber = (() => {
+    try {
+      return localStorage.getItem(STAMP_AUTO_STORAGE_KEY) === '1';
+    } catch (e) {}
+    return false;
+  })();
   let isFocusMode = false;
   let isMapLocked = true;
   let isReadonly = document.body.classList.contains('readonly-mode');
@@ -3621,8 +3646,8 @@
           svgOverlay.setAttribute('class', 'photo-anno-svg');
           svgOverlay.setAttribute('viewBox', '0 0 100 100');
           svgOverlay.setAttribute('preserveAspectRatio', 'none');
-          renderPhotoAnnotations(svgOverlay, photo.annotations, `print-${photo.id}`, false);
           slot.appendChild(svgOverlay);
+          renderPhotoAnnotations(svgOverlay, photo.annotations, `print-${photo.id}`, false);
 
           const tagsLayer = document.createElement('div');
           tagsLayer.className = 'photo-text-tags-layer';
@@ -4400,6 +4425,7 @@
 
     if (!isReadonly) {
       setupLightboxDrawing();
+      syncStampNumberUI();
       toggleMapLock(true);
       projectLibrary = await loadAllLibraryItemsFromDB();
       renderProjectLibraryDropdown();
@@ -4516,7 +4542,7 @@
       ? `Inspection Date: ${state.date} | Digital Defect Mapping System`
       : `勘驗日期：${state.date} | 數位圖譜系統`;
     document.getElementById('tabsPrefixLabel').textContent = isEn ? '📑 View Tabs:' : '📑 視角分頁：';
-    document.getElementById('printBtn').textContent = isEn ? '🖨️ Print All PDF' : '🖨️ 列印全部 PDF';
+    document.getElementById('printBtn').textContent = isEn ? '🖨️ PDF' : '🖨️PDF';
     document.getElementById('lightboxCloseBtn').textContent = isEn
       ? '✕ Close Zoom (ESC)'
       : (isReadonly ? '✕ 關閉放大 (ESC)' : '✕ 完成並關閉 (ESC)');
@@ -4532,9 +4558,9 @@
     const isEn = reportLang === 'en';
     const btn = document.getElementById('focusToggleBtn');
     if (isEn) {
-      btn.textContent = isFocusMode ? '🎯 Focus: ON' : '🎯 Focus: OFF';
+      btn.textContent = isFocusMode ? '🎯Focus:ON' : '🎯Focus:OFF';
     } else {
-      btn.textContent = isFocusMode ? '🎯 聚焦：開' : '🎯 聚焦：關';
+      btn.textContent = isFocusMode ? '🎯聚焦:開' : '🎯聚焦:關';
     }
   }
 
@@ -4568,9 +4594,17 @@
     if (chk) chk.checked = autoIncrementStampNumber;
   }
 
+  function persistStampPrefs() {
+    try {
+      localStorage.setItem(STAMP_NUM_STORAGE_KEY, String(currentStampNumber));
+      localStorage.setItem(STAMP_AUTO_STORAGE_KEY, autoIncrementStampNumber ? '1' : '0');
+    } catch (e) {}
+  }
+
   function setStampNumber(val, activateTool = false) {
     const n = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
     currentStampNumber = n;
+    persistStampPrefs();
     if (activateTool && currentAnnoTool !== 'number') {
       setAnnoTool('number');
     } else {
@@ -4580,12 +4614,14 @@
 
   function setAutoIncrementStamp(checked) {
     autoIncrementStampNumber = Boolean(checked);
+    persistStampPrefs();
     syncStampNumberUI();
   }
 
   function advanceStampNumberIfAuto() {
     if (!autoIncrementStampNumber) return;
     currentStampNumber = currentStampNumber >= 10 ? 1 : (currentStampNumber + 1);
+    persistStampPrefs();
     syncStampNumberUI();
   }
 
@@ -4824,8 +4860,8 @@
       svgOverlay.setAttribute('class', 'photo-anno-svg');
       svgOverlay.setAttribute('viewBox', '0 0 100 100');
       svgOverlay.setAttribute('preserveAspectRatio', 'none');
-      renderPhotoAnnotations(svgOverlay, slot.photo.annotations, slot.photo.id, false);
       body.appendChild(svgOverlay);
+      renderPhotoAnnotations(svgOverlay, slot.photo.annotations, slot.photo.id, false);
 
       const tagsLayer = document.createElement('div');
       tagsLayer.className = 'photo-text-tags-layer';
@@ -5121,8 +5157,8 @@
 
   // ========== 畫布總渲染 ==========
   function renderAll() {
-    fitCanvasToViewport();
     renderTabsBar();
+    fitCanvasToViewport();
     canvas.querySelectorAll('.base-car-box, .defect-card').forEach(el => el.remove());
 
     if (isDocsTabActive()) {
@@ -5246,8 +5282,8 @@
         svgOverlay.setAttribute('class', 'photo-anno-svg');
         svgOverlay.setAttribute('viewBox', '0 0 100 100');
         svgOverlay.setAttribute('preserveAspectRatio', 'none');
-        renderPhotoAnnotations(svgOverlay, photo.annotations, photo.id, false);
         slot.appendChild(svgOverlay);
+        renderPhotoAnnotations(svgOverlay, photo.annotations, photo.id, false);
 
         const tagsLayer = document.createElement('div');
         tagsLayer.className = 'photo-text-tags-layer';
