@@ -1346,6 +1346,41 @@
     cursor: pointer;
   }
 
+  .auto-num-caption-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.92);
+    border: 1px solid #475569;
+    color: #CBD5E1;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .auto-num-caption-pill:hover {
+    border-color: #F87171;
+    color: #FFFFFF;
+  }
+
+  .auto-num-caption-pill.active {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #EF4444;
+    color: #FECACA;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+  }
+
+  .auto-num-caption-pill input {
+    accent-color: #EF4444;
+    cursor: pointer;
+    margin: 0;
+  }
+
   #stampNumberSelect.active-num-select {
     border-color: #EF4444 !important;
     box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.55);
@@ -1991,6 +2026,10 @@
   </button>
 
   <div class="tab-bar-right-actions">
+    <label id="autoNumCaptionPill" class="auto-num-caption-pill edit-only" title="預設關閉；打勾後會自動擷取照片名稱開頭的數字（如「5.右後車頂脫漆」→ ⑤），同步蓋在該組每張照片左上角（放大可拖移位置；取消打勾即一鍵移除自動數字，不影響手動蓋的數字）">
+      <input type="checkbox" id="autoNumFromCaptionChk" onchange="toggleAutoNumFromCaption(this.checked)">
+      <span>🔢 名稱自動帶數字</span>
+    </label>
     <button id="batchDownloadTabBtn" class="batch-dl-tab-btn" style="display:none;" onclick="downloadCurrentTabAllPhotos()" title="一鍵下載目前分頁內的所有照片，並自動依照圖片名稱與 -1, -2 編號命名">
       📥 下載本頁全部照片 (0張)
     </button>
@@ -2322,6 +2361,8 @@
     } catch (e) {}
     return false;
   })();
+  // 預設不自動把照片名稱前面的數字帶入圖片，需由使用者手動勾選才啟用
+  let autoNumberFromCaptionEnabled = false;
   let isFocusMode = false;
   let isMapLocked = true;
   let isReadonly = document.body.classList.contains('readonly-mode');
@@ -2722,8 +2763,102 @@
     }
   }
 
+  function extractLeadingNumberFromCaption(rawCaptionText) {
+    const cleaned = stripPhotoCountSuffix(rawCaptionText).trim();
+    if (!cleaned) return null;
+    // 排除系統預設未命名格式（如「左側面 #1：漆面異常」），僅擷取使用者輸入於開頭的編號（如「5.右後車頂脫漆」、「10.左前門刮痕」、「#3 左門」、「3、右葉」）
+    const m = cleaned.match(/^[\s#＃第（(]*([1-9]\d?)(?=\s*[.．、\-－:：）)\s\u4e00-\u9fa5A-Za-z]|$)/);
+    if (!m) return null;
+    const n = parseInt(m[1], 10);
+    if (!Number.isFinite(n) || n < 1 || n > 99) return null;
+    return n;
+  }
+
+  function upsertAutoCaptionNumberOnPhoto(photoObj, numVal) {
+    if (!photoObj) return false;
+    if (!Array.isArray(photoObj.annotations)) {
+      photoObj.annotations = [];
+    }
+    const existingIdx = photoObj.annotations.findIndex(a => a && a.type === 'number' && a.isAutoFromCaption);
+    if (numVal === null || numVal === undefined || numVal === '') {
+      if (existingIdx >= 0) {
+        photoObj.annotations.splice(existingIdx, 1);
+        return true;
+      }
+      return false;
+    }
+    if (existingIdx >= 0) {
+      photoObj.annotations[existingIdx].num = numVal;
+      return true;
+    }
+    photoObj.annotations.push({
+      type: 'number',
+      num: numVal,
+      x: 11,
+      y: 15,
+      strokeW: currentStrokeWidth,
+      isAutoFromCaption: true
+    });
+    return true;
+  }
+
+  function syncAutoCaptionNumberForDefect(def) {
+    if (!def || !Array.isArray(def.photos) || def.photos.length === 0) return 0;
+    const leadNum = autoNumberFromCaptionEnabled ? extractLeadingNumberFromCaption(def.caption) : null;
+    let count = 0;
+    def.photos.forEach(ph => {
+      if (upsertAutoCaptionNumberOnPhoto(ph, leadNum) && leadNum !== null) {
+        count++;
+      }
+    });
+    return count;
+  }
+
+  function toggleAutoNumFromCaption(checked) {
+    autoNumberFromCaptionEnabled = Boolean(checked);
+    const pill = document.getElementById('autoNumCaptionPill');
+    const chk = document.getElementById('autoNumFromCaptionChk');
+    if (chk) chk.checked = autoNumberFromCaptionEnabled;
+    if (pill) pill.classList.toggle('active', autoNumberFromCaptionEnabled);
+
+    let affectedPhotos = 0;
+    if (Array.isArray(state.tabs)) {
+      state.tabs.forEach(tab => {
+        if (!Array.isArray(tab.defects)) return;
+        tab.defects.forEach(def => {
+          if (autoNumberFromCaptionEnabled) {
+            affectedPhotos += syncAutoCaptionNumberForDefect(def);
+          } else if (Array.isArray(def.photos)) {
+            def.photos.forEach(ph => {
+              if (upsertAutoCaptionNumberOnPhoto(ph, null)) affectedPhotos++;
+            });
+          }
+        });
+      });
+    }
+
+    renderAll();
+    if (activeLightboxPhoto) {
+      const lbSvg = document.getElementById('lightboxSvg');
+      if (lbSvg) renderPhotoAnnotations(lbSvg, activeLightboxPhoto.annotations, 'lightbox-active', true);
+    }
+
+    if (autoNumberFromCaptionEnabled) {
+      showToast(affectedPhotos > 0
+        ? `🔢 已開啟「名稱自動帶數字」，已為 ${affectedPhotos} 張照片自動蓋上對應編號！（放大可拖移微調）`
+        : '🔢 已開啟「名稱自動帶數字」：輸入「1.xxx、5.xxx」等照片名稱時將自動帶入編號');
+    } else {
+      showToast(affectedPhotos > 0
+        ? `🔢 已關閉「名稱自動帶數字」，已移除 ${affectedPhotos} 張照片的自動編號（手動蓋章保留）`
+        : '🔢 已關閉「名稱自動帶數字」');
+    }
+  }
+
   async function autoSyncDefectEnglishTags(def, rawCaptionText) {
     if (isReadonly || !def || !Array.isArray(def.photos) || def.photos.length === 0) return;
+    if (autoNumberFromCaptionEnabled) {
+      syncAutoCaptionNumberForDefect(def);
+    }
     const cleaned = stripPhotoCountSuffix(rawCaptionText);
     if (!cleaned) {
       def.photos.forEach(ph => upsertAutoEnglishTagOnPhoto(ph, ''));
@@ -2733,7 +2868,10 @@
     // 去掉純系統預設自動編號前綴（例如 "左側面 #1："），只保留部位與狀況描述來翻譯，標籤更乾淨精準
     const coreDesc = cleaned.replace(/^[^：:]+#\d+[：:]\s*/, '').trim() || cleaned;
     const translatedEn = await translateTextToEnglish(coreDesc);
-    if (!translatedEn) return;
+    if (!translatedEn) {
+      if (autoNumberFromCaptionEnabled) renderAll();
+      return;
+    }
 
     def.photos.forEach(ph => upsertAutoEnglishTagOnPhoto(ph, translatedEn));
     renderAll();
@@ -5219,6 +5357,7 @@
 
     // 若原本第一張已有自動翻譯英文標籤，補進來的照片也自動繼承
     const existingAutoTag = def.photos[0]?.textTags?.find(t => t.isAutoFromCaption);
+    const existingAutoNum = autoNumberFromCaptionEnabled ? extractLeadingNumberFromCaption(def.caption) : null;
 
     for (let i = 0; i < files.length; i++) {
       const { dataUrl } = await compressImage(files[i], 1400, 0.88);
@@ -5231,10 +5370,20 @@
             isAutoFromCaption: true
           }]
         : [];
+      const initialAnnos = existingAutoNum !== null
+        ? [{
+            type: 'number',
+            num: existingAutoNum,
+            x: 11,
+            y: 15,
+            strokeW: currentStrokeWidth,
+            isAutoFromCaption: true
+          }]
+        : [];
       def.photos.push({
         id: 'ph-' + Date.now() + '-' + i,
         src: dataUrl,
-        annotations: [],
+        annotations: initialAnnos,
         textTags: initialTags
       });
     }
