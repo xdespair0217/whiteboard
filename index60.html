@@ -172,6 +172,46 @@
       width: 100% !important;
       height: 100% !important;
     }
+    .win-window.maximized .resize-handle {
+      display: none;
+    }
+
+    /* 視窗與便利貼自由縮放把手 */
+    .resize-handle {
+      position: absolute;
+      z-index: 20;
+      touch-action: none;
+    }
+    .resize-n  { top: -3px; left: 6px; right: 6px; height: 6px; cursor: ns-resize; }
+    .resize-s  { bottom: -3px; left: 6px; right: 6px; height: 6px; cursor: ns-resize; }
+    .resize-e  { right: -3px; top: 6px; bottom: 6px; width: 6px; cursor: ew-resize; }
+    .resize-w  { left: -3px; top: 6px; bottom: 6px; width: 6px; cursor: ew-resize; }
+    .resize-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+    .resize-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+    .resize-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+    .resize-se { bottom: -3px; right: -3px; width: 14px; height: 14px; cursor: nwse-resize; }
+
+    /* 經典 Win95 右下角斜線縮放角標 */
+    .resize-se.with-grip::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 10px;
+      height: 10px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 2px,
+          rgba(0, 0, 0, 0.45) 2px,
+          rgba(0, 0, 0, 0.45) 3px,
+          rgba(255, 255, 255, 0.75) 3px,
+          rgba(255, 255, 255, 0.75) 4px
+        );
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
 
     .win-titlebar {
       height: 24px;
@@ -386,12 +426,13 @@
       flex-shrink: 0;
     }
 
-    /* 可拖拉便利貼 */
+    /* 可拖拉與縮放便利貼 */
     .sticky-note {
       position: absolute;
-      width: 178px;
-      min-height: 118px;
-      padding: 6px 8px 8px 8px;
+      width: 266px;
+      min-width: 238px;
+      min-height: 95px;
+      padding: 6px 8px 10px 8px;
       box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.28);
       display: flex;
       flex-direction: column;
@@ -402,23 +443,402 @@
     .sticky-note.green  { background: #a8f0a4; }
     .sticky-note.blue   { background: #a8e4f9; }
     .sticky-note.pink   { background: #ffc4d6; }
+    .sticky-note.orange { background: #ffd39b; }
+    .sticky-note.purple { background: #dbc6ff; }
+    .sticky-note.mint   { background: #a9f5e1; }
+    .sticky-note.peach  { background: #ffc9b5; }
+    .sticky-note.gray   { background: #e2e6ea; }
+    .sticky-note.white  { background: #ffffff; }
 
     .sticky-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 4px;
-      opacity: 0.78;
+      gap: 4px;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed rgba(0, 0, 0, 0.22);
+      opacity: 0.9;
     }
     .sticky-note:hover .sticky-header {
       opacity: 1;
     }
-    .sticky-color-btn {
+    .sticky-tag-select {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 1px 4px;
+      height: 20px;
+      max-width: 108px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(0, 0, 0, 0.38);
+      color: #111;
+      cursor: pointer;
+      outline: none;
+    }
+    .sticky-tag-select:focus {
+      background: #fff;
+      border-color: #000080;
+    }
+    .sticky-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .sticky-color-select {
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 2px;
+      height: 20px;
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(0,0,0,0.35);
+      color: #111;
+      cursor: pointer;
+      outline: none;
+    }
+    .sticky-color-select:focus {
+      background: #fff;
+      border-color: #000080;
+    }
+    .sticky-date-btn,
+    .sticky-photo-btn,
+    .sticky-alarm-btn {
       font-size: 10px;
       padding: 1px 4px;
-      background: rgba(255,255,255,0.6);
+      height: 20px;
+      background: rgba(255,255,255,0.65);
       border: 1px solid rgba(0,0,0,0.35);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .sticky-date-btn:hover,
+    .sticky-photo-btn:hover,
+    .sticky-alarm-btn:hover {
+      background: rgba(255,255,255,0.92);
+    }
+    .sticky-alarm-btn.has-alarm {
+      background: #ffe082;
+      border-color: #d84315;
+    }
+    .sticky-alarm-chip {
+      margin-top: 4px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #8b2500;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed #d84315;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .sticky-alarm-chip:hover {
+      background: #fff;
+    }
+    .file-alarm-badge {
+      display: inline-block;
+      font-size: 10px;
+      margin-top: 2px;
+      padding: 0 4px;
+      background: #fff3e0;
+      color: #c62828;
+      border: 1px solid rgba(198, 40, 40, 0.35);
+    }
+    .file-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 3px;
+      padding: 1px 6px;
+      background: #e8f0fe;
+      color: #0d47a1;
+      border: 1px solid #1976d2;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .file-link-btn:hover {
+      background: #1976d2;
+      color: #fff;
+    }
+    /* 搞笑怪獸突襲提醒彈窗 */
+    #monster-alarm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 12500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #monster-alarm-overlay.open {
+      display: flex;
+    }
+    .monster-box {
+      width: 390px;
+      max-width: 94vw;
+      background: var(--win-gray);
+      padding: 3px;
+      box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.55);
+      animation: monsterChargeFromCorner 0.55s cubic-bezier(0.18, 1.28, 0.36, 1);
+    }
+    @keyframes monsterChargeFromCorner {
+      0% { transform: translate(38vw, 38vh) scale(0.18) rotate(-16deg); opacity: 0.2; }
+      55% { transform: translate(-12px, -14px) scale(1.09) rotate(4deg); opacity: 1; }
+      80% { transform: translate(4px, 4px) scale(0.97) rotate(-2deg); opacity: 1; }
+      100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    /* 右下角怪獸待命區 */
+    #monster-corner-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 42px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      z-index: 40;
+      pointer-events: auto;
+      user-select: none;
+    }
+    .monster-idle-item {
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.32));
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      animation: monsterIdleBob 2.2s ease-in-out infinite;
+    }
+    .monster-idle-item svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .monster-idle-item:hover {
+      transform: translateY(-8px) scale(1.18);
+      animation-play-state: paused;
+    }
+    .monster-idle-item.charging {
+      opacity: 0;
+      transform: translate(-40px, -40px) scale(1.4);
+      pointer-events: none;
+    }
+    @keyframes monsterIdleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .monster-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 14px 12px;
+      background: #c0c0c0;
+    }
+    .monster-avatar {
+      width: 96px;
+      height: 96px;
+      margin-bottom: 6px;
+      animation: monsterBounce 0.65s ease-in-out infinite alternate;
+      filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.25));
+    }
+    @keyframes monsterBounce {
+      0% { transform: translateY(0) rotate(-3deg) scale(1); }
+      100% { transform: translateY(-10px) rotate(3deg) scale(1.06); }
+    }
+    .monster-speech {
+      position: relative;
+      background: #fffde7;
+      border: 2px solid #000;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 10px;
+      width: 100%;
+      line-height: 1.5;
+    }
+    .monster-detail {
+      width: 100%;
+      background: #fff;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #111;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .sticky-date-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .sticky-date-input,
+    .sticky-photo-input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* 便利貼底部縮圖列 */
+    .sticky-photo-strip {
+      display: flex;
+      gap: 4px;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.2);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .sticky-thumb {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      background: #fff;
+      cursor: zoom-in;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .sticky-thumb:hover {
+      transform: scale(1.06);
+      border-color: #000080;
+    }
+    /* 抽屜文件照片縮圖格 */
+    .file-photo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+      padding: 6px;
+      background: #fff;
+      border: 1px inset #999;
+    }
+    .file-thumb-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border: 1px solid #666;
+      background: #f0f0f0;
+      flex-shrink: 0;
+    }
+    .file-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+      display: block;
+    }
+    .file-thumb-del {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      background: #c62828;
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .file-photo-badge {
+      display: inline-block;
+      font-size: 10px;
+      margin-top: 2px;
+      padding: 0 4px;
+      background: #e3f2fd;
+      color: #0d47a1;
+      border: 1px solid rgba(13, 71, 161, 0.25);
+    }
+    /* 燈箱大圖預覽 (Lightbox) */
+    #photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      z-index: 12000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      backdrop-filter: blur(2px);
+    }
+    #photo-lightbox.open {
+      display: flex;
+    }
+    .lb-topbar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .lb-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lb-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 92vw;
+      max-height: 78vh;
+    }
+    #lb-img {
+      max-width: 86vw;
+      max-height: 76vh;
+      object-fit: contain;
+      border: 3px solid #c0c0c0;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      background: #111;
+    }
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 54px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 12002;
+    }
+    #lb-prev { left: 16px; }
+    #lb-next { right: 16px; }
+    .lb-caption {
+      margin-top: 10px;
+      color: #ddd;
+      font-size: 12px;
+      text-align: center;
     }
     .sticky-del-btn {
       background: transparent;
@@ -434,7 +854,7 @@
     .sticky-textarea {
       width: 100%;
       flex: 1;
-      min-height: 82px;
+      min-height: 48px;
       background: transparent;
       border: none;
       resize: none;
@@ -668,6 +1088,195 @@
         min-height: 105px;
       }
     }
+    /* 拖拉圖片抓字全螢幕遮罩與 OCR 視窗樣式 */
+    #drop-ocr-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 78, 128, 0.72);
+      border: 5px dashed #ffeb3b;
+      z-index: 12200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #drop-ocr-overlay.open {
+      display: flex;
+    }
+    .drop-ocr-card {
+      background: var(--win-gray);
+      padding: 18px 28px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      color: #000080;
+      box-shadow: 5px 6px 0 rgba(0,0,0,0.45);
+    }
+    .ocr-modal-wide {
+      width: 680px !important;
+      max-width: 96vw !important;
+    }
+    .ocr-lines-box {
+      max-height: 230px;
+      overflow-y: auto;
+      background: #fff;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ocr-line-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 4px;
+      border-bottom: 1px dotted #e0e0e0;
+    }
+    .ocr-line-row.checked {
+      background: #e3f2fd;
+    }
+    .ocr-line-row input[type="text"] {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 12px;
+      padding: 2px 4px;
+      font-family: inherit;
+      color: #111;
+    }
+    .ocr-line-row input[type="text"]:focus {
+      background: #fff;
+      border-color: #000080;
+      outline: none;
+    }
+    /* 2027 三廠行事曆視窗樣式 */
+    .cal27-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      background: #fff;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      align-items: center;
+    }
+    .cal27-chip {
+      padding: 3px 8px;
+      background: #ececec;
+      border: 1px solid #999;
+      font-weight: bold;
+      color: #111;
+    }
+    .cal27-chip.work { background: #e8f5e9; color: #1b5e20; border-color: #81c784; }
+    .cal27-chip.off  { background: #fff9c4; color: #7f6000; border-color: #fbc02d; }
+    .cal27-chip.duty { background: #e3f2fd; color: #0d47a1; border-color: #42a5f5; }
+    .cal27-chip.sat  { background: #ffe0b2; color: #bf360c; border-color: #fb8c00; }
+    .cal27-grid {
+      flex: 1;
+      overflow-y: auto;
+      background: #f5f5f5;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+    .cal27-month {
+      background: #fff;
+      border: 1px solid #888;
+      padding: 8px;
+      box-shadow: 1px 1px 0 rgba(0,0,0,0.12);
+    }
+    .cal27-m-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      background: #000080;
+      color: #fff;
+      padding: 4px 8px;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: bold;
+    }
+    .cal27-m-head small {
+      font-weight: normal;
+      font-size: 11.5px;
+      color: #e0f2fe;
+    }
+    .cal27-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+    .cal27-dow {
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+      padding: 3px 0;
+      background: #e8e8e8;
+    }
+    .cal27-cell {
+      min-height: 40px;
+      padding: 3px 1px;
+      border: 1px solid #dcdcdc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      background: #fff;
+      transition: filter 0.1s ease;
+    }
+    .cal27-cell:hover { filter: brightness(0.93); border-color: #000080; }
+    .cal27-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal27-cell.empty:hover { filter: none; border-color: transparent; }
+    .cal27-cell.sat  { background: #ffe0b2; }
+    .cal27-cell.off  { background: #fff59d; }
+    .cal27-cell.duty { background: #90caf9; font-weight: bold; }
+    .cal27-num { font-size: 13px; font-weight: 700; line-height: 1.1; color: #111; }
+    .cal27-tag { font-size: 11px; font-weight: 600; line-height: 1.15; color: #222; white-space: nowrap; }
+    .cal27-cell.duty .cal27-tag { color: #0d47a1; font-weight: bold; }
+    .cal27-cell.has-note::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d32f2f;
+    }
+    .cal27-table-wrap {
+      flex: 1;
+      overflow: auto;
+      background: #fff;
+    }
+    .cal27-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .cal27-table th {
+      position: sticky;
+      top: 0;
+      background: #dcdcdc;
+      border: 1px solid #999;
+      padding: 6px 8px;
+      text-align: left;
+      z-index: 2;
+    }
+    .cal27-table td {
+      border: 1px solid #ddd;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+    .cal27-table tr:hover td { background: #eef4ff !important; }
+    .cal27-table tr.row-sat td  { background: #fff3e0; }
+    .cal27-table tr.row-off td  { background: #fffde7; }
+    .cal27-table tr.row-duty td { background: #e3f2fd; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -677,12 +1286,22 @@
     <div id="desktop-icons"></div>
     <div id="windows-layer"></div>
     <div id="stickies-layer"></div>
+    <div id="monster-corner-dock" title="廠務怪獸待命小隊（時間到會衝出來提醒！）"></div>
+  </div>
+
+  <!-- 拖拉圖片抓字提示層 -->
+  <div id="drop-ocr-overlay">
+    <div class="drop-ocr-card bevel-out">
+      🔍 放開圖片，立即抓字並勾選需要的行數！<br/>
+      <span style="font-size:12px;font-weight:normal;color:#222;">（拖到特定便利貼上放開，會自動預設加入該張便利貼）</span>
+    </div>
   </div>
 
   <!-- 桌面右鍵選單 -->
   <div id="context-menu" class="bevel-out">
     <div class="start-item" data-ctx="new-drawer">📁 新增抽屜資料夾...</div>
     <div class="start-item" data-ctx="new-sticky">📝 新增便利貼</div>
+    <div class="start-item" data-ctx="open-ocr">🔍 圖片抓字選行器...</div>
     <div class="start-sep"></div>
     <div class="start-item" data-ctx="refresh-desktop">🔄 重新整理桌面</div>
   </div>
@@ -700,6 +1319,7 @@
     </button>
     <div class="taskbar-divider"></div>
     <div id="taskbar-tasks"></div>
+    <button id="quick-ocr-btn" class="win-btn" type="button" style="height:26px;min-width:auto;padding:0 8px;" title="拖拉或貼上圖片，自動抓字勾選行數">🔍 圖片抓字</button>
     <button id="quick-sticky-btn" class="win-btn" type="button" style="height:26px;min-width:auto;padding:0 8px;">＋ 便條紙</button>
     <div id="systray">
       <span id="systray-clock">下午 10:04</span>
@@ -712,7 +1332,9 @@
     <div class="start-items">
       <div class="start-item" data-action="new-drawer" style="font-weight:bold;color:#000080;">📁 + 新增抽屜...</div>
       <div class="start-item" data-action="new-sticky">📝 + 新增便利貼</div>
+      <div class="start-item" data-action="open-ocr">🔍 圖片抓字選行器</div>
       <div class="start-item" data-action="open-schedule">📅 【月份排程】</div>
+      <div class="start-item" data-action="open-cal2027">🗓️ 2027三廠行事曆</div>
       <div class="start-sep"></div>
       <div id="start-drawers-list"></div>
       <div class="start-sep"></div>
@@ -731,7 +1353,7 @@
   </div>
 
   <!-- 隱藏檔案匯入框 -->
-  <input type="file" id="json-import-input" accept="application/json" style="display:none" />
+  <input type="file" id="json-import-input" accept=".json,application/json" style="display:none" />
 
   <!-- 自訂 Win95 對話框 -->
   <div id="modal-overlay">
@@ -744,6 +1366,43 @@
     </div>
   </div>
 
+  <!-- 照片燈箱大圖預覽 -->
+  <div id="photo-lightbox" role="dialog" aria-modal="true">
+    <div class="lb-topbar">
+      <span id="lb-title">照片預覽</span>
+      <div class="lb-actions">
+        <button class="win-btn" id="lb-download" type="button">⬇ 下載</button>
+        <button class="win-btn" id="lb-delete" type="button" style="color:#b00;">🗑 刪除</button>
+        <button class="win-btn primary" id="lb-close" type="button">✕ 關閉</button>
+      </div>
+    </div>
+    <button class="win-btn lb-nav" id="lb-prev" type="button" title="上一張">◀</button>
+    <div class="lb-stage">
+      <img id="lb-img" src="" alt="照片預覽" />
+    </div>
+    <button class="win-btn lb-nav" id="lb-next" type="button" title="下一張">▶</button>
+    <div class="lb-caption" id="lb-caption"></div>
+  </div>
+
+  <!-- 搞笑怪獸突襲提醒彈窗 -->
+  <div id="monster-alarm-overlay" role="alertdialog" aria-modal="true">
+    <div class="monster-box bevel-out">
+      <div class="win-titlebar" style="background:linear-gradient(90deg,#b71c1c,#e65100);color:#fff;cursor:default;">
+        <span id="monster-win-title" style="font-weight:bold;font-size:12px;">⚠️ 怪獸突襲提醒！</span>
+        <button class="ctrl-btn" id="monster-close-x" type="button">×</button>
+      </div>
+      <div class="monster-stage">
+        <div class="monster-avatar" id="monster-avatar"></div>
+        <div class="monster-speech" id="monster-speech"></div>
+        <div class="monster-detail bevel-in" id="monster-detail"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%;">
+          <button class="win-btn" id="monster-snooze" type="button">💤 貪睡 10 分鐘</button>
+          <button class="win-btn primary" id="monster-dismiss" type="button">✅ 知道了，趕走怪獸！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 系統提示氣泡 -->
   <div id="toast"></div>
 
@@ -752,8 +1411,44 @@
        尚鵬內湖廠務桌面 - 預設資料結構與 Schema
        ========================================================================== */
     const STORAGE_KEY = 'shangpeng_neihu_win95_v2';
-    const STICKY_COLORS = ['yellow', 'green', 'blue', 'pink'];
-    const COLOR_LABELS = { yellow: '黃', green: '綠', blue: '藍', pink: '粉' };
+    const STICKY_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple', 'mint', 'peach', 'gray', 'white'];
+    const COLOR_LABELS = {
+      yellow: '鵝黃',
+      green:  '草綠',
+      blue:   '天藍',
+      pink:   '櫻粉',
+      orange: '暖橘',
+      purple: '薰紫',
+      mint:   '薄荷',
+      peach:  '蜜桃',
+      gray:   '霧灰',
+      white:  '純白'
+    };
+    const COLOR_HEX = {
+      yellow: '#fdf59a',
+      green:  '#a8f0a4',
+      blue:   '#a8e4f9',
+      pink:   '#ffc4d6',
+      orange: '#ffd39b',
+      purple: '#dbc6ff',
+      mint:   '#a9f5e1',
+      peach:  '#ffc9b5',
+      gray:   '#e2e6ea',
+      white:  '#ffffff'
+    };
+    const DEFAULT_STICKY_TAGS = [
+      '廠房修繕',
+      '廠房狀況',
+      '設備保養',
+      '消防環保',
+      '水電異常',
+      '個人行程',
+      '臨時交辦',
+      '廠商聯繫',
+      '客訴追蹤',
+      '待簽核件',
+      '其他備忘'
+    ];
 
     const DEFAULT_STATE = {
       schemaVersion: 2,
@@ -855,11 +1550,12 @@
           { id: 'm12-5', text: '發電機與空壓機保養巡檢', tag: '設備', done: false }
         ]
       },
+      stickyTags: [...DEFAULT_STICKY_TAGS],
       stickies: [
-        { id: 's1', color: 'yellow', text: '臨時交辦：\n12/28 消防局現場抽查，請備妥申報書', x: -1, y: 20, offsetRight: 24 },
-        { id: 's2', color: 'green',  text: '2號頂昇機年檢：\n等待主管簽核保養與液壓管線報價', x: -1, y: 158, offsetRight: 24 },
-        { id: 's3', color: 'blue',   text: '環保局噪音檢測：\n自主檢測報告已回報，記得歸檔', x: -1, y: 296, offsetRight: 24 },
-        { id: 's4', color: 'pink',   text: '大樓水電費檢討：\n核對本月抄表與尖峰空調開啟時段', x: -1, y: 434, offsetRight: 24 }
+        { id: 's1', color: 'yellow', tag: '消防環保', text: '12/28 消防局現場抽查，請備妥申報書', x: -1, y: 20, offsetRight: 24 },
+        { id: 's2', color: 'green',  tag: '設備保養', text: '2號頂昇機年檢：\n等待主管簽核保養與液壓管線報價', x: -1, y: 158, offsetRight: 24 },
+        { id: 's3', color: 'blue',   tag: '消防環保', text: '環保局噪音檢測：\n自主檢測報告已回報，記得歸檔', x: -1, y: 296, offsetRight: 24 },
+        { id: 's4', color: 'pink',   tag: '水電異常', text: '大樓水電費檢討：\n核對本月抄表與尖峰空調開啟時段', x: -1, y: 434, offsetRight: 24 }
       ],
       recycleBin: []
     };
@@ -877,31 +1573,594 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
+    function normalizeState(parsed) {
+      const merged = Object.assign(clone(DEFAULT_STATE), parsed || {});
+      if (!merged.drawers || typeof merged.drawers !== 'object') merged.drawers = clone(DEFAULT_STATE.drawers);
+      if (!merged.schedules || typeof merged.schedules !== 'object') merged.schedules = clone(DEFAULT_STATE.schedules);
+      if (!Array.isArray(merged.stickies)) merged.stickies = clone(DEFAULT_STATE.stickies);
+      if (!Array.isArray(merged.stickyTags) || merged.stickyTags.length === 0) merged.stickyTags = [...DEFAULT_STICKY_TAGS];
+      if (!Array.isArray(merged.recycleBin)) merged.recycleBin = [];
+      if (!merged.calendar2027Notes || typeof merged.calendar2027Notes !== 'object') merged.calendar2027Notes = {};
+      return merged;
+    }
+
+    /* IndexedDB 大容量本機資料庫（解決 localStorage 5MB 照片上限問題） */
+    const IDB_NAME = 'shangpeng_neihu_win95_db';
+    const IDB_STORE = 'kv';
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') { reject(new Error('不支援 IndexedDB')); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('開啟 IndexedDB 失敗'));
+      });
+    }
+    async function idbGet(key) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSet(key, val) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbDelete(key) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const merged = Object.assign(clone(DEFAULT_STATE), parsed);
-          if (!merged.drawers || typeof merged.drawers !== 'object') merged.drawers = clone(DEFAULT_STATE.drawers);
-          if (!merged.schedules || typeof merged.schedules !== 'object') merged.schedules = clone(DEFAULT_STATE.schedules);
-          if (!Array.isArray(merged.stickies)) merged.stickies = clone(DEFAULT_STATE.stickies);
-          if (!Array.isArray(merged.recycleBin)) merged.recycleBin = [];
-          return merged;
-        }
+        if (raw) return normalizeState(JSON.parse(raw));
       } catch (e) {
         console.warn('讀取 localStorage 失敗，使用預設資料', e);
       }
       return clone(DEFAULT_STATE);
     }
 
-    function saveState() {
+    async function hydrateStateFromIDB() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        updateSavedTimestamp();
+        const saved = await idbGet(STORAGE_KEY);
+        if (saved && typeof saved === 'object') {
+          state = normalizeState(saved);
+          return true;
+        }
+        // 若 IndexedDB 尚無資料但 localStorage 有，順手同步一份進 IndexedDB
+        try {
+          if (localStorage.getItem(STORAGE_KEY)) {
+            await idbSet(STORAGE_KEY, state);
+          }
+        } catch (_) {}
       } catch (e) {
-        console.warn('寫入 localStorage 失敗', e);
+        console.warn('讀取 IndexedDB 失敗，沿用 localStorage', e);
       }
+      return false;
+    }
+
+    async function saveStateAsync() {
+      let lsOk = false;
+      let idbOk = false;
+      const snapshot = clone(state);
+      try {
+        await idbSet(STORAGE_KEY, snapshot);
+        idbOk = true;
+      } catch (e) {
+        console.warn('寫入 IndexedDB 失敗', e);
+      }
+      try {
+        const str = JSON.stringify(snapshot);
+        if (str.length < 4 * 1024 * 1024) {
+          localStorage.setItem(STORAGE_KEY, str);
+          lsOk = true;
+        }
+      } catch (_) {}
+      if (idbOk || lsOk) {
+        updateSavedTimestamp();
+        return true;
+      }
+      showToast('⚠️ 無法寫入本機儲存空間，建議先匯出 JSON 備份');
+      return false;
+    }
+
+    function saveState() {
+      let lsOk = false;
+      try {
+        const str = JSON.stringify(state);
+        if (str.length < 4 * 1024 * 1024) {
+          localStorage.setItem(STORAGE_KEY, str);
+          lsOk = true;
+        }
+      } catch (_) {}
+      idbSet(STORAGE_KEY, clone(state)).then(() => {
+        updateSavedTimestamp();
+      }).catch(e => {
+        console.warn('寫入 IndexedDB 失敗', e);
+        if (!lsOk) showToast('⚠️ 本機儲存空間寫入失敗，請先匯出 JSON 備份');
+      });
+      if (lsOk) updateSavedTimestamp();
+      return true;
+    }
+
+    /* ==========================================================================
+       照片無損原圖讀取 (完整保留原始最高畫質存入 IndexedDB / JSON) & 燈箱預覽
+       ========================================================================== */
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('非圖片格式'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.onload = ev => {
+          const now = new Date();
+          const dStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+          const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+          resolve({
+            id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            dataUrl: ev.target.result,
+            name: file.name || `照片_${dStr}.${ext}`,
+            date: dStr
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let lightboxCtx = null;
+    const lbEl = document.getElementById('photo-lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbTitle = document.getElementById('lb-title');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbPrev = document.getElementById('lb-prev');
+    const lbNext = document.getElementById('lb-next');
+
+    function renderLightboxFrame() {
+      if (!lightboxCtx || !lightboxCtx.photos || lightboxCtx.photos.length === 0) {
+        closePhotoLightbox();
+        return;
+      }
+      const { photos, title } = lightboxCtx;
+      if (lightboxCtx.index >= photos.length) lightboxCtx.index = photos.length - 1;
+      if (lightboxCtx.index < 0) lightboxCtx.index = 0;
+      const photo = photos[lightboxCtx.index];
+      lbImg.src = photo.dataUrl;
+      lbTitle.textContent = `${title || '照片預覽'} (${lightboxCtx.index + 1} / ${photos.length})`;
+      lbCaption.textContent = `${photo.name || ''}${photo.date ? ' · ' + photo.date : ''}（按 ESC 或點擊空白處關閉）`;
+      const showNav = photos.length > 1;
+      lbPrev.style.display = showNav ? 'block' : 'none';
+      lbNext.style.display = showNav ? 'block' : 'none';
+    }
+
+    function openPhotoLightbox({ photos, index = 0, title = '照片預覽', onDelete }) {
+      if (!photos || photos.length === 0) return;
+      lightboxCtx = { photos, index, title, onDelete };
+      renderLightboxFrame();
+      lbEl.classList.add('open');
+    }
+
+    function closePhotoLightbox() {
+      lbEl.classList.remove('open');
+      lbImg.src = '';
+      lightboxCtx = null;
+    }
+
+    document.getElementById('lb-close').onclick = closePhotoLightbox;
+    lbPrev.onclick = e => {
+      e.stopPropagation();
+      if (!lightboxCtx) return;
+      lightboxCtx.index = (lightboxCtx.index - 1 + lightboxCtx.photos.length) % lightboxCtx.photos.length;
+      renderLightboxFrame();
+    };
+    lbNext.onclick = e => {
+      e.stopPropagation();
+      if (!lightboxCtx) return;
+      lightboxCtx.index = (lightboxCtx.index + 1) % lightboxCtx.photos.length;
+      renderLightboxFrame();
+    };
+    document.getElementById('lb-download').onclick = e => {
+      e.stopPropagation();
+      if (!lightboxCtx) return;
+      const photo = lightboxCtx.photos[lightboxCtx.index];
+      const a = document.createElement('a');
+      a.href = photo.dataUrl;
+      a.download = photo.name || 'photo.jpg';
+      a.click();
+    };
+    document.getElementById('lb-delete').onclick = e => {
+      e.stopPropagation();
+      if (!lightboxCtx) return;
+      const idx = lightboxCtx.index;
+      lightboxCtx.photos.splice(idx, 1);
+      if (lightboxCtx.onDelete) lightboxCtx.onDelete(idx);
+      if (lightboxCtx.photos.length === 0) {
+        closePhotoLightbox();
+      } else {
+        renderLightboxFrame();
+      }
+      showToast('已刪除照片');
+    };
+    lbEl.addEventListener('click', e => {
+      if (e.target === lbEl) closePhotoLightbox();
+    });
+    window.addEventListener('keydown', e => {
+      if (!lbEl.classList.contains('open')) return;
+      if (e.key === 'Escape') closePhotoLightbox();
+      if (e.key === 'ArrowLeft' && lightboxCtx && lightboxCtx.photos.length > 1) lbPrev.click();
+      if (e.key === 'ArrowRight' && lightboxCtx && lightboxCtx.photos.length > 1) lbNext.click();
+    });
+
+    /* ==========================================================================
+       搞笑怪獸突襲提醒系統 (支援便利貼與抽屜文件)
+       ========================================================================== */
+    const MONSTERS = {
+      dino: {
+        label: '🦖 廠務暴龍',
+        lines: [
+          '吼喔喔——！廠長大人！這件事時間到了啦，再不處理我要咬電線囉！',
+          '喀滋喀滋！小暴龍巡廠發現這筆待辦到期了，快處理吧！'
+        ],
+        svg: `<svg viewBox="0 0 64 64" width="96" height="96">
+          <rect x="20" y="8" width="26" height="20" fill="#43a047" stroke="#000" stroke-width="2.5"/>
+          <rect x="34" y="12" width="6" height="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+          <rect x="37" y="14" width="3" height="3" fill="#000"/>
+          <rect x="34" y="22" width="12" height="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+          <rect x="14" y="26" width="22" height="22" fill="#43a047" stroke="#000" stroke-width="2.5"/>
+          <rect x="6" y="34" width="10" height="8" fill="#2e7d32" stroke="#000" stroke-width="2"/>
+          <rect x="34" y="32" width="8" height="4" fill="#66bb6a" stroke="#000" stroke-width="1.5"/>
+          <rect x="18" y="48" width="7" height="10" fill="#2e7d32" stroke="#000" stroke-width="2"/>
+          <rect x="28" y="48" width="7" height="10" fill="#2e7d32" stroke="#000" stroke-width="2"/>
+          <rect x="18" y="28" width="8" height="14" fill="#c8e6c9"/>
+        </svg>`
+      },
+      alien: {
+        label: '👾 像素外星怪',
+        lines: [
+          '嗶嗶啵啵！地球廠長注意！雷達偵測到一筆超重要待辦時間到！',
+          '嗡嗡嗡——外星特派員已抵達桌面，請廠長火速確認這件事！'
+        ],
+        svg: `<svg viewBox="0 0 64 64" width="96" height="96">
+          <rect x="18" y="8" width="5" height="8" fill="#7e57c2" stroke="#000" stroke-width="2"/>
+          <rect x="41" y="8" width="5" height="8" fill="#7e57c2" stroke="#000" stroke-width="2"/>
+          <rect x="12" y="16" width="40" height="26" rx="4" fill="#8e24aa" stroke="#000" stroke-width="2.5"/>
+          <rect x="20" y="23" width="8" height="8" fill="#ffee58" stroke="#000" stroke-width="2"/>
+          <rect x="36" y="23" width="8" height="8" fill="#ffee58" stroke="#000" stroke-width="2"/>
+          <rect x="23" y="26" width="3" height="3" fill="#000"/>
+          <rect x="39" y="26" width="3" height="3" fill="#000"/>
+          <rect x="26" y="34" width="12" height="4" fill="#ff80ab"/>
+          <rect x="6" y="26" width="6" height="14" fill="#ab47bc" stroke="#000" stroke-width="2"/>
+          <rect x="52" y="26" width="6" height="14" fill="#ab47bc" stroke="#000" stroke-width="2"/>
+          <rect x="16" y="42" width="7" height="12" fill="#6a1b9a" stroke="#000" stroke-width="2"/>
+          <rect x="41" y="42" width="7" height="12" fill="#6a1b9a" stroke="#000" stroke-width="2"/>
+        </svg>`
+      },
+      oni: {
+        label: '👹 催件大魔王',
+        lines: [
+          '哈哈哈！時間到囉～快去看一下，不然我就在桌面賴著不走！',
+          '叮咚叮咚！催件大魔王報到，這筆項目別再拖延啦！'
+        ],
+        svg: `<svg viewBox="0 0 64 64" width="96" height="96">
+          <polygon points="18,18 12,4 26,14" fill="#ffca28" stroke="#000" stroke-width="2"/>
+          <polygon points="46,18 52,4 38,14" fill="#ffca28" stroke="#000" stroke-width="2"/>
+          <rect x="12" y="14" width="40" height="36" rx="8" fill="#e53935" stroke="#000" stroke-width="2.5"/>
+          <circle cx="24" cy="29" r="5" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="40" cy="29" r="5" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="25" cy="29" r="2.2" fill="#000"/>
+          <circle cx="39" cy="29" r="2.2" fill="#000"/>
+          <rect x="20" y="39" width="24" height="6" fill="#fff" stroke="#000" stroke-width="2"/>
+          <line x1="28" y1="39" x2="28" y2="45" stroke="#000" stroke-width="2"/>
+          <line x1="36" y1="39" x2="36" y2="45" stroke="#000" stroke-width="2"/>
+        </svg>`
+      },
+      octo: {
+        label: '🐙 忙翻八爪章魚',
+        lines: [
+          '我八隻手都忙不過來啦！廠長快來幫忙處理這件事，救救章魚哥！',
+          '咕嚕咕嚕～章魚觸手鬧鐘響囉！這筆事項該處理啦！'
+        ],
+        svg: `<svg viewBox="0 0 64 64" width="96" height="96">
+          <circle cx="32" cy="26" r="18" fill="#fb8c00" stroke="#000" stroke-width="2.5"/>
+          <circle cx="25" cy="25" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="39" cy="25" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="26" cy="25" r="2" fill="#000"/>
+          <circle cx="38" cy="25" r="2" fill="#000"/>
+          <ellipse cx="32" cy="34" rx="4" ry="3" fill="#ffe0b2" stroke="#000" stroke-width="1.5"/>
+          <rect x="12" y="42" width="7" height="14" rx="3" fill="#f57c00" stroke="#000" stroke-width="2"/>
+          <rect x="23" y="43" width="7" height="15" rx="3" fill="#f57c00" stroke="#000" stroke-width="2"/>
+          <rect x="34" y="43" width="7" height="15" rx="3" fill="#f57c00" stroke="#000" stroke-width="2"/>
+          <rect x="45" y="42" width="7" height="14" rx="3" fill="#f57c00" stroke="#000" stroke-width="2"/>
+        </svg>`
+      },
+      ghost: {
+        label: '👻 抽屜小幽靈',
+        lines: [
+          '嗚～～我從抽屜飄出來提醒你囉～這件事千萬別忘啦～',
+          '飄呀飄～時間到囉！不處理的話我就在你螢幕旁邊盯著你喔～'
+        ],
+        svg: `<svg viewBox="0 0 64 64" width="96" height="96">
+          <path d="M14 30 C14 14, 50 14, 50 30 L50 54 L42 48 L36 54 L32 48 L28 54 L22 48 L14 54 Z" fill="#e0f7fa" stroke="#000" stroke-width="2.5"/>
+          <circle cx="25" cy="29" r="3.5" fill="#000"/>
+          <circle cx="39" cy="29" r="3.5" fill="#000"/>
+          <circle cx="20" cy="34" r="3" fill="#ff8a80" opacity="0.7"/>
+          <circle cx="44" cy="34" r="3" fill="#ff8a80" opacity="0.7"/>
+          <circle cx="32" cy="36" r="3" fill="#000"/>
+        </svg>`
+      }
+    };
+    const MONSTER_KEYS = Object.keys(MONSTERS);
+
+    function playMonsterBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09);
+          osc.stop(ctx.currentTime + i * 0.09 + 0.13);
+        });
+      } catch (_) {}
+    }
+
+    function formatReminderShort(atMs) {
+      if (!atMs) return '';
+      const d = new Date(atMs);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function toDatetimeLocalValue(dateObj) {
+      const d = dateObj || new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day}T${hh}:${mi}`;
+    }
+
+    let activeMonsterAlarm = null;
+    const monsterOverlay = document.getElementById('monster-alarm-overlay');
+
+    function renderMonsterCornerDock() {
+      const dock = document.getElementById('monster-corner-dock');
+      if (!dock) return;
+      dock.innerHTML = '';
+      MONSTER_KEYS.forEach((key, idx) => {
+        const m = MONSTERS[key];
+        const div = document.createElement('div');
+        div.className = 'monster-idle-item';
+        div.dataset.monster = key;
+        div.style.animationDelay = (idx * 0.32) + 's';
+        div.title = `${m.label}（待命中，點我打招呼）`;
+        div.innerHTML = m.svg;
+        div.addEventListener('click', e => {
+          e.stopPropagation();
+          const line = m.lines[Math.floor(Math.random() * m.lines.length)];
+          showToast(`${m.label}：${line}`);
+        });
+        dock.appendChild(div);
+      });
+    }
+
+    function setCornerMonsterCharging(mKey, isCharging) {
+      const el = document.querySelector(`#monster-corner-dock .monster-idle-item[data-monster="${mKey}"]`);
+      if (el) el.classList.toggle('charging', !!isCharging);
+    }
+
+    function showMonsterAlarm({ targetObj, sourceLabel, onChanged }) {
+      const rem = targetObj.reminder;
+      if (!rem) return;
+      const mKey = (rem.monster && MONSTERS[rem.monster])
+        ? rem.monster
+        : MONSTER_KEYS[Math.floor(Math.random() * MONSTER_KEYS.length)];
+      const m = MONSTERS[mKey];
+      const line = m.lines[Math.floor(Math.random() * m.lines.length)];
+
+      activeMonsterAlarm = { targetObj, sourceLabel, onChanged, monsterKey: mKey, monsterLabel: m.label };
+      setCornerMonsterCharging(mKey, true);
+
+      const box = monsterOverlay.querySelector('.monster-box');
+      if (box) {
+        box.style.animation = 'none';
+        void box.offsetWidth;
+        box.style.animation = '';
+      }
+
+      document.getElementById('monster-win-title').textContent = `⚠️ ${m.label} 突襲提醒！`;
+      document.getElementById('monster-avatar').innerHTML = m.svg;
+      document.getElementById('monster-speech').textContent = `「${line}」`;
+      document.getElementById('monster-detail').innerHTML = `
+        <div><b>來源：</b>${escapeHtml(sourceLabel)}</div>
+        <div><b>時間：</b>${formatReminderShort(rem.at)}</div>
+        <div style="margin-top:4px;"><b>提醒內容：</b>${escapeHtml(rem.msg || '（未填寫備註）')}</div>
+      `;
+      monsterOverlay.classList.add('open');
+      playMonsterBeep();
+    }
+
+    function dismissMonsterAlarm() {
+      if (!activeMonsterAlarm) { monsterOverlay.classList.remove('open'); return; }
+      const { targetObj, onChanged, monsterKey } = activeMonsterAlarm;
+      if (targetObj.reminder) targetObj.reminder.fired = true;
+      setCornerMonsterCharging(monsterKey, false);
+      activeMonsterAlarm = null;
+      monsterOverlay.classList.remove('open');
+      saveState();
+      if (onChanged) onChanged();
+      showToast('已把怪獸趕回右下角待命！');
+    }
+
+    document.getElementById('monster-dismiss').onclick = dismissMonsterAlarm;
+    document.getElementById('monster-close-x').onclick = dismissMonsterAlarm;
+    document.getElementById('monster-snooze').onclick = () => {
+      if (!activeMonsterAlarm) return;
+      const { targetObj, onChanged, monsterKey } = activeMonsterAlarm;
+      if (targetObj.reminder) {
+        targetObj.reminder.at = Date.now() + 10 * 60 * 1000;
+        targetObj.reminder.fired = false;
+      }
+      setCornerMonsterCharging(monsterKey, false);
+      activeMonsterAlarm = null;
+      monsterOverlay.classList.remove('open');
+      saveState();
+      if (onChanged) onChanged();
+      showToast('怪獸回右下角睡 10 分鐘，等一下再衝出來抓你！');
+    };
+
+    function checkDueReminders() {
+      if (monsterOverlay.classList.contains('open')) return;
+      const now = Date.now();
+
+      for (const note of state.stickies) {
+        if (note.reminder && !note.reminder.fired && typeof note.reminder.at === 'number' && note.reminder.at <= now) {
+          showMonsterAlarm({
+            targetObj: note,
+            sourceLabel: `便利貼【${note.tag || '備忘'}】`,
+            onChanged: () => renderStickies()
+          });
+          return;
+        }
+      }
+
+      for (const [dKey, drawer] of Object.entries(state.drawers || {})) {
+        for (const file of (drawer.files || [])) {
+          if (file.reminder && !file.reminder.fired && typeof file.reminder.at === 'number' && file.reminder.at <= now) {
+            showMonsterAlarm({
+              targetObj: file,
+              sourceLabel: `${drawer.title} / ${file.name}`,
+              onChanged: () => {
+                const winId = 'drawer-' + dKey;
+                if (openWindows[winId]) {
+                  const prev = captureWindowLayout();
+                  restoreWindowLayout(prev);
+                }
+              }
+            });
+            return;
+          }
+        }
+      }
+    }
+
+    function openReminderModal({ targetObj, sourceLabel, defaultMsg = '', onChanged }) {
+      const existing = targetObj.reminder;
+      const initDate = existing && existing.at ? new Date(existing.at) : new Date(Date.now() + 30 * 60 * 1000);
+      const initMonster = existing?.monster || 'random';
+      const initMsg = existing?.msg ?? defaultMsg;
+
+      openModal(`⏰ 設定怪獸提醒 - ${sourceLabel}`, `
+        <div class="form-row">
+          <label>提醒時間：</label>
+          <input type="datetime-local" id="rm-time" class="win-input" value="${toDatetimeLocalValue(initDate)}" />
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            <button class="win-btn" type="button" id="rm-q-10s" style="min-width:auto;padding:2px 6px;font-size:11px;">⚡ 10秒後測試</button>
+            <button class="win-btn" type="button" id="rm-q-30m" style="min-width:auto;padding:2px 6px;font-size:11px;">30分鐘後</button>
+            <button class="win-btn" type="button" id="rm-q-1h" style="min-width:auto;padding:2px 6px;font-size:11px;">1小時後</button>
+            <button class="win-btn" type="button" id="rm-q-tom" style="min-width:auto;padding:2px 6px;font-size:11px;">明天 09:00</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>出沒怪獸：</label>
+          <select id="rm-monster" class="win-select">
+            <option value="random" ${initMonster==='random'?'selected':''}>🎲 隨機派出怪獸</option>
+            ${MONSTER_KEYS.map(k => `<option value="${k}" ${initMonster===k?'selected':''}>${MONSTERS[k].label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>提醒訊息：</label>
+          <input type="text" id="rm-msg" class="win-input" value="${escapeHtml(initMsg)}" placeholder="例如：記得催廠商報價！" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;">
+          ${existing ? '<button class="win-btn" id="rm-clear" type="button" style="margin-right:auto;color:#b00;">清除提醒</button>' : ''}
+          <button class="win-btn primary" id="rm-save" type="button">儲存提醒</button>
+          <button class="win-btn" id="rm-cancel" type="button">取消</button>
+        </div>
+      `, () => {
+        const timeInput = document.getElementById('rm-time');
+        let quickTestAt = null;
+        document.getElementById('rm-q-10s').onclick = () => {
+          quickTestAt = Date.now() + 10 * 1000;
+          timeInput.value = toDatetimeLocalValue(new Date(quickTestAt));
+          showToast('已設為 10 秒後，按「儲存提醒」即可看怪獸跳出來！');
+        };
+        document.getElementById('rm-q-30m').onclick = () => {
+          quickTestAt = null;
+          timeInput.value = toDatetimeLocalValue(new Date(Date.now() + 30 * 60 * 1000));
+        };
+        document.getElementById('rm-q-1h').onclick = () => {
+          quickTestAt = null;
+          timeInput.value = toDatetimeLocalValue(new Date(Date.now() + 60 * 60 * 1000));
+        };
+        document.getElementById('rm-q-tom').onclick = () => {
+          quickTestAt = null;
+          const t = new Date();
+          t.setDate(t.getDate() + 1);
+          t.setHours(9, 0, 0, 0);
+          timeInput.value = toDatetimeLocalValue(t);
+        };
+        timeInput.addEventListener('change', () => { quickTestAt = null; });
+
+        document.getElementById('rm-cancel').onclick = closeModal;
+        const clearBtn = document.getElementById('rm-clear');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            delete targetObj.reminder;
+            saveState();
+            if (onChanged) onChanged();
+            closeModal();
+            showToast('已清除提醒');
+          };
+        }
+        document.getElementById('rm-save').onclick = () => {
+          const atMs = quickTestAt || new Date(timeInput.value).getTime();
+          if (!atMs || Number.isNaN(atMs)) {
+            showToast('請選擇有效的提醒時間');
+            return;
+          }
+          targetObj.reminder = {
+            at: atMs,
+            msg: document.getElementById('rm-msg').value.trim() || defaultMsg || sourceLabel,
+            monster: document.getElementById('rm-monster').value,
+            fired: false
+          };
+          saveState();
+          if (onChanged) onChanged();
+          closeModal();
+          showToast(quickTestAt ? '⏰ 10 秒後怪獸即將登場！' : `已設定提醒：${formatReminderShort(atMs)}`);
+        };
+      });
     }
 
     function updateSavedTimestamp() {
@@ -951,7 +2210,7 @@
       let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
       handleEl.addEventListener('pointerdown', e => {
-        if (e.target.closest('button, input, textarea, select, .sticky-color-btn, .sticky-del-btn')) return;
+        if (e.target.closest('button, input, textarea, select, .sticky-color-btn, .sticky-del-btn, .sticky-thumb, .sticky-photo-strip, .sticky-alarm-chip, .resize-handle')) return;
         if (onCheck && !onCheck()) return;
         dragging = true;
         startX = e.clientX;
@@ -977,6 +2236,156 @@
         dragging = false;
         if (onDone) onDone(el);
       });
+    }
+
+    function makeResizable(el, { dirs = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'], minW = 260, minH = 150, onCheck, onStart, onDone, showCornerGrip = false } = {}) {
+      dirs.forEach(dir => {
+        const handle = document.createElement('div');
+        handle.className = `resize-handle resize-${dir}` + (dir === 'se' && showCornerGrip ? ' with-grip' : '');
+        handle.dataset.dir = dir;
+
+        let resizing = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0, origW = 0, origH = 0;
+
+        handle.addEventListener('pointerdown', e => {
+          if (onCheck && !onCheck()) return;
+          e.stopPropagation();
+          e.preventDefault();
+          resizing = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = el.offsetLeft;
+          origTop = el.offsetTop;
+          origW = el.offsetWidth;
+          origH = el.offsetHeight;
+          if (onStart) onStart();
+          try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        handle.addEventListener('pointermove', e => {
+          if (!resizing) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const maxBottom = window.innerHeight - 36;
+
+          let newW = origW;
+          let newH = origH;
+          let newLeft = origLeft;
+          let newTop = origTop;
+
+          if (dir.includes('e')) {
+            newW = Math.max(minW, Math.min(window.innerWidth - origLeft, origW + dx));
+          }
+          if (dir.includes('s')) {
+            newH = Math.max(minH, Math.min(maxBottom - origTop, origH + dy));
+          }
+          if (dir.includes('w')) {
+            const maxLeft = origLeft + origW - minW;
+            newLeft = Math.max(0, Math.min(maxLeft, origLeft + dx));
+            newW = origW + (origLeft - newLeft);
+          }
+          if (dir.includes('n')) {
+            const maxTop = origTop + origH - minH;
+            newTop = Math.max(0, Math.min(maxTop, origTop + dy));
+            newH = origH + (origTop - newTop);
+          }
+
+          el.style.width = newW + 'px';
+          el.style.height = newH + 'px';
+          el.style.left = newLeft + 'px';
+          el.style.top = newTop + 'px';
+        });
+
+        const stopResize = e => {
+          if (!resizing) return;
+          resizing = false;
+          try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (onDone) onDone(el);
+        };
+        handle.addEventListener('pointerup', stopResize);
+        handle.addEventListener('pointercancel', stopResize);
+
+        el.appendChild(handle);
+      });
+    }
+
+    let isRestoringWindows = false;
+
+    function captureWindowLayout() {
+      return Object.values(openWindows)
+        .map(w => ({
+          id: w.id,
+          left: parseInt(w.el.style.left, 10) || 120,
+          top: parseInt(w.el.style.top, 10) || 50,
+          width: parseInt(w.el.style.width, 10) || w.el.offsetWidth || 460,
+          height: parseInt(w.el.style.height, 10) || w.el.offsetHeight || 300,
+          minimized: !!w.minimized,
+          maximized: !!w.maximized,
+          zIndex: parseInt(w.el.style.zIndex, 10) || 100
+        }))
+        .sort((a, b) => a.zIndex - b.zIndex);
+    }
+
+    function syncWindowLayout() {
+      if (isRestoringWindows) return;
+      state.windowLayout = captureWindowLayout();
+      saveState();
+    }
+
+    function reopenWindowById(id) {
+      if (!id) return null;
+      if (id.startsWith('drawer-')) {
+        const key = id.slice('drawer-'.length);
+        if (state.drawers && state.drawers[key]) {
+          openDrawerWindow(key);
+          return openWindows[id] || null;
+        }
+        return null;
+      }
+      if (id === 'schedule') { openScheduleWindow(); return openWindows[id] || null; }
+      if (id === 'calendar2027') { openCalendar2027Window(); return openWindows[id] || null; }
+      if (id === 'memo') { openMemoWindow(); return openWindows[id] || null; }
+      if (id === 'computer') { openComputerWindow(); return openWindows[id] || null; }
+      if (id === 'network') { openNetworkWindow(); return openWindows[id] || null; }
+      if (id === 'recycle') { openRecycleWindow(); return openWindows[id] || null; }
+      return null;
+    }
+
+    function restoreWindowLayout(layout) {
+      isRestoringWindows = true;
+      try {
+        Object.values(openWindows).forEach(w => { if (w && w.el) w.el.remove(); });
+        openWindows = {};
+        const desktopW = document.getElementById('desktop').clientWidth || window.innerWidth;
+        const desktopH = document.getElementById('desktop').clientHeight || (window.innerHeight - 36);
+        let topActiveId = null;
+
+        (layout || []).forEach(item => {
+          const w = reopenWindowById(item.id);
+          if (!w || !w.el) return;
+          const safeW = Math.max(260, Math.min(desktopW, item.width || 460));
+          const safeH = Math.max(150, Math.min(desktopH, item.height || 300));
+          const safeL = Math.max(0, Math.min(Math.max(0, desktopW - 120), item.left ?? 120));
+          const safeT = Math.max(0, Math.min(Math.max(0, desktopH - 60), item.top ?? 50));
+          w.el.style.width = safeW + 'px';
+          w.el.style.height = safeH + 'px';
+          w.el.style.left = safeL + 'px';
+          w.el.style.top = safeT + 'px';
+          w.maximized = !!item.maximized;
+          w.el.classList.toggle('maximized', w.maximized);
+          w.minimized = !!item.minimized;
+          w.el.classList.toggle('hidden', w.minimized);
+          if (!w.minimized) topActiveId = w.id;
+        });
+
+        if (topActiveId) {
+          focusWindow(topActiveId);
+        } else {
+          renderTaskbar();
+        }
+      } finally {
+        isRestoringWindows = false;
+      }
     }
 
     function createWindow({ id, title, icon, width = 460, height = 300, left = 160, top = 70, contentEl }) {
@@ -1026,21 +2435,40 @@
         winObj.minimized = true;
         winEl.classList.add('hidden');
         renderTaskbar();
+        syncWindowLayout();
       });
       titlebar.querySelector('.btn-max').addEventListener('click', e => {
         e.stopPropagation();
         winObj.maximized = !winObj.maximized;
         winEl.classList.toggle('maximized', winObj.maximized);
+        syncWindowLayout();
       });
       titlebar.querySelector('.btn-close').addEventListener('click', e => {
         e.stopPropagation();
         winEl.remove();
         delete openWindows[id];
         renderTaskbar();
+        syncWindowLayout();
       });
 
-      makeDraggable(winEl, titlebar, () => !winObj.maximized);
+      titlebar.addEventListener('dblclick', e => {
+        if (e.target.closest('button')) return;
+        winObj.maximized = !winObj.maximized;
+        winEl.classList.toggle('maximized', winObj.maximized);
+        syncWindowLayout();
+      });
+
+      makeDraggable(winEl, titlebar, () => !winObj.maximized, () => syncWindowLayout());
+      makeResizable(winEl, {
+        minW: 260,
+        minH: 150,
+        showCornerGrip: true,
+        onCheck: () => !winObj.maximized,
+        onStart: () => focusWindow(id),
+        onDone: () => syncWindowLayout()
+      });
       focusWindow(id);
+      syncWindowLayout();
       return winObj;
     }
 
@@ -1076,6 +2504,7 @@
           } else {
             focusWindow(w.id);
           }
+          syncWindowLayout();
         };
         container.appendChild(btn);
       });
@@ -1096,9 +2525,10 @@
 
       const items = [
         { id: 'computer', label: '我的電腦', icon: ICONS.computer, action: () => openComputerWindow() },
-        { id: 'network',  label: '網路鄰居', icon: ICONS.network,  action: () => openNetworkWindow() },
+        { id: 'network',  label: '網路鄰居', icon: ICONS.network,  action: () => window.open('https://script.google.com/macros/s/AKfycbzalyLu7ypgx4yl3ZSSqkcEgZbAJxvV5ZYyQtFCJZqZeohQOQqTHP9rwfaFDXXi-aRx5g/exec', '_blank', 'noopener,noreferrer') },
         { id: 'recycle',  label: '資源回收筒', icon: ICONS.recycle, action: () => openRecycleWindow() },
-        { id: 'memo',     label: '廠長重要備忘錄.txt', icon: ICONS.txt, action: () => openMemoWindow() }
+        { id: 'memo',     label: '廠長重要備忘錄.txt', icon: ICONS.txt, action: () => openMemoWindow() },
+        { id: 'cal2027',  label: '2027三廠行事曆', icon: ICONS.calendar, action: () => openCalendar2027Window() }
       ];
 
       Object.entries(state.drawers).forEach(([key, drawer]) => {
@@ -1162,6 +2592,23 @@
       closeContextMenu();
     });
 
+    /* 點擊空白處或其他區域時，自動取消文件／排程列／桌面圖示的藍底選取狀態 */
+    document.addEventListener('mousedown', e => {
+      if (e.target.closest('#modal-overlay, #photo-lightbox')) return;
+
+      if (!e.target.closest('.desktop-icon')) {
+        document.querySelectorAll('.desktop-icon.selected').forEach(el => el.classList.remove('selected'));
+      }
+      if (!e.target.closest('.file-item')) {
+        selectedFileKey = null;
+        document.querySelectorAll('.file-item.selected').forEach(el => el.classList.remove('selected'));
+      }
+      if (!e.target.closest('.schedule-row, #sch-edit, #sch-del, #sch-pin, #sch-add')) {
+        selectedScheduleId = null;
+        document.querySelectorAll('.schedule-row.selected').forEach(el => el.classList.remove('selected'));
+      }
+    });
+
     const contextMenu = document.getElementById('context-menu');
     function closeContextMenu() { contextMenu.classList.remove('open'); }
     document.getElementById('desktop').addEventListener('contextmenu', e => {
@@ -1177,7 +2624,8 @@
       if (!item) return;
       const ctx = item.dataset.ctx;
       if (ctx === 'new-drawer') openNewDrawerModal();
-      if (ctx === 'new-sticky') addSticky('yellow', '臨時交辦：\n');
+      if (ctx === 'new-sticky') addSticky('yellow', '', '臨時交辦');
+      if (ctx === 'open-ocr') openOcrModal();
       if (ctx === 'refresh-desktop') {
         renderDesktopIcons();
         renderStickies();
@@ -1297,6 +2745,13 @@
       });
     }
 
+    function normalizeExternalUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s) || /^file:\/\//i.test(s)) return s;
+      return 'https://' + s;
+    }
+
     function openDrawerWindow(drawerKey) {
       const drawer = state.drawers[drawerKey];
       if (!drawer) return;
@@ -1330,11 +2785,25 @@
           item.className = 'file-item' + (selectedFileKey === key ? ' selected' : '');
           const iconSvg = ICONS[file.type] || ICONS.doc;
           const badgeClass = file.status === '急件' ? 'urgent' : (file.status === '待處理' || file.status === '待追蹤' ? 'pending' : '');
+          const photoCount = Array.isArray(file.photos) ? file.photos.length : 0;
+          const photoBadge = photoCount > 0 ? `<span class="file-photo-badge">📷 ${photoCount}</span>` : '';
+          const hasAlarm = file.reminder && !file.reminder.fired;
+          const alarmBadge = hasAlarm ? `<span class="file-alarm-badge" title="提醒：${formatReminderShort(file.reminder.at)}">⏰ ${formatReminderShort(file.reminder.at).slice(0, 5)}</span>` : '';
+          const safeUrl = normalizeExternalUrl(file.url);
+          const linkBtnHtml = safeUrl
+            ? `<a class="file-link-btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" title="直接開啟外連：${escapeHtml(safeUrl)}">🔗 開啟外連</a>`
+            : '';
           item.innerHTML = `
             <div style="width:36px;height:36px;">${iconSvg}</div>
             <div class="file-name">${escapeHtml(file.name)}</div>
             <span class="file-status-dot ${badgeClass}">${escapeHtml(file.status || '正常')}</span>
+            ${linkBtnHtml}
+            ${photoBadge}${alarmBadge}
           `;
+          const linkBtn = item.querySelector('.file-link-btn');
+          if (linkBtn) {
+            linkBtn.addEventListener('click', e => e.stopPropagation());
+          }
           item.addEventListener('click', () => {
             selectedFileKey = key;
             renderFiles();
@@ -1351,6 +2820,10 @@
           <div class="form-row">
             <label>檔案名稱：</label>
             <input type="text" id="nf-name" class="win-input" placeholder="例如：6. 消防設備保固書.doc" />
+          </div>
+          <div class="form-row">
+            <label>🔗 外連網址（選填，可貼 Google 雲端／檔案庫網址）：</label>
+            <input type="url" id="nf-url" class="win-input" placeholder="https://drive.google.com/..." />
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="form-row">
@@ -1374,11 +2847,63 @@
             <label>備註內容：</label>
             <textarea id="nf-note" class="win-textarea" rows="3"></textarea>
           </div>
+          <div class="form-row">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label style="margin:0;">附件照片（可貼上截圖或選擇檔案）：</label>
+              <button class="win-btn" id="nf-add-photo" type="button" style="min-width:auto;padding:2px 8px;">📷 新增照片</button>
+              <input type="file" id="nf-photo-input" accept="image/*" multiple style="display:none;" />
+            </div>
+            <div id="nf-photo-grid" class="file-photo-grid" style="display:none;"></div>
+          </div>
           <div style="display:flex;justify-content:flex-end;gap:6px;">
             <button class="win-btn primary" id="nf-ok" type="button">確定新增</button>
             <button class="win-btn" id="nf-cancel" type="button">取消</button>
           </div>
         `, () => {
+          const tempPhotos = [];
+          const gridEl = document.getElementById('nf-photo-grid');
+          const pInput = document.getElementById('nf-photo-input');
+          const renderTempPhotos = () => {
+            if (tempPhotos.length === 0) {
+              gridEl.style.display = 'none';
+              gridEl.innerHTML = '';
+              return;
+            }
+            gridEl.style.display = 'flex';
+            gridEl.innerHTML = tempPhotos.map((p, idx) => `
+              <div class="file-thumb-wrap">
+                <img src="${p.dataUrl}" data-idx="${idx}" title="點擊開燈箱看大圖" />
+                <button class="file-thumb-del" type="button" data-del="${idx}" title="移除照片">×</button>
+              </div>
+            `).join('');
+            gridEl.querySelectorAll('img').forEach(img => {
+              img.onclick = () => openPhotoLightbox({
+                photos: tempPhotos,
+                index: Number(img.dataset.idx),
+                title: document.getElementById('nf-name').value.trim() || '新增文件照片',
+                onDelete: () => renderTempPhotos()
+              });
+            });
+            gridEl.querySelectorAll('.file-thumb-del').forEach(btn => {
+              btn.onclick = () => { tempPhotos.splice(Number(btn.dataset.del), 1); renderTempPhotos(); };
+            });
+          };
+          const handleFiles = async fileList => {
+            for (const f of Array.from(fileList || [])) {
+              try {
+                const compressed = await compressImageFile(f);
+                tempPhotos.push(compressed);
+              } catch (_) {}
+            }
+            renderTempPhotos();
+          };
+          document.getElementById('nf-add-photo').onclick = () => pInput.click();
+          pInput.onchange = () => { handleFiles(pInput.files); pInput.value = ''; };
+          document.getElementById('nf-note').addEventListener('paste', e => {
+            const imgs = Array.from(e.clipboardData?.items || []).filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+            if (imgs.length) { e.preventDefault(); handleFiles(imgs); }
+          });
+
           document.getElementById('nf-name').focus();
           document.getElementById('nf-cancel').onclick = closeModal;
           document.getElementById('nf-ok').onclick = () => {
@@ -1387,15 +2912,18 @@
             drawer.files.push({
               id: 'f-' + Date.now(),
               name,
+              url: normalizeExternalUrl(document.getElementById('nf-url').value),
               type: document.getElementById('nf-type').value,
               status: document.getElementById('nf-status').value,
               date: new Date().toISOString().slice(0, 10),
-              note: document.getElementById('nf-note').value.trim()
+              note: document.getElementById('nf-note').value.trim(),
+              photos: tempPhotos
             });
-            saveState();
-            renderFiles();
-            closeModal();
-            showToast('已新增文件');
+            if (saveState()) {
+              renderFiles();
+              closeModal();
+              showToast('已新增文件');
+            }
           };
         });
       };
@@ -1425,6 +2953,13 @@
           <label>檔案名稱：</label>
           <input type="text" id="fd-name" class="win-input" value="${escapeHtml(file.name)}" />
         </div>
+        <div class="form-row">
+          <label>🔗 外連網址（選填，貼上 Google 雲端或外部檔案庫網址）：</label>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="url" id="fd-url" class="win-input" style="flex:1;" value="${escapeHtml(file.url || '')}" placeholder="https://drive.google.com/..." />
+            <button class="win-btn" id="fd-open-url" type="button" style="min-width:auto;padding:3px 8px;">🔗 開啟</button>
+          </div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div class="form-row">
             <label>目前狀態：</label>
@@ -1441,12 +2976,103 @@
           <label>備註內容：</label>
           <textarea id="fd-note" class="win-textarea" rows="4">${escapeHtml(file.note || '')}</textarea>
         </div>
+        <div class="form-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <label style="margin:0;">附件照片（點縮圖開燈箱 · 可直接 Ctrl+V 貼圖）：</label>
+            <button class="win-btn" id="fd-add-photo" type="button" style="min-width:auto;padding:2px 8px;">📷 新增照片</button>
+            <input type="file" id="fd-photo-input" accept="image/*" multiple style="display:none;" />
+          </div>
+          <div id="fd-photo-grid" class="file-photo-grid" style="display:none;"></div>
+        </div>
+        <div class="form-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <label style="margin:0;">怪獸提醒：<span id="fd-alarm-status" style="font-weight:normal;color:#8b2500;">${file.reminder && !file.reminder.fired ? '⏰ ' + formatReminderShort(file.reminder.at) : '未設定'}</span></label>
+            <button class="win-btn" id="fd-alarm-btn" type="button" style="min-width:auto;padding:2px 8px;">⏰ 設定提醒</button>
+          </div>
+        </div>
         <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;">
           <button class="win-btn" id="fd-del" type="button" style="margin-right:auto;color:#b00;">刪除文件</button>
           <button class="win-btn primary" id="fd-save" type="button">儲存</button>
           <button class="win-btn" id="fd-close" type="button">關閉</button>
         </div>
       `, () => {
+        document.getElementById('fd-open-url').onclick = () => {
+          const u = normalizeExternalUrl(document.getElementById('fd-url').value);
+          if (!u) { showToast('請先輸入外連網址'); return; }
+          window.open(u, '_blank', 'noopener,noreferrer');
+        };
+        document.getElementById('fd-alarm-btn').onclick = () => {
+          openReminderModal({
+            targetObj: file,
+            sourceLabel: file.name,
+            defaultMsg: (document.getElementById('fd-note')?.value || file.note || file.name).split('\n')[0].slice(0, 60),
+            onChanged: () => { if (onUpdated) onUpdated(); }
+          });
+        };
+        if (!Array.isArray(file.photos)) file.photos = [];
+        const gridEl = document.getElementById('fd-photo-grid');
+        const pInput = document.getElementById('fd-photo-input');
+
+        const renderFilePhotos = () => {
+          if (file.photos.length === 0) {
+            gridEl.style.display = 'none';
+            gridEl.innerHTML = '';
+            return;
+          }
+          gridEl.style.display = 'flex';
+          gridEl.innerHTML = file.photos.map((p, idx) => `
+            <div class="file-thumb-wrap">
+              <img src="${p.dataUrl}" data-idx="${idx}" title="點擊開燈箱看大圖" />
+              <button class="file-thumb-del" type="button" data-del="${idx}" title="刪除照片">×</button>
+            </div>
+          `).join('');
+          gridEl.querySelectorAll('img').forEach(img => {
+            img.onclick = () => openPhotoLightbox({
+              photos: file.photos,
+              index: Number(img.dataset.idx),
+              title: file.name,
+              onDelete: () => { saveState(); renderFilePhotos(); if (onUpdated) onUpdated(); }
+            });
+          });
+          gridEl.querySelectorAll('.file-thumb-del').forEach(btn => {
+            btn.onclick = () => {
+              file.photos.splice(Number(btn.dataset.del), 1);
+              saveState();
+              renderFilePhotos();
+              if (onUpdated) onUpdated();
+              showToast('已刪除照片');
+            };
+          });
+        };
+        renderFilePhotos();
+
+        const handleFilePhotos = async fileList => {
+          let added = 0;
+          for (const f of Array.from(fileList || [])) {
+            try {
+              const compressed = await compressImageFile(f);
+              file.photos.push(compressed);
+              added++;
+            } catch (_) {}
+          }
+          if (added > 0) {
+            if (!saveState()) {
+              file.photos.splice(file.photos.length - added, added);
+            } else {
+              renderFilePhotos();
+              if (onUpdated) onUpdated();
+              showToast(`已附加 ${added} 張照片`);
+            }
+          }
+        };
+
+        document.getElementById('fd-add-photo').onclick = () => pInput.click();
+        pInput.onchange = () => { handleFilePhotos(pInput.files); pInput.value = ''; };
+        document.getElementById('fd-note').addEventListener('paste', e => {
+          const imgs = Array.from(e.clipboardData?.items || []).filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+          if (imgs.length) { e.preventDefault(); handleFilePhotos(imgs); }
+        });
+
         document.getElementById('fd-close').onclick = closeModal;
         document.getElementById('fd-del').onclick = () => {
           state.drawers[drawerKey].files = state.drawers[drawerKey].files.filter(x => x.id !== file.id);
@@ -1457,6 +3083,7 @@
         };
         document.getElementById('fd-save').onclick = () => {
           file.name = document.getElementById('fd-name').value.trim() || file.name;
+          file.url = normalizeExternalUrl(document.getElementById('fd-url').value);
           file.status = document.getElementById('fd-status').value;
           file.date = document.getElementById('fd-date').value;
           file.note = document.getElementById('fd-note').value;
@@ -1678,6 +3305,333 @@
     }
 
     /* ==========================================================================
+       📅 2027年度（民國116年）內湖、板橋、松江服務廠行事曆 內建互動視窗
+       ========================================================================== */
+    const CAL2027_SPECIAL = {
+      '2027-01-01': { type: 'off',  tag: '休元旦', holiday: '元旦' },
+      '2027-02-04': { type: 'duty', tag: '值班',   holiday: '小年夜', defaultNote: '待確認值班人員' },
+      '2027-02-05': { type: 'off',  tag: '休除夕', holiday: '除夕' },
+      '2027-02-06': { type: 'off',  tag: '休初一', holiday: '初一' },
+      '2027-02-07': { type: 'off',  tag: '休初二', holiday: '初二' },
+      '2027-02-08': { type: 'off',  tag: '休初三', holiday: '初三' },
+      '2027-02-09': { type: 'off',  tag: '休初四', holiday: '初四／補假' },
+      '2027-02-10': { type: 'duty', tag: '值班',   holiday: '初五／補假', defaultNote: '待確認值班人員' },
+      '2027-02-28': { type: 'off',  tag: '休和平', holiday: '和平紀念日' },
+      '2027-03-01': { type: 'off',  tag: '休補假', holiday: '和平補假' },
+      '2027-04-04': { type: 'off',  tag: '休兒童', holiday: '兒童節' },
+      '2027-04-05': { type: 'off',  tag: '休清明', holiday: '清明節' },
+      '2027-04-06': { type: 'off',  tag: '休補假', holiday: '兒童補假' },
+      '2027-04-30': { type: 'off',  tag: '休補假', holiday: '勞動補假' },
+      '2027-05-01': { type: 'off',  tag: '休勞動', holiday: '勞動節' },
+      '2027-06-09': { type: 'off',  tag: '休端午', holiday: '端午節' },
+      '2027-09-15': { type: 'off',  tag: '休中秋', holiday: '中秋節' },
+      '2027-09-28': { type: 'off',  tag: '休教師', holiday: '教師節' },
+      '2027-10-10': { type: 'off',  tag: '休國慶', holiday: '國慶日' },
+      '2027-10-11': { type: 'off',  tag: '休補假', holiday: '國慶補假' },
+      '2027-10-25': { type: 'off',  tag: '休光復', holiday: '光復紀念日' },
+      '2027-12-24': { type: 'off',  tag: '休補假', holiday: '行憲補假' },
+      '2027-12-25': { type: 'off',  tag: '休行憲', holiday: '行憲紀念日' },
+      '2027-12-31': { type: 'off',  tag: '休補假', holiday: '元旦補假' }
+    };
+
+    const CAL2027_MONTH_STATS = {
+      1:  { open: 25, off: 11, work: 20 },
+      2:  { open: 18, off: 13, work: 15 },
+      3:  { open: 26, off: 9,  work: 22 },
+      4:  { open: 23, off: 11, work: 19 },
+      5:  { open: 25, off: 10, work: 21 },
+      6:  { open: 25, off: 9,  work: 21 },
+      7:  { open: 27, off: 9,  work: 22 },
+      8:  { open: 26, off: 9,  work: 22 },
+      9:  { open: 24, off: 10, work: 20 },
+      10: { open: 24, off: 12, work: 19 },
+      11: { open: 26, off: 8,  work: 22 },
+      12: { open: 24, off: 10, work: 21 }
+    };
+
+    const DOW_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+
+    function getCal2027DayInfo(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      const sp = CAL2027_SPECIAL[dateStr];
+      if (sp) {
+        return {
+          dateStr, m, d, dow,
+          type: sp.type,
+          tag: sp.tag,
+          holiday: sp.holiday,
+          plantStatus: sp.type === 'duty' ? '值班' : '休息',
+          staffBase: '應休',
+          defaultNote: sp.defaultNote || ''
+        };
+      }
+      if (dow === 0) {
+        return { dateStr, m, d, dow, type: 'off', tag: '休息', holiday: '', plantStatus: '休息', staffBase: '應休', defaultNote: '' };
+      }
+      if (dow === 6) {
+        return { dateStr, m, d, dow, type: 'sat', tag: '營業', holiday: '', plantStatus: '營業', staffBase: '應休', defaultNote: '' };
+      }
+      return { dateStr, m, d, dow, type: 'work', tag: '營業', holiday: '', plantStatus: '營業', staffBase: '應勤', defaultNote: '' };
+    }
+
+    function openCalendar2027Window() {
+      if (!state.calendar2027Notes || typeof state.calendar2027Notes !== 'object') state.calendar2027Notes = {};
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;overflow:hidden;';
+
+      const toolbar = document.createElement('div');
+      toolbar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;';
+      toolbar.innerHTML = `
+        <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+          <button class="win-btn primary" id="cal27-tab-grid" type="button" style="min-width:auto;padding:3px 9px;">🗓️ 全年 12 月彩色月曆</button>
+          <button class="win-btn" id="cal27-tab-list" type="button" style="min-width:auto;padding:3px 9px;">📋 每日明細與值班表</button>
+          <select id="cal27-filter" class="win-select" style="width:auto;display:none;">
+            <option value="special">只看值班與國定假日</option>
+            <option value="all">全部 365 天</option>
+            ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1} 月</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+          <button class="win-btn" id="cal27-ext-open" type="button" style="min-width:auto;padding:3px 8px;color:#0d47a1;">🔗 開啟外部檔案</button>
+          <button class="win-btn" id="cal27-ext-set" type="button" style="min-width:auto;padding:3px 7px;" title="設定外部試算表／雲端檔案網址">⚙️ 設外連</button>
+        </div>
+      `;
+
+      const summary = document.createElement('div');
+      summary.className = 'cal27-summary bevel-in';
+      summary.innerHTML = `
+        <span class="cal27-chip">全年 365 天</span>
+        <span class="cal27-chip work">廠營業 293 天</span>
+        <span class="cal27-chip off">廠休 70 天</span>
+        <span class="cal27-chip duty">值班 2 天 (2/4、2/10)</span>
+        <span class="cal27-chip sat">員工應休 121 天 ｜ 應勤 244 天</span>
+        <span style="margin-left:auto;font-size:10.5px;color:#555;">點任一天可編輯值班人員／備註</span>
+      `;
+
+      const bodySlot = document.createElement('div');
+      bodySlot.style.cssText = 'flex:1;display:flex;flex-direction:column;overflow:hidden;';
+
+      let activeView = 'grid';
+      const filterSel = toolbar.querySelector('#cal27-filter');
+      const tabGridBtn = toolbar.querySelector('#cal27-tab-grid');
+      const tabListBtn = toolbar.querySelector('#cal27-tab-list');
+
+      function openDayEditor(dateStr) {
+        const info = getCal2027DayInfo(dateStr);
+        const rec = state.calendar2027Notes[dateStr] || {};
+        openModal(`📅 ${dateStr}（星期${DOW_ZH[info.dow]}）${info.holiday ? ' · ' + info.holiday : ''}`, `
+          <div style="font-size:12px;margin-bottom:8px;padding:6px 8px;background:#fff;border:1px inset #999;">
+            三廠營業狀態：<b>${info.plantStatus}</b> ｜ 員工排休基準：<b>${info.staffBase}</b>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <div class="form-row">
+              <label>內湖值班：</label>
+              <input type="text" id="c27-nh" class="win-input" value="${escapeHtml(rec.neihu || '')}" placeholder="姓名" />
+            </div>
+            <div class="form-row">
+              <label>板橋值班：</label>
+              <input type="text" id="c27-bq" class="win-input" value="${escapeHtml(rec.banqiao || '')}" placeholder="姓名" />
+            </div>
+            <div class="form-row">
+              <label>松江值班：</label>
+              <input type="text" id="c27-sj" class="win-input" value="${escapeHtml(rec.songjiang || '')}" placeholder="姓名" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>當日備註：</label>
+            <textarea id="c27-note" class="win-textarea" rows="3" placeholder="輸入值班或休假備註...">${escapeHtml(rec.note ?? info.defaultNote)}</textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;">
+            <button class="win-btn" id="c27-pin" type="button" style="margin-right:auto;">📌 釘選成便利貼</button>
+            <button class="win-btn primary" id="c27-save" type="button">儲存</button>
+            <button class="win-btn" id="c27-close" type="button">關閉</button>
+          </div>
+        `, () => {
+          document.getElementById('c27-close').onclick = closeModal;
+          document.getElementById('c27-save').onclick = () => {
+            const next = {
+              neihu: document.getElementById('c27-nh').value.trim(),
+              banqiao: document.getElementById('c27-bq').value.trim(),
+              songjiang: document.getElementById('c27-sj').value.trim(),
+              note: document.getElementById('c27-note').value.trim()
+            };
+            if (!next.neihu && !next.banqiao && !next.songjiang && !next.note) {
+              delete state.calendar2027Notes[dateStr];
+            } else {
+              state.calendar2027Notes[dateStr] = next;
+            }
+            saveState();
+            renderBody();
+            closeModal();
+            showToast(`已儲存 ${dateStr} 紀錄`);
+          };
+          document.getElementById('c27-pin').onclick = () => {
+            const nh = document.getElementById('c27-nh').value.trim();
+            const bq = document.getElementById('c27-bq').value.trim();
+            const sj = document.getElementById('c27-sj').value.trim();
+            const nt = document.getElementById('c27-note').value.trim();
+            const lines = [`${dateStr.slice(5).replace('-', '/')} (週${DOW_ZH[info.dow]}) ${info.holiday || info.plantStatus}`];
+            if (nh) lines.push(`內湖值班：${nh}`);
+            if (bq) lines.push(`板橋值班：${bq}`);
+            if (sj) lines.push(`松江值班：${sj}`);
+            if (nt) lines.push(nt);
+            addSticky(info.type === 'duty' ? 'blue' : 'yellow', lines.join('\n'), '個人行程');
+            showToast('已釘選至桌面便利貼');
+          };
+        });
+      }
+
+      function renderBody() {
+        bodySlot.innerHTML = '';
+        if (activeView === 'grid') {
+          filterSel.style.display = 'none';
+          tabGridBtn.classList.add('primary');
+          tabListBtn.classList.remove('primary');
+
+          const grid = document.createElement('div');
+          grid.className = 'cal27-grid bevel-in';
+          for (let m = 1; m <= 12; m++) {
+            const card = document.createElement('div');
+            card.className = 'cal27-month';
+            const st = CAL2027_MONTH_STATS[m];
+            const firstDow = new Date(2027, m - 1, 1).getDay();
+            const daysInMonth = new Date(2027, m, 0).getDate();
+
+            let cellsHtml = DOW_ZH.map(d => `<div class="cal27-dow">${d}</div>`).join('');
+            for (let b = 0; b < firstDow; b++) cellsHtml += `<div class="cal27-cell empty"></div>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+              const dateStr = `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+              const info = getCal2027DayInfo(dateStr);
+              const rec = state.calendar2027Notes[dateStr];
+              const hasCustom = !!(rec && (rec.neihu || rec.banqiao || rec.songjiang || rec.note));
+              const tip = `${dateStr} (週${DOW_ZH[info.dow]}) ${info.holiday ? info.holiday + ' ' : ''}${info.plantStatus}${hasCustom ? ' · 已填備註/值班' : ''}`;
+              cellsHtml += `
+                <div class="cal27-cell ${info.type} ${hasCustom ? 'has-note' : ''}" data-date="${dateStr}" title="${escapeHtml(tip)}">
+                  <span class="cal27-num">${d}</span>
+                  <span class="cal27-tag">${info.tag}</span>
+                </div>
+              `;
+            }
+
+            card.innerHTML = `
+              <div class="cal27-m-head">
+                <span>${m} 月</span>
+                <small>營業 ${st.open}｜應休 ${st.off}｜應勤 ${st.work}</small>
+              </div>
+              <div class="cal27-days">${cellsHtml}</div>
+            `;
+            card.querySelectorAll('.cal27-cell[data-date]').forEach(c => {
+              c.onclick = () => openDayEditor(c.dataset.date);
+            });
+            grid.appendChild(card);
+          }
+          bodySlot.appendChild(grid);
+        } else {
+          filterSel.style.display = '';
+          tabListBtn.classList.add('primary');
+          tabGridBtn.classList.remove('primary');
+
+          const wrapTbl = document.createElement('div');
+          wrapTbl.className = 'cal27-table-wrap bevel-in';
+          const fVal = filterSel.value;
+          const rows = [];
+          for (let m = 1; m <= 12; m++) {
+            if (fVal !== 'all' && fVal !== 'special' && Number(fVal) !== m) continue;
+            const daysInMonth = new Date(2027, m, 0).getDate();
+            for (let d = 1; d <= daysInMonth; d++) {
+              const dateStr = `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+              const info = getCal2027DayInfo(dateStr);
+              if (fVal === 'special' && !CAL2027_SPECIAL[dateStr]) continue;
+              const rec = state.calendar2027Notes[dateStr] || {};
+              const dutyStr = [
+                rec.neihu ? `內:${rec.neihu}` : '',
+                rec.banqiao ? `板:${rec.banqiao}` : '',
+                rec.songjiang ? `松:${rec.songjiang}` : ''
+              ].filter(Boolean).join(' / ');
+              rows.push(`
+                <tr class="row-${info.type}" data-date="${dateStr}">
+                  <td>${dateStr}</td>
+                  <td>${DOW_ZH[info.dow]}</td>
+                  <td>${escapeHtml(info.holiday || '')}</td>
+                  <td>${info.plantStatus}</td>
+                  <td>${info.staffBase}</td>
+                  <td>${escapeHtml(dutyStr)}</td>
+                  <td>${escapeHtml(rec.note ?? info.defaultNote)}</td>
+                </tr>
+              `);
+            }
+          }
+          wrapTbl.innerHTML = `
+            <table class="cal27-table">
+              <thead>
+                <tr><th>日期</th><th>週</th><th>節日</th><th>三廠</th><th>基準</th><th>值班人員</th><th>備註（點列編輯）</th></tr>
+              </thead>
+              <tbody>${rows.join('')}</tbody>
+            </table>
+          `;
+          wrapTbl.querySelectorAll('tr[data-date]').forEach(tr => {
+            tr.onclick = () => openDayEditor(tr.dataset.date);
+          });
+          bodySlot.appendChild(wrapTbl);
+        }
+      }
+
+      tabGridBtn.onclick = () => { activeView = 'grid'; renderBody(); };
+      tabListBtn.onclick = () => { activeView = 'list'; renderBody(); };
+      filterSel.onchange = renderBody;
+
+      const openExtModal = () => {
+        openModal('🔗 設定 2027 行事曆外部檔案網址', `
+          <div class="form-row">
+            <label>外部檔案網址（Google 試算表 / 雲端硬碟 / 網頁）：</label>
+            <input type="url" id="c27-ext-url" class="win-input" value="${escapeHtml(state.calendar2027Url || '')}" placeholder="https://docs.google.com/spreadsheets/..." />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;">
+            <button class="win-btn primary" id="c27-ext-save" type="button">儲存網址</button>
+            <button class="win-btn" id="c27-ext-cancel" type="button">取消</button>
+          </div>
+        `, () => {
+          document.getElementById('c27-ext-cancel').onclick = closeModal;
+          document.getElementById('c27-ext-save').onclick = () => {
+            state.calendar2027Url = normalizeExternalUrl(document.getElementById('c27-ext-url').value);
+            saveState();
+            closeModal();
+            showToast(state.calendar2027Url ? '已儲存外部檔案網址！' : '已清除外連網址');
+          };
+        });
+      };
+
+      toolbar.querySelector('#cal27-ext-set').onclick = openExtModal;
+      toolbar.querySelector('#cal27-ext-open').onclick = () => {
+        const u = normalizeExternalUrl(state.calendar2027Url);
+        if (!u) {
+          showToast('尚未設定外部檔案網址，請先貼上網址');
+          openExtModal();
+          return;
+        }
+        window.open(u, '_blank', 'noopener,noreferrer');
+      };
+
+      wrap.appendChild(toolbar);
+      wrap.appendChild(summary);
+      wrap.appendChild(bodySlot);
+      renderBody();
+
+      createWindow({
+        id: 'calendar2027',
+        title: '📅 2027年度（民國116年）內湖、板橋、松江服務廠行事曆',
+        icon: ICONS.calendar,
+        width: 960,
+        height: 600,
+        left: Math.max(40, Math.floor((window.innerWidth - 960) / 2)),
+        top: 28,
+        contentEl: wrap
+      });
+    }
+
+    /* ==========================================================================
        其他系統視窗：我的電腦 / 網路鄰居 / 資源回收筒 / 備忘錄
        ========================================================================== */
     function openMemoWindow() {
@@ -1725,14 +3679,7 @@
     }
 
     function openNetworkWindow() {
-      const wrap = document.createElement('div');
-      wrap.innerHTML = `<div class="bevel-in" style="padding:10px;background:#fff;font-size:12px;line-height:1.7;">
-        <b>常用廠務外部窗口</b><hr/>
-        • 台北市政府消防局 - 消防安全設備檢修申報<br/>
-        • 環保局事業廢棄物申報與管理系統<br/>
-        • 台灣電力公司 / 台灣自來水公司網路櫃檯
-      </div>`;
-      createWindow({ id: 'network', title: '網路鄰居', icon: ICONS.network, width: 360, height: 200, left: 190, top: 120, contentEl: wrap });
+      window.open('https://script.google.com/macros/s/AKfycbzalyLu7ypgx4yl3ZSSqkcEgZbAJxvV5ZYyQtFCJZqZeohQOQqTHP9rwfaFDXXi-aRx5g/exec', '_blank', 'noopener,noreferrer');
     }
 
     function openRecycleWindow() {
@@ -1791,36 +3738,198 @@
     function renderStickies() {
       const layer = document.getElementById('stickies-layer');
       layer.innerHTML = '';
-      const desktopW = document.getElementById('desktop').clientWidth || window.innerWidth;
+      const desktopEl = document.getElementById('desktop');
+      const desktopW = desktopEl.clientWidth || window.innerWidth;
+      const desktopH = desktopEl.clientHeight || (window.innerHeight - 36);
 
       state.stickies.forEach(note => {
         const el = document.createElement('div');
         el.className = `sticky-note ${note.color || 'yellow'}`;
+        el.dataset.stickyId = note.id;
         if (note.x === -1 || typeof note.x !== 'number') {
-          note.x = Math.max(120, desktopW - (note.offsetRight || 24) - 178);
+          note.x = Math.max(120, desktopW - (note.offsetRight || 24) - 234);
         }
-        el.style.left = note.x + 'px';
-        el.style.top = (note.y || 24) + 'px';
+        const safeX = Math.max(0, Math.min(Math.max(0, desktopW - 120), note.x));
+        const safeY = Math.max(0, Math.min(Math.max(0, desktopH - 80), typeof note.y === 'number' ? note.y : 24));
+        el.style.left = safeX + 'px';
+        el.style.top = safeY + 'px';
+        if (typeof note.w === 'number' && note.w >= 205) el.style.width = note.w + 'px';
+        if (typeof note.h === 'number' && note.h >= 95) el.style.height = note.h + 'px';
         el.style.zIndex = 60;
+
+        if (!Array.isArray(note.photos)) note.photos = [];
+        const tags = Array.isArray(state.stickyTags) && state.stickyTags.length ? state.stickyTags : DEFAULT_STICKY_TAGS;
+        const currentTag = note.tag || '臨時交辦';
+        if (!tags.includes(currentTag)) {
+          tags.push(currentTag);
+        }
+        const tagOptionsHtml = tags
+          .map(t => `<option value="${escapeHtml(t)}" ${t === currentTag ? 'selected' : ''}>${escapeHtml(t)}</option>`)
+          .join('') + `<option value="__add__">＋自訂標籤...</option>`;
+
+        const currentColor = STICKY_COLORS.includes(note.color) ? note.color : 'yellow';
+        const colorOptionsHtml = STICKY_COLORS
+          .map(c => `<option value="${c}" style="background:${COLOR_HEX[c]};color:#111;" ${c === currentColor ? 'selected' : ''}>${COLOR_LABELS[c]}</option>`)
+          .join('');
+
+        const hasActiveAlarm = note.reminder && !note.reminder.fired;
+        const alarmChipHtml = hasActiveAlarm
+          ? `<div class="sticky-alarm-chip" title="點擊修改或清除怪獸提醒"><span>⏰ ${formatReminderShort(note.reminder.at)}</span><span>修改</span></div>`
+          : '';
+
+        const photoStripHtml = note.photos.length > 0
+          ? `<div class="sticky-photo-strip">${note.photos.map((p, idx) => `<img class="sticky-thumb" src="${p.dataUrl}" data-idx="${idx}" title="點擊開燈箱看大圖" />`).join('')}</div>`
+          : '';
 
         el.innerHTML = `
           <div class="sticky-header">
-            <button class="sticky-color-btn" type="button" title="切換顏色">色：${COLOR_LABELS[note.color] || '黃'}</button>
-            <button class="sticky-del-btn" type="button" title="移至資源回收筒">×</button>
+            <select class="sticky-tag-select" title="選擇便利貼標籤">${tagOptionsHtml}</select>
+            <div class="sticky-header-actions">
+              <span class="sticky-date-wrap">
+                <button class="sticky-date-btn" type="button" title="點選插入日期 (MM/DD)">📅</button>
+                <input class="sticky-date-input" type="date" tabindex="-1" aria-hidden="true" />
+              </span>
+              <span class="sticky-date-wrap">
+                <button class="sticky-photo-btn" type="button" title="附加照片（亦可直接 Ctrl+V 貼圖）">📷</button>
+                <input class="sticky-photo-input" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" />
+              </span>
+              <button class="sticky-alarm-btn ${hasActiveAlarm ? 'has-alarm' : ''}" type="button" title="${hasActiveAlarm ? '提醒：' + formatReminderShort(note.reminder.at) : '設定怪獸提醒'}">⏰</button>
+              <select class="sticky-color-select" title="選擇便利貼顏色">${colorOptionsHtml}</select>
+              <button class="sticky-del-btn" type="button" title="移至資源回收筒">×</button>
+            </div>
           </div>
-          <textarea class="sticky-textarea" spellcheck="false">${escapeHtml(note.text)}</textarea>
+          <textarea class="sticky-textarea" spellcheck="false" placeholder="點此輸入內容（支援 Ctrl+V 貼圖）...">${escapeHtml(note.text)}</textarea>
+          ${alarmChipHtml}
+          ${photoStripHtml}
         `;
 
         el.addEventListener('mousedown', () => { el.style.zIndex = ++zIndexCounter; });
-        const colorBtn = el.querySelector('.sticky-color-btn');
-        colorBtn.onclick = e => {
+
+        const openStickyAlarm = e => {
           e.stopPropagation();
-          const idx = STICKY_COLORS.indexOf(note.color || 'yellow');
-          note.color = STICKY_COLORS[(idx + 1) % STICKY_COLORS.length];
-          el.className = `sticky-note ${note.color}`;
-          colorBtn.textContent = `色：${COLOR_LABELS[note.color]}`;
-          saveState();
+          const firstLine = (note.text || '').split('\n').map(s => s.trim()).find(Boolean) || `便利貼【${note.tag || '備忘'}】`;
+          openReminderModal({
+            targetObj: note,
+            sourceLabel: `便利貼【${note.tag || '備忘'}】`,
+            defaultMsg: firstLine.slice(0, 60),
+            onChanged: () => renderStickies()
+          });
         };
+        const alarmBtn = el.querySelector('.sticky-alarm-btn');
+        alarmBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        alarmBtn.addEventListener('click', openStickyAlarm);
+        const alarmChip = el.querySelector('.sticky-alarm-chip');
+        if (alarmChip) {
+          alarmChip.addEventListener('pointerdown', e => e.stopPropagation());
+          alarmChip.addEventListener('click', openStickyAlarm);
+        }
+
+        const ta = el.querySelector('.sticky-textarea');
+        const dateBtn = el.querySelector('.sticky-date-btn');
+        const dateInput = el.querySelector('.sticky-date-input');
+        dateBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        dateBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (typeof dateInput.showPicker === 'function') {
+            try { dateInput.showPicker(); } catch (_) { dateInput.focus(); dateInput.click(); }
+          } else {
+            dateInput.focus();
+            dateInput.click();
+          }
+        });
+        dateInput.addEventListener('change', () => {
+          if (!dateInput.value) return;
+          const parts = dateInput.value.split('-');
+          const stamp = `${parts[1]}/${parts[2]} `;
+          const cur = ta.value;
+          ta.value = !cur ? stamp : (cur.endsWith('\n') ? cur + stamp : cur + '\n' + stamp);
+          note.text = ta.value;
+          saveState();
+          dateInput.value = '';
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+          ta.scrollTop = ta.scrollHeight;
+        });
+
+        const photoBtn = el.querySelector('.sticky-photo-btn');
+        const photoInput = el.querySelector('.sticky-photo-input');
+        const appendStickyPhotos = async fileList => {
+          let added = 0;
+          for (const f of Array.from(fileList || [])) {
+            try {
+              const compressed = await compressImageFile(f);
+              note.photos.push(compressed);
+              added++;
+            } catch (_) {}
+          }
+          if (added > 0) {
+            if (!saveState()) {
+              note.photos.splice(note.photos.length - added, added);
+            } else {
+              renderStickies();
+              showToast(`便利貼已附加 ${added} 張照片`);
+            }
+          }
+        };
+        photoBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        photoBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          photoInput.click();
+        });
+        photoInput.addEventListener('change', () => {
+          appendStickyPhotos(photoInput.files);
+          photoInput.value = '';
+        });
+        ta.addEventListener('paste', e => {
+          const imgs = Array.from(e.clipboardData?.items || []).filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+          if (imgs.length) {
+            e.preventDefault();
+            appendStickyPhotos(imgs);
+          }
+        });
+        el.querySelectorAll('.sticky-thumb').forEach(thumb => {
+          thumb.addEventListener('pointerdown', e => e.stopPropagation());
+          thumb.addEventListener('click', e => {
+            e.stopPropagation();
+            openPhotoLightbox({
+              photos: note.photos,
+              index: Number(thumb.dataset.idx),
+              title: `【${note.tag || '便利貼'}】照片`,
+              onDelete: () => { saveState(); renderStickies(); }
+            });
+          });
+        });
+
+        const tagSelect = el.querySelector('.sticky-tag-select');
+        tagSelect.addEventListener('pointerdown', e => e.stopPropagation());
+        tagSelect.addEventListener('mousedown', e => e.stopPropagation());
+        tagSelect.addEventListener('change', () => {
+          if (tagSelect.value === '__add__') {
+            const custom = prompt('請輸入新標籤名稱（建議 4 個字，例如：人事調度）：', '');
+            const trimmed = (custom || '').trim().slice(0, 6);
+            if (trimmed) {
+              if (!state.stickyTags.includes(trimmed)) state.stickyTags.push(trimmed);
+              note.tag = trimmed;
+              saveState();
+              renderStickies();
+              showToast(`已新增標籤「${trimmed}」`);
+            } else {
+              tagSelect.value = note.tag || '臨時交辦';
+            }
+            return;
+          }
+          note.tag = tagSelect.value;
+          saveState();
+        });
+
+        const colorSelect = el.querySelector('.sticky-color-select');
+        colorSelect.addEventListener('pointerdown', e => e.stopPropagation());
+        colorSelect.addEventListener('mousedown', e => e.stopPropagation());
+        colorSelect.addEventListener('change', () => {
+          note.color = colorSelect.value;
+          el.className = `sticky-note ${note.color}`;
+          saveState();
+        });
         el.querySelector('.sticky-del-btn').onclick = e => {
           e.stopPropagation();
           state.recycleBin.unshift(note);
@@ -1829,7 +3938,6 @@
           renderStickies();
           showToast('便利貼已移至資源回收筒');
         };
-        const ta = el.querySelector('.sticky-textarea');
         ta.addEventListener('input', () => { note.text = ta.value; saveState(); });
         ta.addEventListener('blur', () => { note.text = ta.value; saveState(); });
 
@@ -1838,16 +3946,30 @@
           note.y = parseInt(target.style.top, 10) || 0;
           saveState();
         });
+        makeResizable(el, {
+          minW: 238,
+          minH: 95,
+          showCornerGrip: true,
+          onStart: () => { el.style.zIndex = ++zIndexCounter; },
+          onDone: target => {
+            note.x = parseInt(target.style.left, 10) || 0;
+            note.y = parseInt(target.style.top, 10) || 0;
+            note.w = target.offsetWidth;
+            note.h = target.offsetHeight;
+            saveState();
+          }
+        });
 
         layer.appendChild(el);
       });
     }
 
-    function addSticky(color = 'yellow', text = '新便利貼：\n點擊這裡直接編輯內容') {
+    function addSticky(color = 'yellow', text = '點擊這裡直接編輯內容', tag = '臨時交辦') {
       const desktopW = document.getElementById('desktop').clientWidth || window.innerWidth;
       state.stickies.push({
         id: 'st-' + Date.now(),
         color,
+        tag,
         text,
         x: Math.max(180, desktopW - 310 + Math.floor(Math.random() * 60)),
         y: 80 + Math.floor(Math.random() * 80)
@@ -1859,14 +3981,460 @@
     /* ==========================================================================
        對話框 (Modal) / 開始選單 / JSON 備份還原 / 時鐘
        ========================================================================== */
+    let activeModalCleanup = null;
     function openModal(title, htmlContent, onMount) {
+      if (activeModalCleanup) { try { activeModalCleanup(); } catch (_) {} activeModalCleanup = null; }
+      document.getElementById('modal-box').classList.remove('ocr-modal-wide');
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-content').innerHTML = htmlContent;
       document.getElementById('modal-overlay').classList.add('open');
       if (onMount) onMount();
     }
-    function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+    function closeModal() {
+      if (activeModalCleanup) { try { activeModalCleanup(); } catch (_) {} activeModalCleanup = null; }
+      document.getElementById('modal-box').classList.remove('ocr-modal-wide');
+      document.getElementById('modal-overlay').classList.remove('open');
+    }
     document.getElementById('modal-close-x').onclick = closeModal;
+
+    /* ==========================================================================
+       🔍 圖片拖拉抓字選行器（雙引擎：免費 Tesseract.js ＋ Gemini AI 超準讀表）
+       ========================================================================== */
+    let tesseractLoadPromise = null;
+    function ensureTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract 載入失敗'));
+        script.onerror = () => reject(new Error('無法連線載入免費 OCR 引擎，請確認網路連線'));
+        document.head.appendChild(script);
+      });
+      return tesseractLoadPromise;
+    }
+
+    async function discoverGeminiModels(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const valid = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(n => n.startsWith('gemini-') && !n.includes('embedding') && !n.includes('tts') && !n.includes('image-generation'));
+        // 優先排 flash / latest 模型，速度最快且免費額度最高
+        valid.sort((a, b) => {
+          const score = s => (s.includes('flash') ? 10 : 0) + (s.includes('2.5') || s.includes('3') ? 5 : 0) + (s.includes('latest') ? 3 : 0) - (s.includes('exp') ? 2 : 0);
+          return score(b) - score(a);
+        });
+        return valid;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function runGeminiOCR(dataUrl, apiKey) {
+      const base64 = dataUrl.split(',')[1];
+      const mimeType = (dataUrl.match(/^data:([^;]+);/) || [])[1] || 'image/jpeg';
+      const promptText = [
+        '你是一個精準的表格與文件文字擷取助手。請將圖片中所有文字完整擷取出來。',
+        '規則：',
+        '1. 如果圖片是表格，請把每一列資料整理成「單獨一行」，欄位之間用「 | 」分隔（跳過純框線或空白欄）。',
+        '2. 務必精準辨識繁體中文、日期、車型、人名與 17 碼車身號碼（VIN，特別留意 0/O 與 1/I）。',
+        '3. 只輸出純文字，每一列換行，不要加任何前言、結語、編號或 Markdown 符號。'
+      ].join('\n');
+
+      const preferred = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+      const discovered = await discoverGeminiModels(apiKey);
+      const models = Array.from(new Set([...discovered, ...preferred]));
+
+      let lastErr = null;
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: mimeType, data: base64 } }
+              ]
+            }]
+          })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const out = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+          return out.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        }
+        const errBody = await res.text().catch(() => '');
+        lastErr = new Error(`Gemini API 錯誤 (${res.status} / ${model}): ${errBody.slice(0, 140)}`);
+        if (res.status === 400 || res.status === 403) break;
+      }
+      throw lastErr || new Error('Gemini 辨識失敗');
+    }
+
+    async function runTesseractOCR(dataUrl, onProgress) {
+      if (onProgress) onProgress('正在載入免費 OCR 引擎（首次約需數秒）...');
+      const T = await ensureTesseract();
+      const res = await T.recognize(dataUrl, 'chi_tra+eng', {
+        logger: m => {
+          if (onProgress && m.status) {
+            const pct = typeof m.progress === 'number' ? ` ${Math.round(m.progress * 100)}%` : '';
+            onProgress(`免費 OCR 辨識中：${m.status}${pct}`);
+          }
+        }
+      });
+      return String(res?.data?.text || '')
+        .split(/\r?\n/)
+        .map(s => s.replace(/\s{2,}/g, ' | ').trim())
+        .filter(Boolean);
+    }
+
+    function openOcrModal({ initialFile = null, targetStickyId = null } = {}) {
+      const hasKey = !!(state.geminiApiKey && state.geminiApiKey.trim());
+      const defaultEngine = hasKey ? 'gemini' : 'tesseract';
+      const tags = Array.isArray(state.stickyTags) && state.stickyTags.length ? state.stickyTags : DEFAULT_STICKY_TAGS;
+      const drawerEntries = Object.entries(state.drawers || {});
+
+      openModal('🔍 圖片抓字選行器（拖拉 / 貼圖 → 勾選行數送出）', `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="win-btn primary" id="ocr-pick-btn" type="button">📂 選擇圖片</button>
+            <input type="file" id="ocr-file-input" accept="image/*" style="display:none;" />
+            <select id="ocr-engine" class="win-select" style="width:auto;">
+              <option value="gemini" ${defaultEngine==='gemini'?'selected':''}>⚡ Gemini AI（表格超精準）</option>
+              <option value="tesseract" ${defaultEngine==='tesseract'?'selected':''}>🆓 免費 OCR（免 Key）</option>
+            </select>
+            <button class="win-btn" id="ocr-rerun" type="button" style="min-width:auto;padding:3px 8px;">🔄 重新辨識</button>
+          </div>
+          <button class="win-btn" id="ocr-key-toggle" type="button" style="min-width:auto;padding:3px 8px;">🔑 ${hasKey ? 'Gemini Key 已設定' : '設定 Gemini Key'}</button>
+        </div>
+
+        <div id="ocr-key-panel" class="bevel-in" style="display:none;padding:8px;background:#fffde7;margin-bottom:8px;font-size:11.5px;">
+          <div style="margin-bottom:4px;font-weight:bold;color:#333;">Google Gemini API Key（AIza... 開頭，給 LINE 機器人用的 Gemini Key 也可共用）：</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="password" id="ocr-key-input" class="win-input" value="${escapeHtml(state.geminiApiKey || '')}" placeholder="貼上 AIza... 開頭的 Gemini API Key" />
+            <button class="win-btn primary" id="ocr-key-save" type="button" style="min-width:auto;padding:3px 10px;">儲存 Key</button>
+            <button class="win-btn" id="ocr-key-clear" type="button" style="min-width:auto;padding:3px 8px;color:#b00;">清除</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;background:#e8e8e8;padding:6px 8px;border:1px inset #999;">
+          <img id="ocr-preview" src="" alt="" style="width:72px;height:52px;object-fit:cover;border:1px solid #555;background:#fff;display:none;cursor:zoom-in;" title="點擊開燈箱看大圖" />
+          <div id="ocr-status" style="font-size:12px;color:#222;flex:1;">請點「📂 選擇圖片」、直接把圖片拖進桌面，或在此按 <b>Ctrl+V</b> 貼上截圖。</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+          <input type="text" id="ocr-filter" class="win-input" style="flex:1;min-width:130px;" placeholder="關鍵字快篩（例如輸入：民善）" />
+          <button class="win-btn" id="ocr-check-match" type="button" style="min-width:auto;padding:2px 8px;">勾選符合</button>
+          <button class="win-btn" id="ocr-check-all" type="button" style="min-width:auto;padding:2px 8px;">全選</button>
+          <button class="win-btn" id="ocr-check-none" type="button" style="min-width:auto;padding:2px 8px;">全不選</button>
+          <button class="win-btn" id="ocr-check-inv" type="button" style="min-width:auto;padding:2px 8px;">反選</button>
+        </div>
+
+        <div id="ocr-lines" class="ocr-lines-box bevel-in">
+          <div style="padding:20px;text-align:center;color:#666;font-size:12px;">尚未辨識圖片</div>
+        </div>
+
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid #999;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <label style="font-size:12px;font-weight:bold;">送出到：</label>
+            <select id="ocr-dest-type" class="win-select" style="width:auto;">
+              <option value="new-sticky" ${!targetStickyId?'selected':''}>📝 建立新便利貼</option>
+              <option value="append-sticky" ${targetStickyId?'selected':''}>📌 附加到現有便利貼</option>
+              <option value="drawer-file">📁 存成抽屜新文件</option>
+            </select>
+            <select id="ocr-new-tag" class="win-select" style="width:auto;">
+              ${tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
+            </select>
+            <select id="ocr-new-color" class="win-select" style="width:auto;">
+              ${STICKY_COLORS.map(c => `<option value="${c}" style="background:${COLOR_HEX[c]};">${COLOR_LABELS[c]}</option>`).join('')}
+            </select>
+            <select id="ocr-target-sticky" class="win-select" style="width:auto;max-width:220px;display:none;">
+              ${state.stickies.map(s => `<option value="${s.id}" ${s.id===targetStickyId?'selected':''}>【${escapeHtml(s.tag||'備忘')}】${escapeHtml((s.text||'空便利貼').split('\n')[0].slice(0,14))}</option>`).join('')}
+            </select>
+            <select id="ocr-target-drawer" class="win-select" style="width:auto;max-width:220px;display:none;">
+              ${drawerEntries.map(([k, d]) => `<option value="${k}">${escapeHtml(d.title)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="ocr-attach-img" checked /> 順便把這張原圖附加進去
+            </label>
+            <div style="display:flex;gap:6px;">
+              <button class="win-btn primary" id="ocr-apply" type="button">✅ 加入已勾選 (0 行)</button>
+              <button class="win-btn" id="ocr-close" type="button">關閉</button>
+            </div>
+          </div>
+        </div>
+      `, () => {
+        document.getElementById('modal-box').classList.add('ocr-modal-wide');
+
+        const statusEl = document.getElementById('ocr-status');
+        const previewEl = document.getElementById('ocr-preview');
+        const linesEl = document.getElementById('ocr-lines');
+        const engineSel = document.getElementById('ocr-engine');
+        const applyBtn = document.getElementById('ocr-apply');
+        const filterInput = document.getElementById('ocr-filter');
+
+        let currentCompressedPhoto = null;
+        let currentRawDataUrl = null;
+        let extractedRows = [];
+
+        const destTypeSel = document.getElementById('ocr-dest-type');
+        const newTagSel = document.getElementById('ocr-new-tag');
+        const newColorSel = document.getElementById('ocr-new-color');
+        const targetStickySel = document.getElementById('ocr-target-sticky');
+        const targetDrawerSel = document.getElementById('ocr-target-drawer');
+
+        const syncDestUI = () => {
+          const t = destTypeSel.value;
+          newTagSel.style.display = t === 'new-sticky' ? '' : 'none';
+          newColorSel.style.display = t === 'new-sticky' ? '' : 'none';
+          targetStickySel.style.display = t === 'append-sticky' ? '' : 'none';
+          targetDrawerSel.style.display = t === 'drawer-file' ? '' : 'none';
+        };
+        destTypeSel.onchange = syncDestUI;
+        syncDestUI();
+
+        const updateCountBtn = () => {
+          const cnt = extractedRows.filter(r => r.checked && r.text.trim()).length;
+          applyBtn.textContent = `✅ 加入已勾選 (${cnt} 行)`;
+        };
+
+        const renderRows = () => {
+          if (extractedRows.length === 0) {
+            linesEl.innerHTML = '<div style="padding:18px;text-align:center;color:#666;font-size:12px;">沒有擷取到文字，可切換引擎或重新選擇較清晰的圖片。</div>';
+            updateCountBtn();
+            return;
+          }
+          linesEl.innerHTML = '';
+          extractedRows.forEach((row, idx) => {
+            const div = document.createElement('div');
+            div.className = 'ocr-line-row' + (row.checked ? ' checked' : '');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = row.checked;
+            cb.onchange = () => {
+              row.checked = cb.checked;
+              div.classList.toggle('checked', row.checked);
+              updateCountBtn();
+            };
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.value = row.text;
+            inp.oninput = () => { row.text = inp.value; updateCountBtn(); };
+            div.appendChild(cb);
+            div.appendChild(inp);
+            linesEl.appendChild(div);
+          });
+          updateCountBtn();
+        };
+
+        const processCurrentImage = async () => {
+          if (!currentRawDataUrl) { showToast('請先選擇或貼上一張圖片'); return; }
+          let mode = engineSel.value;
+          const apiKey = (state.geminiApiKey || '').trim();
+          if (mode === 'gemini' && !apiKey) {
+            statusEl.innerHTML = '⚠️ 尚未設定 Gemini API Key，自動改用 <b>免費 OCR</b> 辨識中...';
+            mode = 'tesseract';
+          }
+          linesEl.innerHTML = '<div style="padding:20px;text-align:center;color:#000080;font-size:12px;">⏳ 正在辨識圖片文字，請稍候...</div>';
+          try {
+            let lines = [];
+            if (mode === 'gemini') {
+              statusEl.textContent = '⚡ Gemini AI 正在精準解析表格與文字...';
+              lines = await runGeminiOCR(currentRawDataUrl, apiKey);
+              statusEl.innerHTML = `✅ <b>Gemini AI 辨識完成</b>！共擷取 <b>${lines.length}</b> 行，請勾選需要的項目（可直接點字微調）。`;
+            } else {
+              lines = await runTesseractOCR(currentRawDataUrl, msg => { statusEl.textContent = msg; });
+              statusEl.innerHTML = `✅ <b>免費 OCR 辨識完成</b>！共擷取 <b>${lines.length}</b> 行（若表格細節有錯字可直接修改，或填入 Gemini Key 獲得 99% 精準讀表）。`;
+            }
+            extractedRows = lines.map(t => ({ text: t, checked: false }));
+            renderRows();
+          } catch (err) {
+            console.error('OCR 錯誤:', err);
+            statusEl.innerHTML = `<span style="color:#b00;">❌ 辨識失敗：${escapeHtml(err.message || String(err))}</span>`;
+            linesEl.innerHTML = '<div style="padding:18px;text-align:center;color:#b00;font-size:12px;">辨識失敗，請檢查 API Key 或改切換成另一組引擎重試。</div>';
+          }
+        };
+
+        const loadImageFile = async file => {
+          if (!file || !file.type.startsWith('image/')) { showToast('請提供圖片檔案'); return; }
+          try {
+            // 100% 保留原始最高畫質，同時供 OCR 辨識與附件原圖儲存
+            const origPhoto = await compressImageFile(file);
+            currentRawDataUrl = origPhoto.dataUrl;
+            currentCompressedPhoto = origPhoto;
+            previewEl.src = origPhoto.dataUrl;
+            previewEl.style.display = 'block';
+            previewEl.onclick = () => openPhotoLightbox({
+              photos: [origPhoto],
+              index: 0,
+              title: 'OCR 原圖檢視（原始最高畫質）'
+            });
+            await processCurrentImage();
+          } catch (err) {
+            showToast('讀取圖片失敗');
+          }
+        };
+
+        document.getElementById('ocr-pick-btn').onclick = () => document.getElementById('ocr-file-input').click();
+        document.getElementById('ocr-file-input').onchange = e => {
+          const f = e.target.files[0];
+          e.target.value = '';
+          if (f) loadImageFile(f);
+        };
+        document.getElementById('ocr-rerun').onclick = processCurrentImage;
+
+        const keyPanel = document.getElementById('ocr-key-panel');
+        document.getElementById('ocr-key-toggle').onclick = () => {
+          keyPanel.style.display = keyPanel.style.display === 'none' ? 'block' : 'none';
+        };
+        document.getElementById('ocr-key-save').onclick = () => {
+          const val = document.getElementById('ocr-key-input').value.trim();
+          state.geminiApiKey = val;
+          saveState();
+          document.getElementById('ocr-key-toggle').textContent = val ? '🔑 Gemini Key 已設定' : '🔑 設定 Gemini Key';
+          if (val) engineSel.value = 'gemini';
+          keyPanel.style.display = 'none';
+          showToast(val ? '已儲存 Gemini API Key！' : '已清空 Key');
+        };
+        document.getElementById('ocr-key-clear').onclick = () => {
+          document.getElementById('ocr-key-input').value = '';
+          state.geminiApiKey = '';
+          saveState();
+          document.getElementById('ocr-key-toggle').textContent = '🔑 設定 Gemini Key';
+          engineSel.value = 'tesseract';
+          showToast('已清除 Gemini API Key');
+        };
+
+        document.getElementById('ocr-check-match').onclick = () => {
+          const kw = filterInput.value.trim().toLowerCase();
+          if (!kw) { showToast('請先輸入關鍵字（例如：民善）'); return; }
+          let hit = 0;
+          extractedRows.forEach(r => {
+            const matched = r.text.toLowerCase().includes(kw);
+            r.checked = matched;
+            if (matched) hit++;
+          });
+          renderRows();
+          showToast(`已勾選包含「${filterInput.value.trim()}」的 ${hit} 行`);
+        };
+        filterInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); document.getElementById('ocr-check-match').click(); }
+        });
+        document.getElementById('ocr-check-all').onclick = () => { extractedRows.forEach(r => r.checked = true); renderRows(); };
+        document.getElementById('ocr-check-none').onclick = () => { extractedRows.forEach(r => r.checked = false); renderRows(); };
+        document.getElementById('ocr-check-inv').onclick = () => { extractedRows.forEach(r => r.checked = !r.checked); renderRows(); };
+
+        document.getElementById('ocr-close').onclick = closeModal;
+        applyBtn.onclick = () => {
+          const picked = extractedRows.filter(r => r.checked && r.text.trim()).map(r => r.text.trim());
+          if (picked.length === 0) { showToast('請至少勾選 1 行要加入的內容'); return; }
+          const joined = picked.join('\n');
+          const attachImg = document.getElementById('ocr-attach-img').checked && currentCompressedPhoto;
+          const dest = destTypeSel.value;
+
+          if (dest === 'new-sticky') {
+            const desktopW = document.getElementById('desktop').clientWidth || window.innerWidth;
+            state.stickies.push({
+              id: 'st-' + Date.now(),
+              color: newColorSel.value || 'yellow',
+              tag: newTagSel.value || '臨時交辦',
+              text: joined,
+              photos: attachImg ? [clone(currentCompressedPhoto)] : [],
+              w: 320,
+              h: Math.min(340, Math.max(150, 90 + picked.length * 24)),
+              x: Math.max(160, Math.floor(desktopW / 2 - 160)),
+              y: 90
+            });
+            saveState();
+            renderStickies();
+            closeModal();
+            showToast(`已建立新便利貼（共 ${picked.length} 行）`);
+          } else if (dest === 'append-sticky') {
+            const target = state.stickies.find(s => s.id === targetStickySel.value);
+            if (!target) { showToast('找不到目標便利貼'); return; }
+            target.text = target.text ? (target.text.replace(/\s+$/, '') + '\n' + joined) : joined;
+            if (attachImg) {
+              if (!Array.isArray(target.photos)) target.photos = [];
+              target.photos.push(clone(currentCompressedPhoto));
+            }
+            saveState();
+            renderStickies();
+            closeModal();
+            showToast(`已附加 ${picked.length} 行至便利貼`);
+          } else if (dest === 'drawer-file') {
+            const dKey = targetDrawerSel.value;
+            const drawer = state.drawers[dKey];
+            if (!drawer) { showToast('找不到目標抽屜'); return; }
+            const today = new Date().toISOString().slice(0, 10);
+            const titleHint = picked[0].slice(0, 18).replace(/[\\/:*?"<>|]/g, '');
+            drawer.files.push({
+              id: 'f-' + Date.now(),
+              name: `${today.slice(5)} ${titleHint || '圖片擷取紀錄'}.txt`,
+              type: 'txt',
+              status: '待追蹤',
+              date: today,
+              note: joined,
+              photos: attachImg ? [clone(currentCompressedPhoto)] : []
+            });
+            saveState();
+            const prev = captureWindowLayout();
+            if (openWindows['drawer-' + dKey]) restoreWindowLayout(prev);
+            else openDrawerWindow(dKey);
+            closeModal();
+            showToast(`已存入「${drawer.title}」（共 ${picked.length} 行）`);
+          }
+        };
+
+        const onModalPaste = e => {
+          if (e.target && (e.target.tagName === 'INPUT' && e.target.type === 'text' || e.target.type === 'password')) return;
+          const imgFile = Array.from(e.clipboardData?.items || []).find(i => i.type.startsWith('image/'))?.getAsFile();
+          if (imgFile) {
+            e.preventDefault();
+            loadImageFile(imgFile);
+          }
+        };
+        window.addEventListener('paste', onModalPaste);
+        activeModalCleanup = () => window.removeEventListener('paste', onModalPaste);
+
+        if (initialFile) loadImageFile(initialFile);
+      });
+    }
+
+    // 全桌面拖拉圖片立即啟動「圖片抓字選行器」
+    let dragCounter = 0;
+    const dropOverlay = document.getElementById('drop-ocr-overlay');
+    window.addEventListener('dragenter', e => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+        dragCounter++;
+        dropOverlay.classList.add('open');
+      }
+    });
+    window.addEventListener('dragover', e => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('dragleave', () => {
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) dropOverlay.classList.remove('open');
+    });
+    window.addEventListener('drop', e => {
+      dragCounter = 0;
+      dropOverlay.classList.remove('open');
+      const files = Array.from(e.dataTransfer?.files || []);
+      const imgFile = files.find(f => f.type && f.type.startsWith('image/'));
+      if (!imgFile) return;
+      e.preventDefault();
+      const stickyEl = e.target.closest ? e.target.closest('.sticky-note') : null;
+      const targetStickyId = stickyEl ? stickyEl.dataset.stickyId : null;
+      openOcrModal({ initialFile: imgFile, targetStickyId });
+    });
 
     const startBtn = document.getElementById('start-btn');
     const startMenu = document.getElementById('start-menu');
@@ -1880,16 +4448,19 @@
       startBtn.classList.toggle('active');
       closeContextMenu();
     });
-    document.getElementById('quick-sticky-btn').onclick = () => addSticky('yellow', '臨時交辦：\n');
+    document.getElementById('quick-ocr-btn').onclick = () => openOcrModal();
+    document.getElementById('quick-sticky-btn').onclick = () => addSticky('yellow', '', '臨時交辦');
 
     startMenu.addEventListener('click', e => {
       const item = e.target.closest('.start-item');
       if (!item) return;
       const act = item.dataset.action;
       if (act === 'open-schedule') openScheduleWindow();
+      if (act === 'open-cal2027') openCalendar2027Window();
       if (act === 'open-drawer') openDrawerWindow(item.dataset.drawer);
       if (act === 'new-drawer') openNewDrawerModal();
-      if (act === 'new-sticky') addSticky('yellow', '臨時交辦：\n');
+      if (act === 'new-sticky') addSticky('yellow', '', '臨時交辦');
+      if (act === 'open-ocr') openOcrModal();
       if (act === 'open-memo') openMemoWindow();
       if (act === 'open-recycle') openRecycleWindow();
       if (act === 'export-json') exportJSON();
@@ -1911,24 +4482,60 @@
 
     document.getElementById('json-import-input').addEventListener('change', e => {
       const file = e.target.files[0];
+      e.target.value = '';
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          state = Object.assign(clone(DEFAULT_STATE), parsed);
-          saveState();
+          const text = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('根結構非物件');
+          }
+          const prevLayout = captureWindowLayout();
+          state = normalizeState(parsed);
+
+          renderDesktopIcons();
+          renderStickies();
+
+          // 保持或還原視窗狀態（備份檔有紀錄就還原備份的視窗配置，否則保留目前開啟中的抽屜／視窗）
+          if (Array.isArray(parsed.windowLayout)) {
+            restoreWindowLayout(parsed.windowLayout);
+          } else if (prevLayout.length > 0) {
+            restoreWindowLayout(prevLayout);
+            state.windowLayout = captureWindowLayout();
+          } else {
+            restoreWindowLayout([
+              { id: 'drawer-fire', left: 120, top: 32, width: 500, height: 290 },
+              { id: 'schedule', left: 260, top: 80, width: 560, height: 420 }
+            ]);
+            state.windowLayout = captureWindowLayout();
+          }
+
+          const savedOk = await saveStateAsync();
+
+          const drawerCount = Object.keys(state.drawers).length;
+          const stickyCount = state.stickies.length;
+          const photoTotal = state.stickies.reduce((s, n) => s + (Array.isArray(n.photos) ? n.photos.length : 0), 0)
+            + Object.values(state.drawers).reduce((s, d) => s + (d.files || []).reduce((fs, f) => fs + (Array.isArray(f.photos) ? f.photos.length : 0), 0), 0);
+          const statusHtml = savedOk
+            ? `<p style="font-size:11px;color:#137333;margin:0 0 10px;">✅ 已永久存入本機大容量資料庫（IndexedDB），重新整理也不會遺失。</p>`
+            : `<p style="font-size:11px;color:#b00;margin:0 0 10px;">⚠️ 提醒：畫面資料已還原，但目前瀏覽器環境禁止寫入本機資料庫。</p>`;
+
           openModal('匯入備份成功', `
-            <p style="font-size:12px;margin:6px 0 14px;">已成功讀取並還原 <b>${escapeHtml(file.name)}</b>，即將重新載入桌面。</p>
+            <p style="font-size:12px;margin:6px 0 10px;">已成功還原 <b>${escapeHtml(file.name)}</b>！</p>
+            <p style="font-size:12px;margin:0 0 10px;color:#333;">抽屜資料夾：<b>${drawerCount}</b> 個｜便利貼：<b>${stickyCount}</b> 張｜附件照片：<b>${photoTotal}</b> 張</p>
+            ${statusHtml}
             <div style="display:flex;justify-content:flex-end;">
               <button class="win-btn primary" id="imp-ok" type="button">確定</button>
             </div>
-          `, () => { document.getElementById('imp-ok').onclick = () => location.reload(); });
+          `, () => { document.getElementById('imp-ok').onclick = closeModal; });
         } catch (err) {
+          console.error('匯入 JSON 失敗:', err);
           showToast('JSON 格式錯誤，無法匯入');
         }
       };
-      reader.readAsText(file);
+      reader.readAsText(file, 'utf-8');
     });
 
     function resetToDefault() {
@@ -1940,8 +4547,9 @@
         </div>
       `, () => {
         document.getElementById('rst-no').onclick = closeModal;
-        document.getElementById('rst-yes').onclick = () => {
-          localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('rst-yes').onclick = async () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          try { await idbDelete(STORAGE_KEY); } catch (_) {}
           location.reload();
         };
       });
@@ -1956,17 +4564,26 @@
       document.getElementById('systray-clock').textContent = `${period} ${String(h).padStart(2, '0')}:${m}`;
     }
 
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
+      await hydrateStateFromIDB();
       renderDesktopIcons();
       renderStickies();
+      renderMonsterCornerDock();
       updateClock();
       updateSavedTimestamp();
       setInterval(updateClock, 15000);
+      setInterval(checkDueReminders, 3000);
+      setTimeout(checkDueReminders, 1500);
 
-      // 預設開啟「【抽屜】消防安檢類」與「【月份排程】」
-      openDrawerWindow('fire');
-      openScheduleWindow();
-      focusWindow('schedule');
+      // 若先前已記憶視窗配置則完整還原，否則預設開啟「【抽屜】消防安檢類」與「【月份排程】」
+      if (Array.isArray(state.windowLayout)) {
+        restoreWindowLayout(state.windowLayout);
+      } else {
+        openDrawerWindow('fire');
+        openScheduleWindow();
+        focusWindow('schedule');
+        syncWindowLayout();
+      }
     });
   </script>
 </body>
