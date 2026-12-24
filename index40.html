@@ -2003,9 +2003,21 @@
       🌍英PDF
     </button>
 
-    <button id="exportExcelBtn" class="excel-export-btn edit-only" onclick="exportPdiWarrantyExcel()" title="一鍵輸出新車 PDI 漆面事先授權 Excel (.xlsm)，自動帶入車籍、三段敘述、依部位分排照片與獨立報價單分頁">
-      📊Excel
-    </button>
+    <div class="dropdown-wrap edit-only">
+      <button id="exportExcelBtn" class="excel-export-btn" onclick="toggleExcelExportMenu(event)" title="點擊選擇輸出格式：標準 Excel (.xlsx) 或 燈箱巨集版 (.xlsm)">
+        📊Excel
+      </button>
+      <div class="dropdown-menu" id="excelExportMenu" style="min-width:255px;">
+        <button class="dropdown-item" style="flex-direction:column; align-items:flex-start; gap:2px;" onclick="closeExcelExportMenu(); exportPdiWarrantyExcel('xlsx');">
+          <span style="font-weight:700; color:#86EFAC;">📗 標準 Excel (.xlsx)</span>
+          <span style="font-size:11px; color:#94A3B8; font-weight:400;">公司系統匯入／原廠上傳通用・高畫質照片</span>
+        </button>
+        <button class="dropdown-item" style="flex-direction:column; align-items:flex-start; gap:2px;" onclick="closeExcelExportMenu(); exportPdiWarrantyExcel('xlsm');">
+          <span style="font-weight:700; color:#FDE68A;">📊 燈箱巨集版 (.xlsm)</span>
+          <span style="font-size:11px; color:#94A3B8; font-weight:400;">保留點照片自動彈出放大燈箱效果</span>
+        </button>
+      </div>
+    </div>
 
     <button class="primary edit-only" onclick="exportStandaloneHTML(false)" title="打包成中文唯讀 HTML 檔案">
       🚀中文
@@ -4675,6 +4687,7 @@
   window.addEventListener('click', (e) => {
     if (!e.target.closest('.dropdown-wrap')) {
       closeMoreMenu();
+      closeExcelExportMenu();
     }
     if (!isDocsTabActive() && !e.target.closest('.defect-card') && !e.target.closest('.modal-backdrop') && !e.target.closest('header')) {
       selectDefectCard(null);
@@ -4687,6 +4700,7 @@
       closeLightboxAndSync();
       closeModal('manualModal');
       closeMoreMenu();
+      closeExcelExportMenu();
       if (!isDocsTabActive()) selectDefectCard(null);
     }
   });
@@ -4759,6 +4773,7 @@
 
   function toggleMoreMenu(e) {
     e.stopPropagation();
+    closeExcelExportMenu();
     const menu = document.getElementById('moreMenu');
     if (!menu) return;
     const willOpen = !menu.classList.contains('open');
@@ -4778,6 +4793,31 @@
 
   function closeMoreMenu() {
     const m = document.getElementById('moreMenu');
+    if (m) m.classList.remove('open');
+  }
+
+  function toggleExcelExportMenu(e) {
+    e.stopPropagation();
+    closeMoreMenu();
+    const menu = document.getElementById('excelExportMenu');
+    if (!menu) return;
+    const willOpen = !menu.classList.contains('open');
+    menu.classList.toggle('open', willOpen);
+    if (willOpen) {
+      const btn = e.currentTarget || e.target.closest('button');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        const menuW = Math.max(255, menu.offsetWidth || 255);
+        const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+        menu.style.left = `${Math.round(left)}px`;
+        menu.style.right = 'auto';
+        menu.style.top = `${Math.round(rect.bottom + 5)}px`;
+      }
+    }
+  }
+
+  function closeExcelExportMenu() {
+    const m = document.getElementById('excelExportMenu');
     if (m) m.classList.remove('open');
   }
 
@@ -7439,13 +7479,14 @@
     return { sheet7Xml, sheet7RelsXml, drawing6Xml, drawing6RelsXml };
   }
 
-  async function exportPdiWarrantyExcel() {
+  async function exportPdiWarrantyExcel(format = 'xlsx') {
+    const isStandardXlsx = String(format || 'xlsx').toLowerCase() === 'xlsx';
     const btn = document.getElementById('exportExcelBtn');
     const origText = btn ? btn.textContent : '';
     try {
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ 正在產生 Excel...';
+        btn.textContent = isStandardXlsx ? '⏳ 產生 .xlsx...' : '⏳ 產生 .xlsm...';
       }
 
       const customB64 = customXlsmMemoryB64 || localStorage.getItem(CUSTOM_XLSM_STORAGE_KEY);
@@ -7641,24 +7682,56 @@
           );
         }
       }
+      // 7. 若選擇「標準 Excel (.xlsx)」，完整剝離 VBA 巨集並改為標準 OOXML spreadsheetml.sheet 結構
+      if (isStandardXlsx) {
+        entries.delete('xl/vbaProject.bin');
+        entries.delete('xl/vbaData.xml');
+        entries.delete('xl/_rels/vbaProject.bin.rels');
+
+        if (ctXml) {
+          ctXml = ctXml
+            .replace(/application\/vnd\.ms-excel\.sheet\.macroEnabled\.main\+xml/g, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml')
+            .replace(/<Override[^>]*PartName="\/xl\/vbaProject\.bin"[^>]*\/>/g, '')
+            .replace(/<Override[^>]*PartName="\/xl\/vbaData\.xml"[^>]*\/>/g, '');
+        }
+
+        let wbRelsXml = await readZipEntryText(entries, 'xl/_rels/workbook.xml.rels');
+        if (wbRelsXml) {
+          wbRelsXml = wbRelsXml.replace(/<Relationship[^>]*vbaProject[^>]*\/>/gi, '');
+          setZipEntryText(entries, 'xl/_rels/workbook.xml.rels', wbRelsXml);
+        }
+
+        let cleanWbXml = await readZipEntryText(entries, 'xl/workbook.xml');
+        if (cleanWbXml) {
+          cleanWbXml = cleanWbXml.replace(/(<workbookPr\b[^>]*?)\s+codeName="[^"]*"/g, '$1');
+          setZipEntryText(entries, 'xl/workbook.xml', cleanWbXml);
+        }
+      }
+
       if (ctXml) {
         setZipEntryText(entries, '[Content_Types].xml', ctXml);
       }
 
-      // 6. Repack & download
+      // 8. Repack & download
       if (btn) btn.textContent = '⏳ 打包檔案中...';
       const outBytes = await buildZipArchive(entries);
-      const blob = new Blob([outBytes], { type: 'application/vnd.ms-excel.sheet.macroEnabled.12' });
+      const mimeType = isStandardXlsx
+        ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        : 'application/vnd.ms-excel.sheet.macroEnabled.12';
+      const ext = isStandardXlsx ? 'xlsx' : 'xlsm';
+      const blob = new Blob([outBytes], { type: mimeType });
 
       const vinPart = (document.getElementById('inputVin')?.value || state.vehicleInfo?.vin || '').trim();
       const woPart = (document.getElementById('inputWorkOrder')?.value || state.vehicleInfo?.workOrder || '').trim();
       const modelPart = (document.getElementById('inputModel')?.value || state.vehicleInfo?.model || state.vehicleInfo?.note || '').trim();
       const prefix = [woPart, modelPart, vinPart].filter(Boolean).join('-') || '新車PDI漆面';
-      const safeFilename = `${prefix}-事先授權.xlsm`.replace(/[\\/:*?"<>|]/g, '_');
+      const safeFilename = `${prefix}-事先授權.${ext}`.replace(/[\\/:*?"<>|]/g, '_');
 
       downloadBlob(blob, safeFilename);
       const sizeMb = (outBytes.length / (1024 * 1024)).toFixed(2);
-      showToast(`✅ 已輸出事先授權 Excel（${sizeMb} MB，共 ${nonEmptyRows.length} 排照片${renderedQuote ? ' + 報價單' : ''}）`);
+      showToast(isStandardXlsx
+        ? `📗 已輸出標準 Excel (.xlsx，${sizeMb} MB，共 ${nonEmptyRows.length} 排照片${renderedQuote ? ' + 報價單' : ''}，可直接匯入公司系統)`
+        : `📊 已輸出燈箱巨集版 Excel (.xlsm，${sizeMb} MB，共 ${nonEmptyRows.length} 排照片${renderedQuote ? ' + 報價單' : ''})`);
     } catch (err) {
       console.error('Export Excel Error:', err);
       alert('輸出 Excel 時發生錯誤：' + (err?.message || err));
