@@ -316,6 +316,7 @@
   </div>
 
   <script>
+    const EXEC_URL = '<?= execUrl ?>';
     const SESSION_ID = localStorage.getItem('SP_WEB_SID') || ('U' + Math.random().toString(36).slice(2, 10));
     localStorage.setItem('SP_WEB_SID', SESSION_ID);
     let currentPin = localStorage.getItem('SP_WEB_PIN') || '';
@@ -329,10 +330,36 @@
     const pinInput = document.getElementById('pinInput');
     const pinErr = document.getElementById('pinErr');
 
+    // 使用 fetch + credentials:'omit' 徹底避開 Chrome 多重 Google 帳號導致 google.script.run 卡住的問題！
+    function callWebApi(payloadObj, onOk, onErr) {
+      if (EXEC_URL && EXEC_URL.indexOf('http') === 0) {
+        fetch(EXEC_URL, {
+          method: 'POST',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadObj)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) { onOk(data); })
+        .catch(function(err) { onErr(err); });
+      } else if (typeof google !== 'undefined' && google.script && google.script.run) {
+        if (payloadObj.webApi === 'verify') {
+          google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).webChatVerifyPin(payloadObj.pin);
+        } else if (payloadObj.webApi === 'chat') {
+          google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).webChatSend(payloadObj.text, payloadObj.sid, payloadObj.pin);
+        } else if (payloadObj.webApi === 'upload') {
+          google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).webChatUploadPhoto(payloadObj.base64, payloadObj.fileName, payloadObj.sid, payloadObj.pin);
+        }
+      } else {
+        onErr(new Error('請從 Apps Script 部署的 https://script.google.com/.../exec 網址開啟，不要直接開本機 HTML 檔！'));
+      }
+    }
+
     // Init PIN check
     function tryUnlock(pinVal, silent) {
-      google.script.run
-        .withSuccessHandler(function(res) {
+      callWebApi(
+        { webApi: 'verify', pin: pinVal },
+        function(res) {
           if (res && res.ok) {
             currentPin = pinVal;
             localStorage.setItem('SP_WEB_PIN', pinVal);
@@ -341,11 +368,11 @@
           } else if (!silent) {
             pinErr.textContent = '❌ 密碼不正確，請再試一次（預設 9527）';
           }
-        })
-        .withFailureHandler(function(err) {
-          pinErr.textContent = '❌ 連線失敗：' + err.message;
-        })
-        .webChatVerifyPin(pinVal);
+        },
+        function(err) {
+          if (!silent) pinErr.textContent = '❌ 連線失敗：' + (err && err.message ? err.message : err);
+        }
+      );
     }
 
     document.getElementById('pinSubmitBtn').onclick = function() {
@@ -358,7 +385,7 @@
     if (currentPin) {
       tryUnlock(currentPin, true);
     } else {
-      tryUnlock('', true); // 若後端沒設密碼直接開
+      tryUnlock('', true);
     }
 
     chatInput.addEventListener('keydown', function(e) {
@@ -407,8 +434,9 @@
       appendUserBubble(txt);
       setBusy(true);
 
-      google.script.run
-        .withSuccessHandler(function(res) {
+      callWebApi(
+        { webApi: 'chat', text: txt, sid: SESSION_ID, pin: currentPin },
+        function(res) {
           setBusy(false);
           if (res && res.authError) {
             pinOverlay.classList.remove('hidden');
@@ -420,12 +448,12 @@
           } else {
             appendBotMessages([{ type: 'text', text: '（此訊息未觸發特定指令，想查全部功能請點「呼叫 9527」或輸入 9527！）' }]);
           }
-        })
-        .withFailureHandler(function(err) {
+        },
+        function(err) {
           setBusy(false);
-          appendBotMessages([{ type: 'text', text: '❌ 伺服器連線異常：' + err.message }]);
-        })
-        .webChatSend(txt, SESSION_ID, currentPin);
+          appendBotMessages([{ type: 'text', text: '❌ 伺服器連線異常：' + (err && err.message ? err.message : err) }]);
+        }
+      );
     }
 
     function handlePhotoPick(ev) {
@@ -436,16 +464,17 @@
       reader.onload = function() {
         appendUserBubble('📸 [上傳照片：' + file.name + ']');
         setBusy(true);
-        google.script.run
-          .withSuccessHandler(function(res) {
+        callWebApi(
+          { webApi: 'upload', base64: reader.result, fileName: file.name, sid: SESSION_ID, pin: currentPin },
+          function(res) {
             setBusy(false);
             if (res && res.messages) appendBotMessages(res.messages);
-          })
-          .withFailureHandler(function(err) {
+          },
+          function(err) {
             setBusy(false);
-            appendBotMessages([{ type: 'text', text: '❌ 上傳失敗：' + err.message }]);
-          })
-          .webChatUploadPhoto(reader.result, file.name, SESSION_ID, currentPin);
+            appendBotMessages([{ type: 'text', text: '❌ 上傳失敗：' + (err && err.message ? err.message : err) }]);
+          }
+        );
       };
       reader.readAsDataURL(file);
     }
