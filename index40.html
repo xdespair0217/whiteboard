@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
@@ -1210,6 +1210,134 @@
     filter: drop-shadow(0 0 1.2px rgba(255, 255, 255, 0.92)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
   }
 
+  /* ========== 數字印章 1~10 標註層（完美正圓、不隨照片比例變形） ========== */
+  .photo-num-stamps-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    overflow: hidden;
+  }
+
+  .photo-num-stamp {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #EF4444;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    font-weight: 800;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.62);
+    user-select: none;
+    pointer-events: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .photo-num-stamp.lightbox-stamp {
+    pointer-events: auto;
+    cursor: grab;
+    transition: box-shadow 0.12s, transform 0.08s;
+  }
+
+  .photo-num-stamp.lightbox-stamp:hover {
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.85), 0 3px 10px rgba(0, 0, 0, 0.78);
+    z-index: 2;
+  }
+
+  .photo-num-stamp.lightbox-stamp:active {
+    cursor: grabbing;
+  }
+
+  .lightbox-number-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    width: 100%;
+    max-width: 1380px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(239, 68, 68, 0.6);
+    border-radius: 7px;
+    padding: 6px 12px;
+    color: #F8FAFC;
+    font-size: 12px;
+  }
+
+  .lightbox-number-bar.visible {
+    display: flex;
+  }
+
+  .num-pick-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .num-pick-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: #1E293B !important;
+    border: 1.5px solid #64748B !important;
+    color: #F1F5F9 !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .num-pick-btn:hover {
+    border-color: #FCA5A5 !important;
+    background: rgba(239, 68, 68, 0.35) !important;
+    color: #FFFFFF !important;
+  }
+
+  .num-pick-btn.active {
+    background: #EF4444 !important;
+    border: 2px solid #FFFFFF !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.65), 0 2px 6px rgba(0, 0, 0, 0.5);
+    transform: scale(1.1);
+  }
+
+  .num-auto-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    color: #FECACA;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .num-auto-pill input {
+    accent-color: #EF4444;
+    cursor: pointer;
+  }
+
+  #stampNumberSelect.active-num-select {
+    border-color: #EF4444 !important;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.55);
+  }
+
   /* ========== 照片內嵌可拖拉標籤層 ========== */
   .photo-text-tags-layer {
     position: absolute;
@@ -1438,6 +1566,207 @@
     color: #FFFFFF;
   }
 
+  button.ruler-toggle-btn {
+    background-color: #0F766E;
+    border-color: #2DD4BF;
+    color: #CCFBF1;
+    font-weight: 700;
+  }
+
+  button.ruler-toggle-btn:hover {
+    background-color: #0D9488;
+    color: #FFFFFF;
+  }
+
+  button.ruler-toggle-btn.active-ruler {
+    background-color: #14B8A6;
+    border-color: #99F6E4;
+    color: #042F2E;
+    box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.35);
+  }
+
+  /* ========== Form 3 (150x110mm) 透明尺規控制列與圖層 ========== */
+  .lightbox-ruler-bar {
+    width: 100%;
+    max-width: 1380px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid #2DD4BF;
+    border-radius: 7px;
+    padding: 7px 12px;
+    margin-bottom: 10px;
+    color: #E2E8F0;
+    font-size: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+
+  .lightbox-ruler-bar.open {
+    display: flex;
+  }
+
+  .ruler-ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ruler-export-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid #34D399;
+    background: rgba(16, 185, 129, 0.22);
+    color: #A7F3D0;
+  }
+
+  .ruler-export-pill.preview-only {
+    border-color: #F59E0B;
+    background: rgba(245, 158, 11, 0.2);
+    color: #FDE68A;
+  }
+
+  .ruler-export-pill input {
+    accent-color: #10B981;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  .ruler-slider-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #CBD5E1;
+    font-weight: 600;
+  }
+
+  .ruler-slider-label input[type="range"] {
+    width: 82px;
+    accent-color: #2DD4BF;
+    cursor: pointer;
+  }
+
+  .ruler-mini-btn {
+    padding: 3px 7px;
+    font-size: 11.5px;
+    border-radius: 4px;
+    background: #1E293B;
+    border: 1px solid #475569;
+    color: #E2E8F0;
+    cursor: pointer;
+    font-weight: 600;
+    height: auto;
+  }
+
+  .ruler-mini-btn:hover {
+    background: #334155;
+    border-color: #94A3B8;
+  }
+
+  .ruler-mini-btn.active {
+    background: #0D9488;
+    border-color: #5EEAD4;
+    color: #FFFFFF;
+  }
+
+  .photo-ruler-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    overflow: hidden;
+  }
+
+  .lightbox-stage .photo-ruler-layer {
+    z-index: 6;
+  }
+
+  .lightbox-stage .photo-ruler-layer.ruler-locked {
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .photo-ruler-item {
+    position: absolute;
+    transform-origin: center center;
+    aspect-ratio: 150 / 110;
+    pointer-events: none;
+    user-select: none;
+    box-sizing: border-box;
+  }
+
+  .photo-ruler-item.interactive {
+    pointer-events: auto;
+    cursor: grab;
+    outline: 1.5px dashed rgba(45, 212, 191, 0.85);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  .photo-ruler-item.interactive:active {
+    cursor: grabbing;
+  }
+
+  .photo-ruler-item.interactive.preview-only-outline {
+    outline-color: rgba(245, 158, 11, 0.9);
+  }
+
+  .photo-ruler-item svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ruler-handle-resize {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #14B8A6;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+    cursor: nwse-resize;
+    z-index: 3;
+  }
+
+  .ruler-handle-rotate {
+    position: absolute;
+    left: 50%;
+    top: -24px;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #F59E0B;
+    border: 2px solid #FFFFFF;
+    color: #0F172A;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+    cursor: grab;
+    z-index: 3;
+  }
+
+  .ruler-handle-rotate:active {
+    cursor: grabbing;
+  }
+
   .lightbox-stage {
     position: relative;
     max-width: 1380px;
@@ -1567,8 +1896,23 @@
     <button id="toolBrushBtn" class="edit-only" onclick="setAnnoTool('brush')" title="切換自由手繪畫筆模式，可任意圈選不規則區域或線條">
       ✏️ 畫筆
     </button>
+    <button id="toolNumberBtn" class="edit-only" onclick="setAnnoTool('number')" title="切換數字印章模式，點擊照片即可蓋上 1～10 圓形編號">
+      🔢 數字
+    </button>
+    <select id="stampNumberSelect" class="stroke-select edit-only" onchange="setStampNumber(this.value, true)" title="選擇要蓋上的數字印章 (1～10)">
+      <option value="1" selected>#1</option>
+      <option value="2">#2</option>
+      <option value="3">#3</option>
+      <option value="4">#4</option>
+      <option value="5">#5</option>
+      <option value="6">#6</option>
+      <option value="7">#7</option>
+      <option value="8">#8</option>
+      <option value="9">#9</option>
+      <option value="10">#10</option>
+    </select>
 
-    <select id="strokeWidthSelect" class="stroke-select edit-only" onchange="setStrokeThickness(this.value)" title="選擇紅圈、箭頭與畫筆的線條粗細">
+    <select id="strokeWidthSelect" class="stroke-select edit-only" onchange="setStrokeThickness(this.value)" title="選擇紅圈、箭頭、畫筆與數字印章的大小">
       <option value="3">細 (3px)</option>
       <option value="4.5" selected>加粗 (4.5px)</option>
       <option value="6.5">特粗 (6.5px)</option>
@@ -1769,26 +2113,88 @@
       <button id="lbToolBrushBtn" class="edit-only" onclick="setAnnoTool('brush')" title="在放大照片上按住滑鼠自由手繪畫筆">
         ✏️ 畫筆
       </button>
-      <select id="lbStrokeWidthSelect" class="stroke-select edit-only" onchange="setStrokeThickness(this.value)" title="選擇線條粗細">
+      <button id="lbToolNumberBtn" class="edit-only" onclick="setAnnoTool('number')" title="點擊照片蓋上 1～10 圓形數字印章（已蓋上之數字可拖移微調、右鍵刪除）">
+        🔢 數字
+      </button>
+      <select id="lbStrokeWidthSelect" class="stroke-select edit-only" onchange="setStrokeThickness(this.value)" title="選擇線條粗細與數字印章大小">
         <option value="3">細</option>
         <option value="4.5" selected>加粗</option>
         <option value="6.5">特粗</option>
       </select>
-      <button class="edit-only" onclick="undoLightboxAnnotation()" title="復原最後畫的一筆紅圈、箭頭或畫筆">
+      <button id="lbRulerToggleBtn" class="edit-only ruler-toggle-btn" onclick="toggleLightboxRuler()" title="點擊開啟/關閉 Stellantis Form 3 (150×110mm) 透明傷害面積尺規，可自由拖移、旋轉、縮放並自選是否隨照片匯出">
+        📏 尺規對照
+      </button>
+      <button class="edit-only" onclick="undoLightboxAnnotation()" title="復原最後一筆紅圈、箭頭、畫筆或數字印章">
         ↩️ 復原
       </button>
-      <button class="edit-only" onclick="clearLightboxAnnotations()" title="清空此張照片的所有標註與文字標籤">
+      <button class="edit-only" onclick="clearLightboxAnnotations()" title="清空此張照片的所有標註、數字印章、文字標籤與尺規">
         🧹 清空
       </button>
-      <button id="lbDownloadBtn" onclick="downloadActiveLightboxPhoto()" style="background:#059669;border-color:#34D399;color:#fff;font-weight:700;" title="下載此張高解析照片（含紅圈、箭頭、畫筆與標籤）">
+      <button id="lbDownloadBtn" onclick="downloadActiveLightboxPhoto()" style="background:#059669;border-color:#34D399;color:#fff;font-weight:700;" title="下載此張高解析照片（含紅圈、箭頭、畫筆、數字印章、標籤與已勾選保留之尺規）">
         ⬇️ 下載圖片
       </button>
       <div class="tool-divider edit-only"></div>
       <button id="lightboxCloseBtn" onclick="closeLightboxAndSync()" style="background:#EF4444;border:none;color:#fff;font-weight:700;">✕ 完成並關閉 (ESC)</button>
     </div>
   </div>
+
+  <!-- 數字印章 1~10 快速選號列 -->
+  <div id="lightboxNumberBar" class="lightbox-number-bar edit-only" onclick="event.stopPropagation()">
+    <div class="num-pick-group">
+      <span style="font-weight:700; color:#FCA5A5;">🔢 數字印章：</span>
+      <button type="button" class="num-pick-btn active" data-num="1" onclick="setStampNumber(1, true)">1</button>
+      <button type="button" class="num-pick-btn" data-num="2" onclick="setStampNumber(2, true)">2</button>
+      <button type="button" class="num-pick-btn" data-num="3" onclick="setStampNumber(3, true)">3</button>
+      <button type="button" class="num-pick-btn" data-num="4" onclick="setStampNumber(4, true)">4</button>
+      <button type="button" class="num-pick-btn" data-num="5" onclick="setStampNumber(5, true)">5</button>
+      <button type="button" class="num-pick-btn" data-num="6" onclick="setStampNumber(6, true)">6</button>
+      <button type="button" class="num-pick-btn" data-num="7" onclick="setStampNumber(7, true)">7</button>
+      <button type="button" class="num-pick-btn" data-num="8" onclick="setStampNumber(8, true)">8</button>
+      <button type="button" class="num-pick-btn" data-num="9" onclick="setStampNumber(9, true)">9</button>
+      <button type="button" class="num-pick-btn" data-num="10" onclick="setStampNumber(10, true)">10</button>
+    </div>
+    <div class="num-pick-group">
+      <label class="num-auto-pill" title="勾選：每點擊蓋上一個數字後，自動切換到下一個數字 (1→2→…→10)">
+        <input type="checkbox" id="lbNumAutoIncChk" checked onchange="setAutoIncrementStamp(this.checked)">
+        <span>蓋章後自動 +1</span>
+      </label>
+      <span style="color:#94A3B8; font-size:11px;">點擊照片蓋章・拖移已蓋數字可微調・右鍵可刪除單顆</span>
+    </div>
+  </div>
+
+  <!-- Form 3 (150x110mm) 透明對照尺規互動控制列 -->
+  <div id="lightboxRulerBar" class="lightbox-ruler-bar edit-only" onclick="event.stopPropagation()">
+    <div class="ruler-ctrl-group">
+      <label id="lbRulerExportPill" class="ruler-export-pill" title="勾選：下載圖片、PDF、Excel 與縮圖會一併保留此尺規；取消勾選：僅在放大視窗內預覽對照，不改動匯出照片">
+        <input type="checkbox" id="lbRulerExportChk" checked onchange="updateLightboxRulerProp('includeInExport', this.checked)">
+        <span id="lbRulerExportText">✅ 匯出時保留此尺規</span>
+      </label>
+      <span style="color:#94A3B8; font-size:11px;">Form 3 (150×110mm)｜拖曳移動・角落縮放・頂點旋轉</span>
+    </div>
+    <div class="ruler-ctrl-group">
+      <label class="ruler-slider-label" title="調整尺規顯示大小（亦可在尺規上滾動滑鼠滾輪縮放）">
+        🔍 大小 <input type="range" id="lbRulerScale" min="18" max="135" step="1" value="58" oninput="updateLightboxRulerProp('widthPct', Number(this.value))">
+        <span id="lbRulerScaleVal" style="min-width:34px;text-align:right;">58%</span>
+      </label>
+      <label class="ruler-slider-label" title="旋轉尺規角度">
+        ↻ 角度 <input type="range" id="lbRulerRot" min="-180" max="180" step="1" value="0" oninput="updateLightboxRulerProp('rotation', Number(this.value))">
+        <span id="lbRulerRotVal" style="min-width:34px;text-align:right;">0°</span>
+      </label>
+      <button type="button" class="ruler-mini-btn" onclick="updateLightboxRulerProp('rotation', 0)" title="轉回水平 0°">0°</button>
+      <button type="button" class="ruler-mini-btn" onclick="updateLightboxRulerProp('rotation', 90)" title="順時針 90° 直放">90°</button>
+      <button type="button" class="ruler-mini-btn" onclick="updateLightboxRulerProp('rotation', -90)" title="逆時針 -90° 直放">-90°</button>
+      <label class="ruler-slider-label" title="調整尺規透明度">
+        💧 透明 <input type="range" id="lbRulerOpacity" min="25" max="100" step="1" value="88" oninput="updateLightboxRulerProp('opacity', Number(this.value) / 100)">
+      </label>
+      <button type="button" id="lbRulerColorBtn" class="ruler-mini-btn" onclick="toggleLightboxRulerColor()" title="切換黑線（淺色漆）或白線（深色漆）">⬛ 黑線</button>
+      <button type="button" id="lbRulerLockBtn" class="ruler-mini-btn" onclick="toggleLightboxRulerLock()" title="鎖定後可直接於尺規上方畫紅圈/箭頭，不會誤移尺規">🔓 可拖移</button>
+      <button type="button" class="ruler-mini-btn" onclick="resetLightboxRuler()" title="重設尺規到中央預設大小">↺ 重置</button>
+    </div>
+  </div>
+
   <div class="lightbox-stage" id="lightboxStage" onclick="event.stopPropagation()">
     <img id="lightboxImg" src="" alt="放大檢視">
+    <div id="lightboxRulerLayer" class="photo-ruler-layer"></div>
     <svg id="lightboxSvg" class="photo-anno-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
     <div id="lightboxTagsLayer" class="photo-text-tags-layer"></div>
   </div>
@@ -1888,6 +2294,8 @@
 
   let currentAnnoTool = 'circle';
   let currentStrokeWidth = 4.5;
+  let currentStampNumber = 1;
+  let autoIncrementStampNumber = true;
   let isFocusMode = false;
   let isMapLocked = true;
   let isReadonly = document.body.classList.contains('readonly-mode');
@@ -2276,6 +2684,415 @@
     return isEn ? slot.titleEn : slot.titleZh;
   }
 
+  // ========== Stellantis Form 3 (150x110mm) 透明傷害面積對照尺規引擎 ==========
+  const FORM3_RULER_RATIO = 110 / 150;
+  const _form3RulerImgCache = new Map();
+
+  function createDefaultRulerOverlay() {
+    return {
+      enabled: true,
+      includeInExport: true,
+      x: 50,
+      y: 52,
+      widthPct: 58,
+      rotation: 0,
+      opacity: 0.88,
+      color: 'black',
+      locked: false
+    };
+  }
+
+  function buildForm3RulerSvgString(colorMode = 'black', forCanvasExport = false) {
+    const isWhite = colorMode === 'white';
+    const ink = isWhite ? '#FFFFFF' : '#0F172A';
+    const borderInk = isWhite ? 'rgba(255,255,255,0.48)' : 'rgba(15,23,42,0.34)';
+    const filmTint = isWhite ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)';
+    const sizeAttrs = forCanvasExport ? ' width="1500" height="1100"' : '';
+    const fontFam = 'Arial, Helvetica, sans-serif';
+
+    const parts = [];
+    // 外框 (150 x 110 mm 精準比例，透明底)
+    parts.push(`<rect x="0.4" y="0.4" width="149.2" height="109.2" rx="1.2" fill="${filmTint}" stroke="${borderInk}" stroke-width="0.28"/>`);
+
+    // 左上標題：DAMAGE SIZING
+    parts.push(`<text x="3.2" y="7.4" font-family="${fontFam}" font-size="2.7" font-weight="700" letter-spacing="0.25" fill="${ink}">DAMAGE SIZING</text>`);
+
+    // 左側 0–9 cm 毫米刻度尺（總長精準 90 mm：y=104 為 0cm，y=14 為 9cm）
+    parts.push(`<line x1="4.2" y1="14" x2="4.2" y2="104" stroke="${ink}" stroke-width="0.28"/>`);
+    for (let mm = 0; mm <= 90; mm++) {
+      const y = 104 - mm;
+      const isCm = (mm % 10 === 0);
+      const isHalf = (!isCm && mm % 5 === 0);
+      const x2 = isCm ? 9.2 : (isHalf ? 7.6 : 6.4);
+      const sw = isCm ? 0.28 : (isHalf ? 0.22 : 0.16);
+      parts.push(`<line x1="4.2" y1="${y.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y.toFixed(2)}" stroke="${ink}" stroke-width="${sw}"/>`);
+      if (isCm) {
+        const cmVal = mm / 10;
+        parts.push(`<text x="10.2" y="${(y + 0.85).toFixed(2)}" font-family="${fontFam}" font-size="2.35" font-weight="600" fill="${ink}">${cmVal}</text>`);
+      }
+    }
+
+    // 中間 12 級精準面積基準圖形（單位：mm，1 SVG unit = 1 mm）
+    // [yCenter, sqSide, circR, rectW, rectH, sqLabel1, sqLabel2, circLabel]
+    const rows = [
+      [19.5, 14.14, 7.98, 22.22, 9.00, '200 mm²', '2 cm²', ''],
+      [35.8, 10.00, 5.64, 18.00, 5.56, '100 mm²', '1 cm²', ''],
+      [47.8,  5.48, 3.09, 15.00, 2.00, '30 mm²',  '',      '30 mm²'],
+      [55.4,  5.00, 2.82, 12.50, 2.00, '25 mm²',  '',      '25 mm²'],
+      [62.2,  3.87, 2.19, 10.00, 1.50, '15 mm²',  '',      '15 mm²'],
+      [68.4,  2.24, 1.26,  5.00, 1.00, '5 mm²',   '',      '5 mm² / Ø 2.5 mm'],
+      [74.0,  1.73, 0.98,  3.75, 0.80, '3 mm²',   '',      '3 mm² / Ø 1.9 mm'],
+      [79.2,  1.41, 0.80,  2.86, 0.70, '2 mm²',   '',      '2 mm² / Ø 1.6 mm'],
+      [84.4,  1.00, 0.56,  2.00, 0.50, '1 mm²',   '',      '1 mm² / Ø 1.1 mm'],
+      [89.6,  0.84, 0.47,  1.75, 0.40, '0.7 mm²', '',      '0.7 mm² / Ø 0.9 mm'],
+      [94.8,  0.71, 0.40,  1.43, 0.35, '0.5 mm²', '',      '0.5 mm² / Ø 0.8 mm'],
+      [100.0, 0.45, 0.25,  0.80, 0.25, '0.2 mm²', '',      '0.2 mm² / Ø 0.5 mm']
+    ];
+
+    const sqCx = 22.2;
+    const circCx = 48.2;
+    rows.forEach(([cy, sqSide, circR, rectW, rectH, sqLbl1, sqLbl2, circLbl], idx) => {
+      const fillTiny = idx >= 9 ? ink : 'none';
+      const swShape = idx >= 9 ? 0.16 : 0.24;
+
+      // 1. 正方形基準
+      const sx = sqCx - sqSide / 2;
+      const sy = cy - sqSide / 2;
+      parts.push(`<rect x="${sx.toFixed(2)}" y="${sy.toFixed(2)}" width="${sqSide.toFixed(2)}" height="${sqSide.toFixed(2)}" fill="${fillTiny}" stroke="${ink}" stroke-width="${swShape}"/>`);
+
+      // 正方形標籤
+      if (sqLbl2) {
+        parts.push(`<text x="30.6" y="${(cy - 0.6).toFixed(2)}" font-family="${fontFam}" font-size="2.05" fill="${ink}">${sqLbl1}</text>`);
+        parts.push(`<text x="30.6" y="${(cy + 1.9).toFixed(2)}" font-family="${fontFam}" font-size="2.05" fill="${ink}">${sqLbl2}</text>`);
+      } else {
+        parts.push(`<text x="30.6" y="${(cy + 0.72).toFixed(2)}" font-family="${fontFam}" font-size="2.0" fill="${ink}">${sqLbl1}</text>`);
+      }
+
+      // 2. 圓形基準
+      parts.push(`<circle cx="${circCx}" cy="${cy.toFixed(2)}" r="${circR.toFixed(2)}" fill="${fillTiny}" stroke="${ink}" stroke-width="${swShape}"/>`);
+
+      // 圓形標籤
+      if (circLbl) {
+        parts.push(`<text x="53.4" y="${(cy + 0.72).toFixed(2)}" font-family="${fontFam}" font-size="1.95" fill="${ink}">${circLbl}</text>`);
+      }
+
+      // 3. 刮痕長方形基準
+      const rxLeft = idx <= 1 ? 61.5 : (idx <= 4 ? 66.8 : 79.2);
+      const ryTop = cy - rectH / 2;
+      parts.push(`<rect x="${rxLeft.toFixed(2)}" y="${ryTop.toFixed(2)}" width="${rectW.toFixed(2)}" height="${rectH.toFixed(2)}" fill="${fillTiny}" stroke="${ink}" stroke-width="${swShape}"/>`);
+    });
+
+    // 右上品牌識別：STELLANTIS
+    parts.push(`<line x1="93" y1="3.6" x2="143" y2="3.6" stroke="${ink}" stroke-width="0.22"/>`);
+    parts.push(`<text x="118" y="6.8" text-anchor="middle" font-family="${fontFam}" font-size="3.1" font-weight="700" letter-spacing="1.45" fill="${ink}">STELLANTIS</text>`);
+    parts.push(`<line x1="93" y1="8.1" x2="143" y2="8.1" stroke="${ink}" stroke-width="0.22"/>`);
+
+    // 右上同心大正方形（精準 25 cm² = 50×50mm、10 cm² = 31.62×31.62mm、5 cm² = 22.36×22.36mm）
+    const bigCx = 118;
+    const sqCy = 35;
+    [
+      { s: 50.00, lbl: '25 cm²', ly: 13.8 },
+      { s: 31.62, lbl: '10 cm²', ly: 22.4 },
+      { s: 22.36, lbl: '5 cm²',  ly: 35.8 }
+    ].forEach((b, i) => {
+      const bx = bigCx - b.s / 2;
+      const by = sqCy - b.s / 2;
+      parts.push(`<rect x="${bx.toFixed(2)}" y="${by.toFixed(2)}" width="${b.s.toFixed(2)}" height="${b.s.toFixed(2)}" fill="none" stroke="${ink}" stroke-width="0.28"/>`);
+      if (i < 2) {
+        parts.push(`<text x="${(bx + 1.8).toFixed(2)}" y="${b.ly.toFixed(2)}" font-family="${fontFam}" font-size="2.45" font-weight="600" fill="${ink}">${b.lbl}</text>`);
+      } else {
+        parts.push(`<text x="${bigCx}" y="${b.ly.toFixed(2)}" text-anchor="middle" font-family="${fontFam}" font-size="2.55" font-weight="600" fill="${ink}">${b.lbl}</text>`);
+      }
+    });
+
+    // 右下同心大圓形（精準 25 cm² r=28.21mm、10 cm² r=17.84mm、5 cm² r=12.62mm）
+    const circCy = 79.8;
+    [
+      { r: 28.21, lbl: '25 cm²', ly: 104.8 },
+      { r: 17.84, lbl: '10 cm²', ly: 95.3 },
+      { r: 12.62, lbl: '5 cm²',  ly: 80.7 }
+    ].forEach((c) => {
+      parts.push(`<circle cx="${bigCx}" cy="${circCy.toFixed(2)}" r="${c.r.toFixed(2)}" fill="none" stroke="${ink}" stroke-width="0.28"/>`);
+      parts.push(`<text x="${bigCx}" y="${c.ly.toFixed(2)}" text-anchor="middle" font-family="${fontFam}" font-size="2.45" font-weight="600" fill="${ink}">${c.lbl}</text>`);
+    });
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 110"${sizeAttrs}>${parts.join('')}</svg>`;
+  }
+
+  function loadForm3RulerCanvasImage(colorMode = 'black') {
+    const key = colorMode === 'white' ? 'white' : 'black';
+    if (_form3RulerImgCache.has(key)) {
+      return Promise.resolve(_form3RulerImgCache.get(key));
+    }
+    return new Promise((resolve) => {
+      const svgStr = buildForm3RulerSvgString(key, true);
+      const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      const img = new Image();
+      img.onload = () => {
+        _form3RulerImgCache.set(key, img);
+        resolve(img);
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUri;
+    });
+  }
+
+  async function drawPhotoRulerOnCanvas(ctx, ruler, imgW, imgH) {
+    if (!ruler || !ruler.enabled || !ruler.includeInExport) return;
+    const rImg = await loadForm3RulerCanvasImage(ruler.color || 'black');
+    if (!rImg) return;
+    const cx = ((Number(ruler.x) || 50) / 100) * imgW;
+    const cy = ((Number(ruler.y) || 50) / 100) * imgH;
+    const drawW = ((Number(ruler.widthPct) || 58) / 100) * imgW;
+    const drawH = drawW * FORM3_RULER_RATIO;
+    const rotRad = ((Number(ruler.rotation) || 0) * Math.PI) / 180;
+    const alpha = Math.max(0.15, Math.min(1, Number(ruler.opacity) || 0.88));
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(rotRad);
+    ctx.drawImage(rImg, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+  }
+
+  function renderPhotoRulerOverlay(containerEl, photoObj, isLightboxMode = false) {
+    if (!containerEl) return;
+    containerEl.innerHTML = '';
+    const ruler = photoObj && photoObj.rulerOverlay;
+    if (!ruler || !ruler.enabled) {
+      containerEl.classList.remove('ruler-locked');
+      return;
+    }
+    // 縮圖／列印／唯讀檢視：只有勾選「匯出時保留此尺規」才顯示
+    if (!isLightboxMode && !ruler.includeInExport) {
+      return;
+    }
+
+    const interactive = isLightboxMode && !isReadonly && !ruler.locked;
+    containerEl.classList.toggle('ruler-locked', Boolean(isLightboxMode && ruler.locked));
+
+    const item = document.createElement('div');
+    item.className = 'photo-ruler-item'
+      + (interactive ? ' interactive' : '')
+      + (interactive && !ruler.includeInExport ? ' preview-only-outline' : '');
+    item.style.left = (Number(ruler.x) || 50) + '%';
+    item.style.top = (Number(ruler.y) || 50) + '%';
+    item.style.width = (Number(ruler.widthPct) || 58) + '%';
+    item.style.opacity = String(Math.max(0.15, Math.min(1, Number(ruler.opacity) || 0.88)));
+    item.style.transform = `translate(-50%, -50%) rotate(${Number(ruler.rotation) || 0}deg)`;
+    item.innerHTML = buildForm3RulerSvgString(ruler.color || 'black', false);
+
+    if (interactive) {
+      item.title = '按住拖移尺規位置；滾輪縮放；拉動右下角綠點調整大小、頂端橘點旋轉';
+
+      // 滑鼠滾輪快速微調大小
+      item.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const delta = e.deltaY < 0 ? 2 : -2;
+        ruler.widthPct = Math.max(18, Math.min(135, Math.round((Number(ruler.widthPct) || 58) + delta)));
+        renderPhotoRulerOverlay(containerEl, photoObj, true);
+        syncLightboxRulerControls();
+      }, { passive: false });
+
+      // 拖移整個尺規
+      item.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.ruler-handle-resize') || e.target.closest('.ruler-handle-rotate')) return;
+        e.stopPropagation();
+        e.preventDefault();
+        const stageRect = containerEl.getBoundingClientRect();
+        const startClientX = e.clientX;
+        const startClientY = e.clientY;
+        const startX = Number(ruler.x) || 50;
+        const startY = Number(ruler.y) || 50;
+
+        const onMove = (me) => {
+          const dxPct = ((me.clientX - startClientX) / stageRect.width) * 100;
+          const dyPct = ((me.clientY - startClientY) / stageRect.height) * 100;
+          ruler.x = Math.max(-20, Math.min(120, +(startX + dxPct).toFixed(2)));
+          ruler.y = Math.max(-20, Math.min(120, +(startY + dyPct).toFixed(2)));
+          item.style.left = ruler.x + '%';
+          item.style.top = ruler.y + '%';
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+
+      // 右下角縮放把手
+      const resizeHandle = document.createElement('div');
+      resizeHandle.className = 'ruler-handle-resize';
+      resizeHandle.title = '拖曳調整尺規大小';
+      resizeHandle.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const stageRect = containerEl.getBoundingClientRect();
+        const cx = stageRect.left + (ruler.x / 100) * stageRect.width;
+        const cy = stageRect.top + (ruler.y / 100) * stageRect.height;
+        const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
+        const startW = Number(ruler.widthPct) || 58;
+
+        const onMove = (me) => {
+          const curDist = Math.max(12, Math.hypot(me.clientX - cx, me.clientY - cy));
+          const nextW = Math.max(18, Math.min(135, Math.round(startW * (curDist / startDist))));
+          ruler.widthPct = nextW;
+          item.style.width = nextW + '%';
+          syncLightboxRulerControls();
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+      item.appendChild(resizeHandle);
+
+      // 頂部旋轉把手
+      const rotHandle = document.createElement('div');
+      rotHandle.className = 'ruler-handle-rotate';
+      rotHandle.textContent = '↻';
+      rotHandle.title = '拖曳旋轉尺規角度';
+      rotHandle.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const stageRect = containerEl.getBoundingClientRect();
+        const cx = stageRect.left + (ruler.x / 100) * stageRect.width;
+        const cy = stageRect.top + (ruler.y / 100) * stageRect.height;
+
+        const onMove = (me) => {
+          const rad = Math.atan2(me.clientY - cy, me.clientX - cx);
+          let deg = Math.round((rad * 180) / Math.PI) + 90;
+          if (deg > 180) deg -= 360;
+          if (deg < -180) deg += 360;
+          // 靠近 0 / ±90 / ±180 自動輕微吸附
+          for (const snap of [-180, -90, 0, 90, 180]) {
+            if (Math.abs(deg - snap) <= 3) { deg = snap; break; }
+          }
+          ruler.rotation = deg;
+          item.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+          syncLightboxRulerControls();
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+      item.appendChild(rotHandle);
+    }
+
+    containerEl.appendChild(item);
+  }
+
+  function syncLightboxRulerControls() {
+    const btn = document.getElementById('lbRulerToggleBtn');
+    const bar = document.getElementById('lightboxRulerBar');
+    const ruler = activeLightboxPhoto && activeLightboxPhoto.rulerOverlay;
+    const isOn = Boolean(ruler && ruler.enabled && !isReadonly);
+
+    if (btn) {
+      btn.classList.toggle('active-ruler', isOn);
+      btn.textContent = isOn ? '📏 尺規：開' : '📏 尺規對照';
+    }
+    if (bar) {
+      bar.classList.toggle('open', isOn);
+    }
+    if (!isOn || !ruler) return;
+
+    const expChk = document.getElementById('lbRulerExportChk');
+    const expPill = document.getElementById('lbRulerExportPill');
+    const expText = document.getElementById('lbRulerExportText');
+    if (expChk) expChk.checked = Boolean(ruler.includeInExport);
+    if (expPill) expPill.classList.toggle('preview-only', !ruler.includeInExport);
+    if (expText) {
+      expText.textContent = ruler.includeInExport
+        ? '✅ 匯出時保留此尺規'
+        : '👁️ 僅預覽對照（匯出不含尺規）';
+    }
+
+    const scaleEl = document.getElementById('lbRulerScale');
+    const scaleVal = document.getElementById('lbRulerScaleVal');
+    if (scaleEl) scaleEl.value = String(Math.round(Number(ruler.widthPct) || 58));
+    if (scaleVal) scaleVal.textContent = `${Math.round(Number(ruler.widthPct) || 58)}%`;
+
+    const rotEl = document.getElementById('lbRulerRot');
+    const rotVal = document.getElementById('lbRulerRotVal');
+    if (rotEl) rotEl.value = String(Math.round(Number(ruler.rotation) || 0));
+    if (rotVal) rotVal.textContent = `${Math.round(Number(ruler.rotation) || 0)}°`;
+
+    const opEl = document.getElementById('lbRulerOpacity');
+    if (opEl) opEl.value = String(Math.round((Number(ruler.opacity) || 0.88) * 100));
+
+    const colorBtn = document.getElementById('lbRulerColorBtn');
+    if (colorBtn) {
+      const isWhite = ruler.color === 'white';
+      colorBtn.textContent = isWhite ? '⬜ 白線' : '⬛ 黑線';
+      colorBtn.classList.toggle('active', isWhite);
+    }
+
+    const lockBtn = document.getElementById('lbRulerLockBtn');
+    if (lockBtn) {
+      lockBtn.textContent = ruler.locked ? '🔒 已鎖定（可畫標註）' : '🔓 可拖移';
+      lockBtn.classList.toggle('active', Boolean(ruler.locked));
+    }
+  }
+
+  function toggleLightboxRuler() {
+    if (isReadonly || !activeLightboxPhoto) return;
+    if (!activeLightboxPhoto.rulerOverlay) {
+      activeLightboxPhoto.rulerOverlay = createDefaultRulerOverlay();
+    } else {
+      activeLightboxPhoto.rulerOverlay.enabled = !activeLightboxPhoto.rulerOverlay.enabled;
+    }
+    const lbRulerLayer = document.getElementById('lightboxRulerLayer');
+    renderPhotoRulerOverlay(lbRulerLayer, activeLightboxPhoto, true);
+    syncLightboxRulerControls();
+    if (activeLightboxPhoto.rulerOverlay.enabled) {
+      showToast('📏 已開啟 Form 3 透明尺規（可拖移、縮放、旋轉，並可自由勾選是否隨照片匯出）');
+    } else {
+      showToast('📏 已關閉此張照片的對照尺規');
+    }
+  }
+
+  function updateLightboxRulerProp(prop, val) {
+    if (isReadonly || !activeLightboxPhoto || !activeLightboxPhoto.rulerOverlay) return;
+    activeLightboxPhoto.rulerOverlay[prop] = val;
+    const lbRulerLayer = document.getElementById('lightboxRulerLayer');
+    renderPhotoRulerOverlay(lbRulerLayer, activeLightboxPhoto, true);
+    syncLightboxRulerControls();
+  }
+
+  function toggleLightboxRulerColor() {
+    if (isReadonly || !activeLightboxPhoto || !activeLightboxPhoto.rulerOverlay) return;
+    const next = activeLightboxPhoto.rulerOverlay.color === 'white' ? 'black' : 'white';
+    updateLightboxRulerProp('color', next);
+  }
+
+  function toggleLightboxRulerLock() {
+    if (isReadonly || !activeLightboxPhoto || !activeLightboxPhoto.rulerOverlay) return;
+    updateLightboxRulerProp('locked', !activeLightboxPhoto.rulerOverlay.locked);
+  }
+
+  function resetLightboxRuler() {
+    if (isReadonly || !activeLightboxPhoto) return;
+    const keepExport = activeLightboxPhoto.rulerOverlay ? activeLightboxPhoto.rulerOverlay.includeInExport : true;
+    const keepColor = activeLightboxPhoto.rulerOverlay ? activeLightboxPhoto.rulerOverlay.color : 'black';
+    activeLightboxPhoto.rulerOverlay = {
+      ...createDefaultRulerOverlay(),
+      includeInExport: keepExport,
+      color: keepColor
+    };
+    const lbRulerLayer = document.getElementById('lightboxRulerLayer');
+    renderPhotoRulerOverlay(lbRulerLayer, activeLightboxPhoto, true);
+    syncLightboxRulerControls();
+  }
+
   // ========== 渲染照片內嵌可拖拉標籤 ==========
   function renderPhotoTextTags(containerEl, photoObj, isLightboxMode = false) {
     if (!containerEl) return;
@@ -2405,6 +3222,38 @@
     addPresetTagToLightbox(finalEn);
   }
 
+  function drawNumberStampOnCanvas(ctx, anno, w, h, scaleFactor) {
+    const cx = (anno.x / 100) * w;
+    const cy = (anno.y / 100) * h;
+    const sw = Number(anno.strokeW) || 4.5;
+    const baseR = (sw <= 3.2 ? 11.5 : (sw >= 6 ? 18.5 : 14.5)) * scaleFactor;
+    const label = String(anno.num ?? 1);
+    const fontSize = Math.round(baseR * (label.length >= 2 ? 1.12 : 1.3));
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 4 * scaleFactor;
+    ctx.shadowOffsetY = 1.5 * scaleFactor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+    ctx.fillStyle = '#EF4444';
+    ctx.fill();
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.lineWidth = Math.max(1.8, 2.2 * scaleFactor);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy + baseR * 0.05);
+    ctx.restore();
+  }
+
   // ========== 單張圖片高畫質下載 ==========
   function downloadAnnotatedPhoto(photoObj, rawFilename = 'photo') {
     return new Promise((resolve) => {
@@ -2414,7 +3263,7 @@
       }
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = () => {
+      img.onload = async () => {
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         const off = document.createElement('canvas');
@@ -2422,6 +3271,8 @@
         off.height = h;
         const ctx = off.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
+
+        await drawPhotoRulerOnCanvas(ctx, photoObj.rulerOverlay, w, h);
 
         const scaleFactor = Math.max(1, Math.min(w, h) / 450);
 
@@ -2471,6 +3322,8 @@
                 ctx.lineTo((anno.points[i].x / 100) * w, (anno.points[i].y / 100) * h);
               }
               ctx.stroke();
+            } else if (anno.type === 'number') {
+              drawNumberStampOnCanvas(ctx, anno, w, h, scaleFactor);
             }
             ctx.restore();
           });
@@ -2758,6 +3611,11 @@
           const img = document.createElement('img');
           img.src = photo.src;
           slot.appendChild(img);
+
+          const rulerLayer = document.createElement('div');
+          rulerLayer.className = 'photo-ruler-layer';
+          renderPhotoRulerOverlay(rulerLayer, photo, false);
+          slot.appendChild(rulerLayer);
 
           const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
           svgOverlay.setAttribute('class', 'photo-anno-svg');
@@ -3692,17 +4550,60 @@
     }
   }
 
+  function syncStampNumberUI() {
+    const isNumber = currentAnnoTool === 'number';
+    const sel = document.getElementById('stampNumberSelect');
+    if (sel) {
+      sel.value = String(currentStampNumber);
+      sel.classList.toggle('active-num-select', isNumber);
+    }
+    const bar = document.getElementById('lightboxNumberBar');
+    if (bar) {
+      bar.classList.toggle('visible', isNumber && !isReadonly);
+      bar.querySelectorAll('.num-pick-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.num) === currentStampNumber);
+      });
+    }
+    const chk = document.getElementById('lbNumAutoIncChk');
+    if (chk) chk.checked = autoIncrementStampNumber;
+  }
+
+  function setStampNumber(val, activateTool = false) {
+    const n = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+    currentStampNumber = n;
+    if (activateTool && currentAnnoTool !== 'number') {
+      setAnnoTool('number');
+    } else {
+      syncStampNumberUI();
+    }
+  }
+
+  function setAutoIncrementStamp(checked) {
+    autoIncrementStampNumber = Boolean(checked);
+    syncStampNumberUI();
+  }
+
+  function advanceStampNumberIfAuto() {
+    if (!autoIncrementStampNumber) return;
+    currentStampNumber = currentStampNumber >= 10 ? 1 : (currentStampNumber + 1);
+    syncStampNumberUI();
+  }
+
   function setAnnoTool(tool) {
     currentAnnoTool = tool;
     const isCircle = tool === 'circle';
     const isArrow = tool === 'arrow';
     const isBrush = tool === 'brush';
+    const isNumber = tool === 'number';
     document.getElementById('toolCircleBtn')?.classList.toggle('active-tool', isCircle);
     document.getElementById('toolArrowBtn')?.classList.toggle('active-tool', isArrow);
     document.getElementById('toolBrushBtn')?.classList.toggle('active-tool', isBrush);
+    document.getElementById('toolNumberBtn')?.classList.toggle('active-tool', isNumber);
     document.getElementById('lbToolCircleBtn')?.classList.toggle('active-tool', isCircle);
     document.getElementById('lbToolArrowBtn')?.classList.toggle('active-tool', isArrow);
     document.getElementById('lbToolBrushBtn')?.classList.toggle('active-tool', isBrush);
+    document.getElementById('lbToolNumberBtn')?.classList.toggle('active-tool', isNumber);
+    syncStampNumberUI();
   }
 
   function setStrokeThickness(val) {
@@ -3913,6 +4814,11 @@
       const img = document.createElement('img');
       img.src = slot.photo.src;
       body.appendChild(img);
+
+      const rulerLayer = document.createElement('div');
+      rulerLayer.className = 'photo-ruler-layer';
+      renderPhotoRulerOverlay(rulerLayer, slot.photo, false);
+      body.appendChild(rulerLayer);
 
       const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svgOverlay.setAttribute('class', 'photo-anno-svg');
@@ -4331,6 +5237,11 @@
         img.src = photo.src;
         slot.appendChild(img);
 
+        const rulerLayer = document.createElement('div');
+        rulerLayer.className = 'photo-ruler-layer';
+        renderPhotoRulerOverlay(rulerLayer, photo, false);
+        slot.appendChild(rulerLayer);
+
         const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svgOverlay.setAttribute('class', 'photo-anno-svg');
         svgOverlay.setAttribute('viewBox', '0 0 100 100');
@@ -4376,16 +5287,19 @@
         overlayBtns.appendChild(zoomBtn);
 
         if (!isReadonly) {
-          const hasAnyMarking = (photo.annotations && photo.annotations.length > 0) || (photo.textTags && photo.textTags.length > 0);
+          const hasAnyMarking = (photo.annotations && photo.annotations.length > 0)
+            || (photo.textTags && photo.textTags.length > 0)
+            || Boolean(photo.rulerOverlay && photo.rulerOverlay.enabled);
           if (hasAnyMarking) {
             const clearAnnoBtn = document.createElement('button');
             clearAnnoBtn.className = 'slot-btn';
-            clearAnnoBtn.title = '清除此照片上的紅圈、箭頭、畫筆與文字標籤';
+            clearAnnoBtn.title = '清除此照片上的紅圈、箭頭、畫筆、文字標籤與尺規';
             clearAnnoBtn.textContent = '🧹';
             clearAnnoBtn.onclick = (e) => {
               e.stopPropagation();
               photo.annotations = [];
               photo.textTags = [];
+              photo.rulerOverlay = null;
               renderAll();
             };
             overlayBtns.appendChild(clearAnnoBtn);
@@ -4523,15 +5437,110 @@
         svgEl.appendChild(polyline);
       }
     });
+
+    // 數字印章 1~10：使用獨立 HTML 層以百分比精準定位，保持完美正圓不變形
+    const hostEl = svgEl.parentElement;
+    if (hostEl) {
+      let stampLayer = hostEl.querySelector(':scope > .photo-num-stamps-layer');
+      const numAnnos = annotations.filter(a => a && a.type === 'number');
+      if (!numAnnos.length) {
+        if (stampLayer) stampLayer.innerHTML = '';
+      } else {
+        if (!stampLayer) {
+          stampLayer = document.createElement('div');
+          stampLayer.className = 'photo-num-stamps-layer';
+          svgEl.insertAdjacentElement('afterend', stampLayer);
+        }
+        stampLayer.innerHTML = '';
+        numAnnos.forEach((anno) => {
+          const sw = Number(anno.strokeW) || 4.5;
+          const sizePx = isEnlarged
+            ? (sw <= 3.2 ? 24 : (sw >= 6 ? 38 : 30))
+            : (sw <= 3.2 ? 16 : (sw >= 6 ? 24 : 20));
+          const label = String(anno.num ?? 1);
+          const fontPx = Math.round(sizePx * (label.length >= 2 ? 0.52 : 0.6));
+
+          const el = document.createElement('div');
+          el.className = 'photo-num-stamp' + (isEnlarged && !isReadonly ? ' lightbox-stamp' : '');
+          el.style.left = `${anno.x}%`;
+          el.style.top = `${anno.y}%`;
+          el.style.width = `${sizePx}px`;
+          el.style.height = `${sizePx}px`;
+          el.style.fontSize = `${fontPx}px`;
+          el.style.borderWidth = isEnlarged ? '2px' : '1.5px';
+          el.textContent = label;
+
+          if (isEnlarged && !isReadonly) {
+            el.title = `編號 ${label}（拖移微調位置・按右鍵刪除此顆編號）`;
+            el.addEventListener('mousedown', (e) => {
+              if (e.button !== 0) return;
+              e.stopPropagation();
+              e.preventDefault();
+              const rect = hostEl.getBoundingClientRect();
+              const onMove = (me) => {
+                anno.x = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100));
+                anno.y = Math.max(2, Math.min(98, ((me.clientY - rect.top) / rect.height) * 100));
+                el.style.left = `${anno.x}%`;
+                el.style.top = `${anno.y}%`;
+              };
+              const onUp = () => {
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+              };
+              window.addEventListener('mousemove', onMove);
+              window.addEventListener('mouseup', onUp);
+            });
+            el.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const idx = annotations.indexOf(anno);
+              if (idx >= 0) {
+                annotations.splice(idx, 1);
+                renderPhotoAnnotations(svgEl, annotations, uniqueKey, isEnlarged);
+              }
+            });
+          }
+
+          stampLayer.appendChild(el);
+        });
+      }
+    }
   }
 
   function setupAnnotationDrawing(container, svgEl, photo, reRenderAllOnEnd) {
     container.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.slot-overlay-btns') || e.target.closest('label') || e.target.closest('.photo-text-tag')) return;
+      if (e.target.closest('.slot-overlay-btns') || e.target.closest('label') || e.target.closest('.photo-text-tag') || e.target.closest('.photo-num-stamp')) return;
       e.stopPropagation();
       const rect = container.getBoundingClientRect();
       const startX = ((e.clientX - rect.left) / rect.width) * 100;
       const startY = ((e.clientY - rect.top) / rect.height) * 100;
+
+      if (currentAnnoTool === 'number') {
+        const newNumAnno = {
+          type: 'number',
+          num: currentStampNumber,
+          x: Math.max(2, Math.min(98, startX)),
+          y: Math.max(2, Math.min(98, startY)),
+          strokeW: currentStrokeWidth
+        };
+        photo.annotations.push(newNumAnno);
+        renderPhotoAnnotations(svgEl, photo.annotations, photo.id, false);
+
+        const onMove = (me) => {
+          newNumAnno.x = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100));
+          newNumAnno.y = Math.max(2, Math.min(98, ((me.clientY - rect.top) / rect.height) * 100));
+          renderPhotoAnnotations(svgEl, photo.annotations, photo.id, false);
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          advanceStampNumberIfAuto();
+          if (reRenderAllOnEnd) renderAll();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        return;
+      }
 
       const newAnno = currentAnnoTool === 'brush'
         ? {
@@ -4591,11 +5600,38 @@
 
     stage.addEventListener('mousedown', (e) => {
       if (isReadonly || !activeLightboxPhoto) return;
-      if (e.target.closest('.photo-text-tag')) return;
+      if (e.target.closest('.photo-text-tag') || e.target.closest('.photo-ruler-item') || e.target.closest('.photo-num-stamp')) return;
       e.stopPropagation();
       const rect = stage.getBoundingClientRect();
       const startX = ((e.clientX - rect.left) / rect.width) * 100;
       const startY = ((e.clientY - rect.top) / rect.height) * 100;
+
+      if (currentAnnoTool === 'number') {
+        const newNumAnno = {
+          type: 'number',
+          num: currentStampNumber,
+          x: Math.max(2, Math.min(98, startX)),
+          y: Math.max(2, Math.min(98, startY)),
+          strokeW: currentStrokeWidth
+        };
+        activeLightboxPhoto.annotations.push(newNumAnno);
+        renderPhotoAnnotations(lbSvg, activeLightboxPhoto.annotations, 'lightbox-active', true);
+
+        const onMove = (me) => {
+          newNumAnno.x = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100));
+          newNumAnno.y = Math.max(2, Math.min(98, ((me.clientY - rect.top) / rect.height) * 100));
+          renderPhotoAnnotations(lbSvg, activeLightboxPhoto.annotations, 'lightbox-active', true);
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          advanceStampNumberIfAuto();
+          renderPhotoAnnotations(lbSvg, activeLightboxPhoto.annotations, 'lightbox-active', true);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        return;
+      }
 
       const newAnno = currentAnnoTool === 'brush'
         ? {
@@ -4660,10 +5696,14 @@
     if (!activeLightboxPhoto) return;
     activeLightboxPhoto.annotations = [];
     activeLightboxPhoto.textTags = [];
+    activeLightboxPhoto.rulerOverlay = null;
     const lbSvg = document.getElementById('lightboxSvg');
     const lbTagsLayer = document.getElementById('lightboxTagsLayer');
+    const lbRulerLayer = document.getElementById('lightboxRulerLayer');
     renderPhotoAnnotations(lbSvg, activeLightboxPhoto.annotations, 'lightbox-active', true);
     renderPhotoTextTags(lbTagsLayer, activeLightboxPhoto, true);
+    renderPhotoRulerOverlay(lbRulerLayer, activeLightboxPhoto, true);
+    syncLightboxRulerControls();
   }
 
   function openLightbox(photo, titleText, nameResolver, sourceCaptionGetter) {
@@ -4674,8 +5714,12 @@
     document.getElementById('lightboxImg').src = photo.src;
     const lbSvg = document.getElementById('lightboxSvg');
     const lbTagsLayer = document.getElementById('lightboxTagsLayer');
+    const lbRulerLayer = document.getElementById('lightboxRulerLayer');
     renderPhotoAnnotations(lbSvg, photo.annotations, 'lightbox-active', true);
     renderPhotoTextTags(lbTagsLayer, photo, true);
+    renderPhotoRulerOverlay(lbRulerLayer, photo, true);
+    syncLightboxRulerControls();
+    syncStampNumberUI();
     document.getElementById('lightboxModal').classList.add('open');
   }
 
@@ -4685,6 +5729,7 @@
     activeLightboxPhoto = null;
     activeLightboxNameResolver = null;
     activeLightboxSourceCaptionGetter = null;
+    syncLightboxRulerControls();
     if (wasOpen) {
       renderAll();
     }
@@ -5338,7 +6383,7 @@
       if (!photoObj || !photoObj.src) { resolve(null); return; }
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = () => {
+      img.onload = async () => {
         const natW = img.naturalWidth || img.width || 800;
         const natH = img.naturalHeight || img.height || 600;
         const ratio = (maxDim && maxDim > 0) ? Math.min(1, maxDim / Math.max(natW, natH)) : 1;
@@ -5352,6 +6397,8 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
+
+        await drawPhotoRulerOnCanvas(ctx, photoObj.rulerOverlay, w, h);
 
         const scaleFactor = Math.max(1, Math.min(w, h) / 450);
 
@@ -5400,6 +6447,8 @@
                 ctx.lineTo((anno.points[i].x / 100) * w, (anno.points[i].y / 100) * h);
               }
               ctx.stroke();
+            } else if (anno.type === 'number') {
+              drawNumberStampOnCanvas(ctx, anno, w, h, scaleFactor);
             }
             ctx.restore();
           });
