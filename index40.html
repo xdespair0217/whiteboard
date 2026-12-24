@@ -2779,14 +2779,18 @@
     if (!Array.isArray(photoObj.annotations)) {
       photoObj.annotations = [];
     }
-    const existingIdx = photoObj.annotations.findIndex(a => a && a.type === 'number' && a.isAutoFromCaption);
+    const autoIdx = photoObj.annotations.findIndex(a => a && a.type === 'number' && a.isAutoFromCaption);
     if (numVal === null || numVal === undefined || numVal === '') {
-      if (existingIdx >= 0) {
-        photoObj.annotations.splice(existingIdx, 1);
+      if (autoIdx >= 0) {
+        photoObj.annotations.splice(autoIdx, 1);
         return true;
       }
       return false;
     }
+    // 與原本的紅底白字圓形數字共用：若該張照片已經有數字圓章，直接共用更新該顆，不再重複多加一顆
+    const existingIdx = autoIdx >= 0
+      ? autoIdx
+      : photoObj.annotations.findIndex(a => a && a.type === 'number');
     if (existingIdx >= 0) {
       photoObj.annotations[existingIdx].num = numVal;
       return true;
