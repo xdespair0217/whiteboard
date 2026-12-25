@@ -1,875 +1,804 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>尚鵬汽車延長保固管制系統</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { background-color: #050b14; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        .glass-panel { background: rgba(10, 25, 47, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(100, 255, 218, 0.1); }
-        .node-card { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; }
-        .node-card:hover { transform: scale(1.03) translateY(-3px); box-shadow: 0 0 25px rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); }
-        .flow-card { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; }
-        .flow-card:hover { transform: scale(1.02) translateY(-2px); border-color: #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.2); }
-        .file-btn { transition: all 0.3s ease; cursor: pointer; }
-        .file-btn:hover { background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
-        .neon-line-v { background: linear-gradient(180deg, #f59e0b, #ea580c); box-shadow: 0 0 8px #f59e0b; }
-        .neon-text-amber { text-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
-        .flow-line { background: linear-gradient(180deg, #38bdf8, #0369a1); box-shadow: 0 0 6px rgba(56, 189, 248, 0.5); }
-        .modal-backdrop { background: rgba(5, 11, 20, 0.85); backdrop-filter: blur(8px); overflow-y: auto; }
-        .modal-content { transform: scale(0.95); transition: all 0.3s ease; }
-        .modal.active .modal-content { transform: scale(1); }
-        .download-btn-neon { background: #2563eb; transition: all 0.2s ease; box-shadow: 0 0 10px rgba(37, 99, 235, 0.4); }
-        .download-btn-neon:hover { background: #1d4ed8; transform: scale(1.03); box-shadow: 0 0 15px rgba(37, 99, 235, 0.7); }
-        .open-new-btn { background: #475569; transition: all 0.2s ease; }
-        .open-new-btn:hover { background: #334155; transform: scale(1.03); }
-        
-        /* 廠區按鈕樣式 */
-        .btn-factory-toggle { background: rgba(15, 32, 66, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; transition: all 0.2s ease; }
-        .btn-factory-toggle.active { background: rgba(14, 116, 144, 0.25); border-color: #38bdf8; color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
-        
-        /* 寄信按鈕樣式 */
-        .email-top-neon-btn { background: #059669; transition: all 0.2s ease; }
-        .email-top-neon-btn:hover { background: #059669; transform: scale(1.02); box-shadow: 0 0 15px rgba(5, 150, 105, 0.4); }
-
-        .scrollable-iframe-container { width: 100%; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>尚鵬內湖廠｜延長保固購買流程與全車系價格管制系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f4f6f9;
+      color: #1e293b;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: all 0.22s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+      box-shadow: 0 10px 24px rgba(30, 64, 175, 0.08);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+    }
+    .modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-box {
+      transform: scale(0.96);
+      transition: transform 0.2s ease;
+    }
+    .modal.active .modal-box {
+      transform: scale(1);
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+  </style>
 </head>
-<body class="text-slate-200 min-h-screen p-4 md:p-12 selection:bg-amber-500 selection:text-slate-900">
+<body class="min-h-screen pb-14 selection:bg-blue-600 selection:text-white">
 
-    <header class="max-w-7xl mx-auto mb-6 flex flex-col xl:flex-row justify-between items-start xl:items-stretch border-b border-slate-800 pb-6 gap-6">
-        <div class="flex-1">
-            <div class="text-xs font-mono tracking-widest text-amber-400 mb-2">OFFICIAL WARRANTY & REVENUE CONTROL REGULATION</div>
-            <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight text-white neon-text-amber">延長保固購買流程與全車系價格管制系統</h1>
-            <p class="text-sm text-slate-400 mt-2">發布主管：尚鵬內湖廠長 謝或翰 ｜ 公告日期：2026年06月21日</p>
+  <!-- 頂部品牌與內湖廠寄信列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full mb-1.5">
+          <span>OFFICIAL WARRANTY CONTROL</span>
+          <span>·</span>
+          <span>尚鵬內湖廠專用版</span>
         </div>
+        <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">延長保固購買流程與全車系價格管制系統</h1>
+        <p class="text-xs text-slate-500 mt-1">
+          依據通報：技服通字第 114062 號 (2025/12/12) ｜ 第 202605014 號 (2026/05/29) ｜ 第 202607004 號 (2026/07/24)
+        </p>
+      </div>
 
-        <div class="w-full xl:w-auto min-w-[340px] md:min-w-[500px] glass-panel rounded-2xl p-5 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="grid grid-cols-2 gap-2 w-full md:w-48 p-2 bg-slate-950/40 rounded-xl border border-slate-800/60">
-                <button onclick="toggleFactory('neihu')" id="btn-neihu" class="btn-factory-toggle rounded-lg py-2.5 text-center text-xs font-bold">內湖廠</button>
-                <button onclick="toggleFactory('beitou')" id="btn-beitou" class="btn-factory-toggle rounded-lg py-2.5 text-center text-xs font-bold">北投廠</button>
-                <button onclick="toggleFactory('banqiao')" id="btn-banqiao" class="btn-factory-toggle rounded-lg py-2.5 text-center text-xs font-bold">板橋廠</button>
-                <button onclick="toggleFactory('songjiang')" id="btn-songjiang" class="btn-factory-toggle rounded-lg py-2.5 text-center text-xs font-bold">松江廠</button>
-            </div>
-            
-            <div class="w-full flex-1 flex flex-col justify-center">
-                <button onclick="executeMailLaunch()" class="email-top-neon-btn w-full text-white font-sans font-bold text-xs py-3 rounded-xl flex items-center justify-center space-x-2 shadow-md">
-                    <span>📧 一鍵發送清單總表 Email (預填鏈頭)</span>
-                </button>
-                <div class="mt-3 text-left font-sans">
-                    <div class="text-[11px] text-slate-300 font-medium">收件人：<span class="text-white font-bold">Jack Wu</span> ｜ 固定副本：<span class="text-white font-bold">售後總監 + 點亮廠長</span></div>
-                    <div class="text-[9px] text-slate-500 font-mono mt-1 tracking-wider uppercase">STATUS: MULTI-CHECK FACTORY OPERATIONAL VERSION</div>
-                </div>
-            </div>
+      <!-- 內湖廠專屬一鍵寄信卡片 -->
+      <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-emerald-50/70 border border-emerald-200 rounded-xl px-4 py-3">
+        <div class="text-xs text-slate-700 space-y-0.5">
+          <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            每月 25 號前｜內湖廠購買清單回傳
+          </div>
+          <div class="text-[11px] text-slate-600">
+            收件：<span class="font-semibold text-slate-900">Jack Wu</span> (jack.wu@pgu.com.tw)
+          </div>
+          <div class="text-[11px] text-slate-600">
+            副本：<span class="font-semibold text-slate-900">售後總監</span> (chris_wu@starunited.tw) ＋ <span class="font-semibold text-slate-900">內湖廠長</span>
+          </div>
         </div>
-    </header>
-
-    <div class="max-w-7xl mx-auto mb-8">
-        <div class="glass-panel rounded-2xl p-5 border border-amber-500/30 shadow-[0_0_20px_rgba(245,158,11,0.05)]">
-            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div class="flex-1 space-y-1">
-                    <div class="flex items-center space-x-2">
-                        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <h2 class="text-xs font-mono tracking-wider text-amber-400 uppercase font-bold">資格審查防呆工具 // 0~33 個月限時自動試算</h2>
-                    </div>
-                    <p class="text-xs text-slate-400">請輸入車輛的「新車領牌日期」或「交車日期」，系統將自動計算截至今日是否符合加購時限。</p>
-                </div>
-                
-                <div class="w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                    <div class="relative">
-                        <input type="text" id="delivery-date-input" placeholder="格式範例: 2023/10/24" class="w-full sm:w-60 bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all">
-                    </div>
-                    <button onclick="calculateWarrantyEligibility()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-sans font-bold text-xs px-6 py-3 rounded-xl transition-all shadow-md whitespace-nowrap">
-                        執行效期試算 ➜
-                    </button>
-                </div>
-            </div>
-            
-            <div id="calculator-result" class="hidden mt-4 pt-4 border-t border-slate-800/60 transition-all duration-300">
-                </div>
-        </div>
+        <button onclick="executeNeihuMail()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow-sm transition-all whitespace-nowrap flex items-center justify-center gap-1.5">
+          <span>📧</span>
+          <span>一鍵開啟內湖廠寄信</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-7 space-y-6">
-            <div class="node-card glass-panel w-full p-6 rounded-2xl border-l-4 border-l-amber-500 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0" onclick="openModal('m-time')">
-                <div class="space-y-1">
-                    <span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded text-[10px] font-mono tracking-wider">STAGE 1</span>
-                    <h3 class="text-base font-bold text-white">1. 銷售時機與資格防呆開關</h3>
-                    <p class="text-xs text-slate-400">核對新車車齡，嚴格執行黃金 0~33 個月加購時限。</p>
-                </div>
-                <div class="text-xs text-amber-400 font-mono font-bold whitespace-nowrap bg-amber-950/40 px-3 py-1.5 rounded-lg border border-amber-900/60">查看時限與獎勵 ➜</div>
-            </div>
+  <main class="max-w-7xl mx-auto px-4 md:px-8 pt-6 space-y-6">
 
-            <div class="flex justify-center"><div class="w-0.5 h-6 neon-line-v"></div></div>
-
-            <div class="node-card glass-panel w-full p-6 rounded-2xl border-l-4 border-l-teal-400 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0" onclick="openModal('m-psa')">
-                <div class="space-y-1">
-                    <span class="bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded text-[10px] font-mono tracking-wider">STAGE 2</span>
-                    <h3 class="text-base font-bold text-white">2. Peugeot / Citroën / Jeep 價格表</h3>
-                    <p class="text-xs text-slate-400">包含 Berlingo、C4、C5 AIRCROSS 與主銷車型調幅售價。</p>
-                </div>
-                <div class="text-xs text-teal-400 font-mono font-bold whitespace-nowrap bg-teal-950/40 px-3 py-1.5 rounded-lg border border-teal-900/60">查詢售價明細 ➜</div>
-            </div>
-
-            <div class="flex justify-center"><div class="w-0.5 h-6 neon-line-v"></div></div>
-
-            <div class="node-card glass-panel w-full p-6 rounded-2xl border-l-4 border-l-purple-500 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0" onclick="openModal('m-alfa')">
-                <div class="space-y-1">
-                    <span class="bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded text-[10px] font-mono tracking-wider">STAGE 3</span>
-                    <h3 class="text-base font-bold text-white">3. Alfa Romeo 價格 & DMS 送件 SOP</h3>
-                    <p class="text-xs text-slate-400">公告 Junior、Giulia、Stelvio 價格。特規經由 DMS 送件審查。</p>
-                </div>
-                <div class="text-xs text-purple-400 font-mono font-bold whitespace-nowrap bg-purple-950/40 px-3 py-1.5 rounded-lg border border-purple-900/60">查看必備附件 ➜</div>
-            </div>
-
-            <div class="flex justify-center"><div class="w-0.5 h-6 neon-line-v"></div></div>
-
-            <div class="node-card glass-panel w-full p-6 rounded-2xl border-l-4 border-l-blue-500 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0" onclick="openModal('m-208')">
-                <div class="space-y-1">
-                    <span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded text-[10px] font-mono tracking-wider">STAGE 4</span>
-                    <h3 class="text-base font-bold text-white">4. Peugeot 208 車型專屬價格表</h3>
-                    <p class="text-xs text-slate-400">最新公告 208 新車上市 5 年 15 萬公里延長保固價格與規範。</p>
-                </div>
-                <div class="text-xs text-blue-400 font-mono font-bold whitespace-nowrap bg-blue-950/40 px-3 py-1.5 rounded-lg border border-blue-900/60">查詢 208 售價 ➜</div>
-            </div>
-
-            <div class="pt-2">
-                <section class="glass-panel rounded-2xl p-5 border border-sky-500/20 shadow-[0_0_20px_rgba(56,189,248,0.05)]">
-                    <div class="flex items-center space-x-2 mb-4">
-                        <span class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-                        <h2 class="text-xs font-mono tracking-wider text-sky-400 uppercase">總代理官方通報文件庫 (點擊預覽)</h2>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div onclick="openIframeModal('doc-114062', 'if-114062', 'https://drive.google.com/file/d/1ViUSssN_TXl2h_oYAK5kZ3Wqh_ryR8QY/preview')" class="file-btn flex items-center justify-between p-4 bg-slate-900/80 border border-slate-800 rounded-xl text-left w-full">
-                            <div class="space-y-1">
-                                <span class="text-[10px] font-mono text-slate-500 block">INTERNAL VIEWER</span>
-                                <span class="text-xs font-bold text-slate-200">技服通字第 114062 號</span>
-                                <span class="text-[11px] text-slate-400 block">AP、AC、JEEP 延長保固價格</span>
-                            </div>
-                            <span class="text-sky-400 text-lg font-mono pl-2">📄</span>
-                        </div>
-                        <div onclick="openIframeModal('doc-202605014', 'if-202605014', 'https://drive.google.com/file/d/1mW2K3VmQUG_XfhLdD5T715iRqu6MW2Rb/preview')" class="file-btn flex items-center justify-between p-4 bg-slate-900/80 border border-slate-800 rounded-xl text-left w-full">
-                            <div class="space-y-1">
-                                <span class="text-[10px] font-mono text-slate-500 block">INTERNAL VIEWER</span>
-                                <span class="text-xs font-bold text-slate-200">第 202605014 號 通報</span>
-                                <span class="text-[11px] text-slate-400 block">Alfa Romeo 售價與購買流程</span>
-                            </div>
-                            <span class="text-sky-400 text-lg font-mono pl-2">📄</span>
-                        </div>
-                        <div onclick="openIframeModal('doc-208series', 'if-208series', 'https://drive.google.com/file/d/1sEqgGGHCsA6q_XdZjShfqeX1rvY7aNef/preview')" class="file-btn flex items-center justify-between p-4 bg-slate-900/80 border border-slate-800 rounded-xl text-left w-full sm:col-span-2">
-                            <div class="space-y-1">
-                                <span class="text-[10px] font-mono text-slate-500 block">INTERNAL VIEWER</span>
-                                <span class="text-xs font-bold text-slate-200">208 系列延長保固售價通報</span>
-                                <span class="text-[11px] text-slate-400 block">Peugeot 208 系列延長保固最新售價規範</span>
-                            </div>
-                            <span class="text-sky-400 text-lg font-mono pl-2">📄</span>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <div class="pt-2">
-                <section class="glass-panel rounded-2xl p-5 border border-emerald-500/30 shadow-[0_0_25px_rgba(16,185,129,0.08)] space-y-4">
-                    <div class="flex items-center space-x-2 mb-2">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <h2 class="text-xs font-mono tracking-wider text-emerald-400 uppercase">實務經驗與審查軌跡觀摩庫</h2>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div onclick="openIframeModal('doc-actual-case', 'if-actual-case', 'https://drive.google.com/file/d/1T-n3JxBJk7t-CkSjCF-lzlzt--5oDUhI/preview')" class="file-btn flex items-center justify-between p-4 bg-slate-900/80 border border-emerald-500/20 rounded-xl text-left w-full">
-                            <div class="space-y-1">
-                                <span class="bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold">SUCCESS CASE</span>
-                                <span class="text-xs font-extrabold text-white block mt-1">實際核准案例過程總檔</span>
-                            </div>
-                            <span class="text-emerald-400 text-xl font-mono pl-2">📄</span>
-                        </div>
-                        <div onclick="openIframeModal('doc-operation-guide', 'if-operation-guide', 'https://drive.google.com/file/d/1MTBv-50MFDqz3sTE4sVe5XL3Fryur3CU/preview')" class="file-btn flex items-center justify-between p-4 bg-slate-900/80 border border-sky-500/30 rounded-xl text-left w-full">
-                            <div class="space-y-1">
-                                <span class="bg-sky-500/10 text-sky-400 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold">SYSTEM TUTORIAL</span>
-                                <span class="text-xs font-extrabold text-white block mt-1">延長保固操作頁面教學</span>
-                            </div>
-                            <span class="text-sky-400 text-xl font-mono pl-2">📄</span>
-                        </div>
-                    </div>
-                </section>
-            </div>
+    <!-- 1. 即時資格審查與全車系價格試算器 -->
+    <section class="card rounded-2xl p-5 md:p-6 border-t-4 border-t-blue-700">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🧮</span>
+            <span>資格防呆審查 ＋ 全車系含稅售價即時試算</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            自動以「今日真實日期」計算車齡（嚴格卡控 <b>0～33 個月</b>；第 34～36 個月系統鎖死不可加購，且需於原廠 3 年 / 10 萬公里內）
+          </p>
         </div>
+        <span id="today-badge" class="text-xs font-mono font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-lg self-start md:self-auto"></span>
+      </div>
 
-        <div class="lg:col-span-5 w-full space-y-6">
-            <section class="glass-panel rounded-2xl p-5 border border-amber-500/20 shadow-[0_0_20px_rgba(245,158,11,0.05)]">
-                <div class="flex items-center space-x-2 mb-4">
-                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <h2 class="text-xs font-mono tracking-wider text-amber-400 uppercase">核心應備表單正本下載</h2>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div onclick="openIframeModal('doc-contract', 'if-contract', 'https://docs.google.com/document/d/1W9ZHXWRr3r7aMucIpWGEN2gHkvbev1QR/preview')" class="file-btn p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-left flex justify-between items-center group">
-                        <div>
-                            <span class="text-[10px] font-mono text-blue-400 block">POPUP VIEWER</span>
-                            <span class="text-xs font-bold text-slate-200 block mt-0.5 group-hover:text-sky-400">延長保固契約書</span>
-                        </div>
-                        <span class="text-blue-400 text-base font-mono font-bold">📝</span>
-                    </div>
-                    <div onclick="openIframeModal('doc-inspect', 'if-inspect', 'https://docs.google.com/document/d/1UO0JTODsR4PrB2K_RTgVSNv28-R_ejTr/preview')" class="file-btn p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-left flex justify-between items-center group">
-                        <div>
-                            <span class="text-[10px] font-mono text-blue-400 block">POPUP VIEWER</span>
-                            <span class="text-xs font-bold text-slate-200 block mt-0.5 group-hover:text-sky-400">延長保固車況檢視表</span>
-                        </div>
-                        <span class="text-blue-400 text-base font-mono font-bold">📝</span>
-                    </div>
-                    <div onclick="openIframeModal('doc-photos', 'if-photos', 'https://docs.google.com/document/d/13sxt_YB5OYegpN9YL4QKbt2IqXGwjlAo/preview')" class="file-btn p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-left flex justify-between items-center group">
-                        <div>
-                            <span class="text-[10px] font-mono text-blue-400 block">POPUP VIEWER</span>
-                            <span class="text-xs font-bold text-slate-200 block mt-0.5 group-hover:text-sky-400">延長保固-車況檢查表</span>
-                        </div>
-                        <span class="text-blue-400 text-base font-mono font-bold">📝</span>
-                    </div>
-                    <div onclick="openIframeModal('doc-sheets', 'if-sheets', 'https://docs.google.com/spreadsheets/d/1zkTnjVIlLt0e_jPNZf-2v4JsPIU9Jm1e/preview')" class="file-btn p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-left flex justify-between items-center group">
-                        <div>
-                            <span class="text-[10px] font-mono text-emerald-400 block">POPUP VIEWER</span>
-                            <span class="text-xs font-bold text-slate-200 block mt-0.5 group-hover:text-emerald-400">車輛購買清單總表</span>
-                        </div>
-                        <span class="text-emerald-400 text-base font-mono font-bold">📊</span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="glass-panel rounded-2xl p-5 border border-sky-500/30 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h2 class="text-xs font-mono tracking-wider text-sky-400 uppercase">延保申請結帳與審查數位工作流</h2>
-                </div>
-                
-                <div class="flex flex-col items-center space-y-3 font-sans text-xs">
-                    <div onclick="openModal('step-b11')" class="flow-card w-full bg-slate-900/90 border border-slate-800/80 p-3 rounded-xl flex items-start space-x-3">
-                        <div class="bg-sky-500/10 text-sky-400 px-2 py-1 rounded font-mono font-bold text-[11px]">01</div>
-                        <div class="w-full">
-                            <span class="text-white font-bold block text-sm">DMS系統送件申請</span>
-                            <p class="text-slate-400 text-[11px] mt-0.5">啟動延長保固流程的第一步。請第一線同仁登入 DMS 系統「會員中心」進行審查文件的上報作業...</p>
-                        </div>
-                    </div>
-
-                    <div class="w-0.5 h-3 flow-line"></div>
-
-                    <div onclick="openModal('step-b13')" class="flow-card w-full bg-slate-900/90 border border-slate-800/80 p-3 rounded-xl flex items-start space-x-3">
-                        <div class="bg-blue-600/10 text-blue-400 px-2 py-1 rounded font-mono font-bold text-[11px]">02</div>
-                        <div class="w-full">
-                            <span class="text-white font-bold block text-sm">實車車輛檢查</span>
-                            <p class="text-slate-400 text-[11px] mt-0.5">延保防呆機制的實體根基：進廠加購延保之車輛必須進行嚴格的實車檢驗與拍照...</p>
-                        </div>
-                    </div>
-
-                    <div class="w-0.5 h-3 flow-line"></div>
-
-                    <div onclick="openModal('step-b02')" class="flow-card w-full bg-slate-900/90 border border-slate-800/80 p-3 rounded-xl flex items-start space-x-3">
-                        <div class="bg-cyan-500/10 text-cyan-400 px-2 py-1 rounded font-mono font-bold text-[11px]">03</div>
-                        <div class="w-full">
-                            <span class="text-white font-bold block text-sm">向車主說明與合約確認</span>
-                            <p class="text-slate-400 text-[11px] mt-0.5">履行法律責任與信任建立：詳細解說延長保固範疇並引導車主於契約書正本親筆簽名...</p>
-                        </div>
-                    </div>
-
-                    <div class="w-0.5 h-3 flow-line"></div>
-
-                    <div onclick="openModal('step-b12')" class="flow-card w-full bg-slate-900/90 border border-slate-800/80 p-3 rounded-xl flex items-start space-x-3">
-                        <div class="bg-sky-400/10 text-sky-400 px-2 py-1 rounded font-mono font-bold text-[11px]">04</div>
-                        <div class="w-full">
-                            <span class="text-white font-bold block text-sm">結帳與開立發票</span>
-                            <p class="text-slate-400 text-[11px] mt-0.5">銷售流程的財務終點。請會計同仁嚴格按照全車系標準費率收足費用並開立統一發票...</p>
-                        </div>
-                    </div>
-
-                    <div class="w-0.5 h-3 flow-line"></div>
-
-                    <div onclick="openModal('step-b14')" class="flow-card w-full bg-slate-900/90 border border-slate-800/80 p-3 rounded-xl flex items-start space-x-3">
-                        <div class="bg-purple-500/10 text-purple-400 px-2 py-1 rounded font-mono font-bold text-[11px]">05</div>
-                        <div class="w-full">
-                            <span class="text-white font-bold block text-sm">提供送審文件給總代理</span>
-                            <p class="text-slate-400 text-[11px] mt-0.5">為簡化前線與後台對帳流程，全車系送件規範已全面同步，皆須線上傳送三張附件...</p>
-                        </div>
-                    </div>
-
-                    <div class="w-0.5 h-3 flow-line"></div>
-
-                    <div onclick="openModal('step-monthly6')" class="flow-card w-full bg-slate-900/90 border border-slate-800/80 p-3 rounded-xl flex items-start space-x-3">
-                        <div class="bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded font-mono font-bold text-[11px]">06</div>
-                        <div class="w-full">
-                            <span class="text-white font-bold block text-sm">每月25號定期清單回傳</span>
-                            <p class="text-slate-400 text-[11px] mt-0.5">服務廠必須於每月 25 號前，確實填報彙整購買清單總表明細 Excel 檔回傳總代理...</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">1. 領牌 / 交車日期</label>
+          <input type="date" id="calc-date" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
         </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">2. 目前里程 (km，選填)</label>
+          <input type="number" id="calc-mile" placeholder="例如：32000" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">3. 選擇車型</label>
+          <select id="calc-model" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600">
+            <optgroup label="Peugeot 寶獅">
+              <option value="p208">Peugeot 208</option>
+              <option value="p2008">Peugeot 2008</option>
+              <option value="p3008">Peugeot 3008</option>
+              <option value="p408">Peugeot 408</option>
+              <option value="p5008">Peugeot 5008</option>
+            </optgroup>
+            <optgroup label="Citroën 雪鐵龍">
+              <option value="berlingo">BERLINGO VAN / COMBI</option>
+              <option value="c4">C4 &amp; C4-e</option>
+              <option value="c5a">C5 AIRCROSS</option>
+            </optgroup>
+            <optgroup label="Jeep">
+              <option value="wrangler5">Jeep Wrangler (5年15萬km)</option>
+              <option value="wrangler7">Jeep Wrangler (7年20萬km)</option>
+            </optgroup>
+            <optgroup label="Alfa Romeo 愛快羅密歐">
+              <option value="junior">Alfa Junior (5年15萬km)</option>
+              <option value="giulia5">Alfa Giulia (5年15萬km)</option>
+              <option value="giulia7">Alfa Giulia (7年20萬km)</option>
+              <option value="stelvio5">Alfa Stelvio (5年15萬km)</option>
+              <option value="stelvio7">Alfa Stelvio (7年20萬km)</option>
+              <option value="giulia_qv">Alfa Giulia QV (禁售確認)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">4. 購買時機</label>
+          <select id="calc-timing" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600">
+            <option value="new">新車加購（交車前）</option>
+            <option value="used" selected>保固期內加購（0~33個月）</option>
+          </select>
+        </div>
+        <div>
+          <button onclick="runCalculator()" class="w-full bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-bold text-sm py-2.5 px-4 rounded-lg shadow-sm transition-all">
+            立即試算 ➜
+          </button>
+        </div>
+      </div>
+
+      <div id="calc-result" class="hidden mt-4 pt-4 border-t border-slate-200"></div>
+    </section>
+
+    <!-- 主內容雙欄區 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左欄 (7/12)：全車系正確含稅價格表 + 官方通報與表單下載 -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 全車系延長保固含稅價格總表（直接展開，免點開彈窗！） -->
+        <section class="card rounded-2xl p-5 md:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">💰 全車系延長保固價格總表（皆為含稅價）</h2>
+              <p class="text-xs text-slate-500 mt-0.5">第一線銷售獎勵金 <b class="text-emerald-700">$3,500 元 / 台</b>（已內含於售價中，經銷商平均毛利約 30%）</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button class="tab-btn active text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300" onclick="switchPriceTab('psa', this)">Peugeot / Citroën / Jeep</button>
+              <button class="tab-btn text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" onclick="switchPriceTab('alfa', this)">Alfa Romeo</button>
+              <button class="tab-btn text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" onclick="switchPriceTab('p208', this)">Peugeot 208</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: PSA & Jeep -->
+          <div id="tab-psa" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">車型 / 方案</th>
+                  <th class="py-2.5 px-3 font-bold text-blue-800 bg-blue-50/70">新車加購<br><span class="text-[11px] font-normal text-slate-500">經銷商成本 / 含稅售價</span></th>
+                  <th class="py-2.5 px-3 font-bold text-amber-900 bg-amber-50/70">保固內加購 (0~33M)<br><span class="text-[11px] font-normal text-slate-500">經銷商成本 / 含稅售價</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">BERLINGO VAN / COMBI <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$28,500 / <b class="text-blue-700">$41,600</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$34,700 / <b class="text-amber-800">$48,900</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">C4 &amp; C4-e <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$21,580 / <b class="text-blue-700">$35,700</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$25,255 / <b class="text-amber-800">$41,900</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">C5 AIRCROSS <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$23,250 / <b class="text-blue-700">$38,200</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$27,040 / <b class="text-amber-800">$44,900</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Peugeot 2008 <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$21,580 / <b class="text-blue-700">$35,700</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$26,095 / <b class="text-amber-800">$41,900</b></td></tr>
+                <tr class="bg-blue-50/40 hover:bg-blue-50"><td class="py-2.5 px-3 font-bold text-blue-900">Peugeot 208 <span class="text-[11px] text-blue-600 font-semibold">5年15萬 · 新增</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$20,360 / <b class="text-blue-700">$34,000</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$24,750 / <b class="text-amber-800">$40,000</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Peugeot 3008 <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$23,365 / <b class="text-blue-700">$38,700</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$27,250 / <b class="text-amber-800">$45,500</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Peugeot 408 <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$23,365 / <b class="text-blue-700">$38,700</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$27,250 / <b class="text-amber-800">$45,500</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Peugeot 5008 <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-blue-50/30">$25,675 / <b class="text-blue-700">$41,600</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$29,980 / <b class="text-amber-800">$48,900</b></td></tr>
+                <tr class="bg-orange-50/40 hover:bg-orange-50"><td class="py-2.5 px-3 font-extrabold text-orange-900">Jeep Wrangler <span class="text-[11px] font-semibold text-orange-700">5年15萬</span></td><td class="py-2.5 px-3 font-mono">$31,900 / <b class="text-blue-700">$50,900</b></td><td class="py-2.5 px-3 font-mono">$39,800 / <b class="text-amber-800">$62,900</b></td></tr>
+                <tr class="bg-orange-50/70 hover:bg-orange-50"><td class="py-2.5 px-3 font-extrabold text-orange-900">Jeep Wrangler <span class="text-[11px] font-semibold text-rose-700">7年20萬</span></td><td class="py-2.5 px-3 font-mono">$55,800 / <b class="text-blue-700">$84,900</b></td><td class="py-2.5 px-3 font-mono">$69,800 / <b class="text-amber-800">$105,900</b></td></tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-slate-500 mt-2">來源：技服通字第 114062 號（2025/12/12）暨第 202607004 號（2026/07/24）附件一</p>
+          </div>
+
+          <!-- Tab 2: Alfa Romeo (已修正 7年20萬新車加購售價！) -->
+          <div id="tab-alfa" class="hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">Alfa Romeo 車型 / 方案</th>
+                  <th class="py-2.5 px-3 font-bold text-indigo-800 bg-indigo-50/70">新車加購<br><span class="text-[11px] font-normal text-slate-500">經銷商成本 / 含稅售價</span></th>
+                  <th class="py-2.5 px-3 font-bold text-amber-900 bg-amber-50/70">保固內加購 (0~33M)<br><span class="text-[11px] font-normal text-slate-500">經銷商成本 / 含稅售價</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Junior <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-indigo-50/30">$25,845 / <b class="text-indigo-700">$39,900</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$32,306 / <b class="text-amber-800">$46,900</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Giulia <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-indigo-50/30">$34,460 / <b class="text-indigo-700">$57,000</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$43,075 / <b class="text-amber-800">$68,400</b></td></tr>
+                <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">Stelvio <span class="text-[11px] text-slate-400 font-normal">5年15萬</span></td><td class="py-2.5 px-3 font-mono bg-indigo-50/30">$38,376 / <b class="text-indigo-700">$60,700</b></td><td class="py-2.5 px-3 font-mono bg-amber-50/30">$47,970 / <b class="text-amber-800">$74,500</b></td></tr>
+                <tr class="bg-purple-50/50 hover:bg-purple-50"><td class="py-2.5 px-3 font-extrabold text-purple-900">Giulia <span class="text-[11px] font-semibold text-rose-700">7年20萬</span></td><td class="py-2.5 px-3 font-mono">$60,306 / <b class="text-indigo-700">$91,500</b></td><td class="py-2.5 px-3 font-mono">$75,381 / <b class="text-amber-800">$112,900</b></td></tr>
+                <tr class="bg-purple-50/70 hover:bg-purple-50"><td class="py-2.5 px-3 font-extrabold text-purple-900">Stelvio <span class="text-[11px] font-semibold text-rose-700">7年20萬</span></td><td class="py-2.5 px-3 font-mono">$67,157 / <b class="text-indigo-700">$99,900</b></td><td class="py-2.5 px-3 font-mono">$83,946 / <b class="text-amber-800">$125,500</b></td></tr>
+              </tbody>
+            </table>
+            <div class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-bold">
+              🚫 禁售防呆：Giulia QV 車型不適用本延長保固專案。
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">來源：經銷商通報第 202605014 號（2026/05/29）附件一（已校對修正 7 年 20 萬新車加購售價）</p>
+          </div>
+
+          <!-- Tab 3: Peugeot 208 -->
+          <div id="tab-p208" class="hidden">
+            <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2 text-sm">
+              <div class="font-extrabold text-blue-900">🚗 Peugeot 208 專屬｜5 年 15 萬公里延長保固（含稅價 · 第 202607004 號）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="bg-white rounded-lg p-3 border border-blue-100">
+                  <div class="text-xs text-slate-500">新車加購價（交車前）</div>
+                  <div class="text-xl font-extrabold font-mono text-emerald-700 mt-0.5">$34,000</div>
+                  <div class="text-xs font-mono text-slate-500 mt-1">經銷商成本：$20,360</div>
+                </div>
+                <div class="bg-white rounded-lg p-3 border border-blue-100">
+                  <div class="text-xs text-slate-500">一般購買價（保固期內 0~33個月）</div>
+                  <div class="text-xl font-extrabold font-mono text-amber-700 mt-0.5">$40,000</div>
+                  <div class="text-xs font-mono text-slate-500 mt-1">經銷商成本：$24,750</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 pt-1">來源：經銷商通報第 202607004 號（2026/07/24）。銷售時機為新車交車前、或新車保固（3 年 / 10 萬公里）到期日前 90 天以上（0～33 個月可購，第 34、35、36 個月不能購買）；第一線銷售獎勵金 $3,500 元 / 台（已內含）。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 官方通報與實務教材文件庫 -->
+        <section class="card rounded-2xl p-5 md:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900">📚 總代理官方通報與實務教學庫（點擊預覽）</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="openIframeModal('doc-114062', 'if-114062', 'https://drive.google.com/file/d/1ViUSssN_TXl2h_oYAK5kZ3Wqh_ryR8QY/preview')" class="card card-hover p-3.5 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">官方通報</span>
+                <div class="text-sm font-bold text-slate-900 mt-1">技服通字第 114062 號</div>
+                <div class="text-xs text-slate-500">AP、AC、Jeep 延長保固價格</div>
+              </div>
+              <span class="text-2xl">📄</span>
+            </button>
+            <button onclick="openIframeModal('doc-202605014', 'if-202605014', 'https://drive.google.com/file/d/1mW2K3VmQUG_XfhLdD5T715iRqu6MW2Rb/preview')" class="card card-hover p-3.5 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">官方通報</span>
+                <div class="text-sm font-bold text-slate-900 mt-1">第 202605014 號 通報</div>
+                <div class="text-xs text-slate-500">Alfa Romeo 售價與最新流程</div>
+              </div>
+              <span class="text-2xl">📄</span>
+            </button>
+            <button onclick="openIframeModal('doc-208series', 'if-208series', 'https://drive.google.com/file/d/1sEqgGGHCsA6q_XdZjShfqeX1rvY7aNef/preview')" class="card card-hover p-3.5 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">官方通報</span>
+                <div class="text-sm font-bold text-slate-900 mt-1">第 202607004 號 通報</div>
+                <div class="text-xs text-slate-500">新增 Peugeot 208 與全車系價格表</div>
+              </div>
+              <span class="text-2xl">📄</span>
+            </button>
+            <button onclick="openIframeModal('doc-operation-guide', 'if-operation-guide', 'https://drive.google.com/file/d/1MTBv-50MFDqz3sTE4sVe5XL3Fryur3CU/preview')" class="card card-hover p-3.5 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded">DMS 教學</span>
+                <div class="text-sm font-bold text-slate-900 mt-1">AutoDMS 操作頁面教學</div>
+                <div class="text-xs text-slate-500">建單、上傳附件、結帳與送審</div>
+              </div>
+              <span class="text-2xl">🖥️</span>
+            </button>
+            <button onclick="openIframeModal('doc-actual-case', 'if-actual-case', 'https://drive.google.com/file/d/1T-n3JxBJk7t-CkSjCF-lzlzt--5oDUhI/preview')" class="card card-hover p-3.5 rounded-xl text-left flex items-center justify-between sm:col-span-2 bg-emerald-50/40 border-emerald-200">
+              <div>
+                <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">SUCCESS CASE</span>
+                <div class="text-sm font-bold text-slate-900 mt-1">實際核准案例過程總檔（成功核准軌跡觀摩）</div>
+              </div>
+              <span class="text-2xl">✅</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 45 項實車檢視重點 ＋ 14 張必拍照片防漏清冊 -->
+        <section class="card rounded-2xl p-5 md:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-extrabold text-slate-900">📸 附件防漏快查：必拍 14 張照片與 45 項檢視要點</h2>
+            <button onclick="toggleChecklistDrawer()" id="chk-toggle-btn" class="text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg">展開詳細項目 ▾</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><b class="text-slate-900 block">外觀 4 張</b>前視 / 後視 / 左視 / 右視</div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><b class="text-slate-900 block">內裝 3 張</b>前座 / 後座 / 儀表里程</div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><b class="text-slate-900 block">機件底盤 5 張</b>引擎室 / 底盤前&amp;後 / 後箱底板&amp;備胎</div>
+            <div class="bg-rose-50 border border-rose-200 rounded-lg p-2.5"><b class="text-rose-800 block">必附截圖 2 張</b>Service Box DDG 保固日 / 行照領牌日</div>
+          </div>
+          <div id="checklist-detail" class="hidden mt-4 pt-3 border-t border-slate-200 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <div><b class="text-blue-800">① DMS 紀錄（1~4）：</b>完整原廠保養與零件履歷、無改裝紀錄、碰撞需使用原廠零件維修、Service Box 保固起始日與行照領牌日一致。</div>
+            <div><b class="text-blue-800">② 引擎室（5~11）：</b>機油/水箱/副水箱/變速箱油/煞車油液面與洩漏、發電機皮帶、冷卻風扇無震動異音。</div>
+            <div><b class="text-blue-800">③ 轉向與底盤（12~22）：</b>四輪避震器、輪軸承、轉向主機、變速箱、傳動軸防塵套、煞車油管/分泵/來令片、底盤連桿襯套、前後懸吊、排氣管、車體結構完整無鏽蝕。</div>
+            <div><b class="text-blue-800">④ 功能測試（23~33）：</b>喇叭雨刷噴水、燈光儀表、多功能開關、四門車窗、天窗、後視鏡收折、油門煞車踏板、冷暖空調與鼓風機、電子駐車、安全帶。</div>
+            <div><b class="text-emerald-800">⑤ 電動車專屬（34~37）：</b>高壓電池組無受損撞擊、橘色高壓線束插頭完好、充電插座端子無變形、填寫牽引蓄電池健康度（SOH %）。</div>
+            <div><b class="text-blue-800">⑥ 試車與靜態檢視（38~45）：</b>引擎平穩/啟停/變速箱換檔/煞車/動力轉向、<b>DIAGBOX 全車診斷無故障碼</b>、外觀檢查、<b>無加裝非原廠電子設備</b>。</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右欄 (5/12)：應備表單正本下載 + 標準 6 步驟作業流程 -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- 核心應備表單正本下載 -->
+        <section class="card rounded-2xl p-5 md:p-6">
+          <h2 class="text-base font-extrabold text-slate-900 mb-3">📥 核心應備表單正本下載（共 4 份）</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="openIframeModal('doc-contract', 'if-contract', 'https://docs.google.com/document/d/1W9ZHXWRr3r7aMucIpWGEN2gHkvbev1QR/preview')" class="card card-hover p-3 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-blue-700">WORD 表單</span>
+                <div class="text-xs font-bold text-slate-900 mt-0.5">1. 延長保固契約書</div>
+              </div>
+              <span class="text-lg">📝</span>
+            </button>
+            <button onclick="openIframeModal('doc-inspect', 'if-inspect', 'https://docs.google.com/document/d/1UO0JTODsR4PrB2K_RTgVSNv28-R_ejTr/preview')" class="card card-hover p-3 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-blue-700">WORD 表單 (45項)</span>
+                <div class="text-xs font-bold text-slate-900 mt-0.5">2. 延長保固車況檢視表</div>
+              </div>
+              <span class="text-lg">📋</span>
+            </button>
+            <button onclick="openIframeModal('doc-photos', 'if-photos', 'https://docs.google.com/document/d/13sxt_YB5OYegpN9YL4QKbt2IqXGwjlAo/preview')" class="card card-hover p-3 rounded-xl text-left flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-blue-700">WORD 表單 (14張)</span>
+                <div class="text-xs font-bold text-slate-900 mt-0.5">3. 車況檢查表(照片)</div>
+              </div>
+              <span class="text-lg">📷</span>
+            </button>
+            <button onclick="openIframeModal('doc-sheets', 'if-sheets', 'https://docs.google.com/spreadsheets/d/1zkTnjVIlLt0e_jPNZf-2v4JsPIU9Jm1e/preview')" class="card card-hover p-3 rounded-xl text-left flex items-center justify-between bg-emerald-50/40 border-emerald-200">
+              <div>
+                <span class="text-[10px] font-bold text-emerald-700">EXCEL 月報</span>
+                <div class="text-xs font-bold text-slate-900 mt-0.5">4. 車輛購買清單總表</div>
+              </div>
+              <span class="text-lg">📊</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 標準 6 步驟作業流程（依最新通報與 AutoDMS 操作手冊校準順序） -->
+        <section class="card rounded-2xl p-5 md:p-6">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <h2 class="text-base font-extrabold text-slate-900">🔄 標準申購與 DMS 送審 6 步驟</h2>
+            <span class="text-[11px] text-slate-400">點卡片看圖解</span>
+          </div>
+
+          <div class="space-y-3">
+            <div onclick="openModal('step-b13')" class="card card-hover cursor-pointer p-3.5 rounded-xl flex items-start gap-3">
+              <span class="bg-blue-700 text-white font-mono font-bold text-xs px-2 py-1 rounded-md shrink-0">01</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">資格審查 ＋ 實車 45 項檢查與拍照</div>
+                <p class="text-xs text-slate-500 mt-0.5">核對 0~33 個月車齡與 10 萬公里內；頂車檢驗 45 項、DIAGBOX 讀碼並拍齊 14 張照（含 DDG 與行照）。</p>
+              </div>
+            </div>
+
+            <div onclick="openModal('step-b02')" class="card card-hover cursor-pointer p-3.5 rounded-xl flex items-start gap-3">
+              <span class="bg-sky-600 text-white font-mono font-bold text-xs px-2 py-1 rounded-md shrink-0">02</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">向車主說明條款與親簽契約書</div>
+                <p class="text-xs text-slate-500 mt-0.5">解說保固範圍與不保條款（非原廠改裝、消耗品等），車主於契約書正本親簽留存並掃描。</p>
+              </div>
+            </div>
+
+            <div onclick="openModal('step-b11')" class="card card-hover cursor-pointer p-3.5 rounded-xl flex items-start gap-3">
+              <span class="bg-indigo-600 text-white font-mono font-bold text-xs px-2 py-1 rounded-md shrink-0">03</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">AutoDMS 建單並上傳 3 大必備附件</div>
+                <p class="text-xs text-slate-500 mt-0.5">路徑：<b>會員 → 合約管理 → 合約權益商品銷售</b> → <code>+新增</code> 輸入車牌存檔 → 點筆修改 → 下方「合約附件」上傳三份必備檔。</p>
+              </div>
+            </div>
+
+            <div onclick="openModal('step-b12')" class="card card-hover cursor-pointer p-3.5 rounded-xl flex items-start gap-3">
+              <span class="bg-amber-600 text-white font-mono font-bold text-xs px-2 py-1 rounded-md shrink-0">04</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">結帳收款與開立統一發票</div>
+                <p class="text-xs text-slate-500 mt-0.5">核對全車系標準含稅售價，於 DMS 操作結帳並開立統一發票，系統會再次跳窗確認合約金額。</p>
+              </div>
+            </div>
+
+            <div onclick="openModal('step-b14')" class="card card-hover cursor-pointer p-3.5 rounded-xl flex items-start gap-3">
+              <span class="bg-purple-600 text-white font-mono font-bold text-xs px-2 py-1 rounded-md shrink-0">05</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">點選「送審」提交總代理核准</div>
+                <p class="text-xs text-slate-500 mt-0.5">結帳完成後務必按右下角<b>「送審」</b>（進度顯示申請中）；核准後於車輛資訊右上角「加值保固」可點開查驗到期日。</p>
+              </div>
+            </div>
+
+            <div onclick="openModal('step-monthly6')" class="card card-hover cursor-pointer p-3.5 rounded-xl flex items-start gap-3 bg-emerald-50/40 border-emerald-200">
+              <span class="bg-emerald-600 text-white font-mono font-bold text-xs px-2 py-1 rounded-md shrink-0">06</span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">每月 25 號前｜內湖廠清單 Email 回傳</div>
+                <p class="text-xs text-slate-500 mt-0.5">彙整本月購買清單 Excel（購買日須與工單相符），按頁首綠色按鈕寄給總代理 Jack Wu 並副本總監與內湖廠長。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
     </div>
+  </main>
 
-    <div id="m-time" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'm-time')">
-        <div class="bg-slate-900 border border-slate-800 max-w-xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[85vh] modal-content shadow-2xl">
-            <h3 class="text-lg font-bold text-amber-400 mb-3">一、銷售時機規範與時間防呆</h3>
-            <div class="space-y-3 text-sm text-slate-300">
-                <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 leading-relaxed">
-                    <span class="text-amber-400 font-bold block mb-1">⏱️ 銷售時機與資格門檻：</span>
-                    新車交車前、或新車保固（3年/10萬公里）到期日前 90 天內均可購買。
-                </div>
-                <div class="p-4 bg-rose-950/30 border border-rose-900/50 rounded-xl">
-                    <span class="text-rose-400 font-bold block mb-1">🚨 系統鎖死防呆（0~33 個月限時）：</span>
-                    當車齡進入第 34、35、36 個月時，總代理系統將硬性鎖死，絕對不能受理購買。
-                </div>
-                <div class="p-4 bg-emerald-950/30 border border-emerald-900/50 rounded-xl">
-                    <span class="text-emerald-400 font-bold block mb-1">💰 銷售人員獎勵機制：</span>
-                    成功銷售延長保固，均可獲得獎勵金 $3,500 元/台（已內含在售價內）。
-                </div>
-            </div>
-            <button class="mt-6 bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg float-right" onclick="closeModal('m-time')">關閉視窗</button>
+  <!-- ================= IFRAME 文件預覽彈窗群 ================= -->
+  <div id="doc-114062" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-114062')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">📄 技服通字第 114062 號（AP、AC、Jeep 延長保固價格）</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://drive.google.com/file/d/1ViUSssN_TXl2h_oYAK5kZ3Wqh_ryR8QY/view?usp=sharing" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-114062')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-slate-100 rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-114062" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="m-psa" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'm-psa')">
-        <div class="bg-slate-900 border border-slate-800 max-w-3xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[85vh] modal-content shadow-2xl">
-            <h3 class="text-lg font-bold text-teal-400 mb-4">二、Peugeot、Citroën、Jeep 延長保固售價表 (含稅)</h3>
-            <div class="overflow-x-auto bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-800 text-slate-400">
-                            <th class="py-2 pr-4">車型</th>
-                            <th class="py-2 px-2 bg-teal-950/30 text-teal-400">5年15萬km (新車加購)<br>成本 / 售價</th>
-                            <th class="py-2 px-2 bg-amber-950/20 text-amber-400">5年15萬km (保固內加購)<br>成本 / 售價</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-900 text-slate-300">
-                        <tr><td class="py-2.5 font-bold font-sans">BERLINGO</td><td class="px-2 bg-teal-950/10">$28,500 / $41,600</td><td class="px-2 bg-amber-950/10">$34,700 / $48,900</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans">C4 & C4-e</td><td class="px-2 bg-teal-950/10">$21,580 / $35,700</td><td class="px-2 bg-amber-950/10">$25,255 / $41,900</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans">C5 AIRCROSS</td><td class="px-2 bg-teal-950/10">$23,250 / $38,200</td><td class="px-2 bg-amber-950/10">$27,040 / $44,900</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans text-teal-300">Peugeot 2008</td><td class="px-2 bg-teal-950/10">$21,580 / $35,700</td><td class="px-2 bg-amber-950/10">$26,095 / $41,900</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans text-teal-300">Peugeot 3008 / 408</td><td class="px-2 bg-teal-950/10">$23,365 / $38,700</td><td class="px-2 bg-amber-950/10">$27,250 / $45,500</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans text-teal-300">Peugeot 5008</td><td class="px-2 bg-teal-950/10">$25,675 / $41,600</td><td class="px-2 bg-amber-950/10">$29,980 / $48,900</td></tr>
-                        <tr class="bg-slate-900/60"><td class="py-2.5 font-extrabold font-sans text-amber-400">Jeep Wrangler</td><td class="px-2 bg-teal-950/20 font-bold">$31,900 / $50,900</td><td class="px-2 bg-amber-950/20 font-bold">$39,800 / $62,900</td></tr>
-                    </tbody>
-                </table>
-                <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
-                    <span class="text-amber-400 font-bold block">🔥 Wrangler 專屬 7年20萬公里保固價格</span>
-                    <p>• 新車加購：成本 $55,800 / 建議售價 $84,900</p>
-                    <p>• 保固期內加購：成本 $69,800 / 建議售價 $105,900</p>
-                </div>
-            </div>
-            <button class="mt-4 bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg float-right" onclick="closeModal('m-psa')">關閉視窗</button>
+  <div id="doc-202605014" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-202605014')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">📄 第 202605014 號 通報（Alfa Romeo 售價與最新購買流程）</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://drive.google.com/file/d/1mW2K3VmQUG_XfhLdD5T715iRqu6MW2Rb/view?usp=sharing" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-202605014')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-slate-100 rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-202605014" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="m-alfa" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'm-alfa')">
-        <div class="bg-slate-900 border border-slate-800 max-w-3xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[85vh] modal-content shadow-2xl">
-            <h3 class="text-lg font-bold text-purple-400 mb-3">三、Alfa Romeo 各車型售價與 DMS 送件審查規範</h3>
-            <div class="p-3 bg-purple-950/20 border border-purple-900/40 rounded-xl text-xs space-y-1 mb-4 text-slate-300">
-                <span class="text-purple-300 font-bold block">💻 DMS 線上申請路徑：</span>
-                【會員 > 合約管理 > 合約權益商品銷售】。
-                <span class="text-amber-400 font-bold block mt-1">⚠️ 審查必備附件（缺一不可）：</span>
-                1. 延長保固契約書 ｜ 2. 延長保固車況檢見表 ｜ 3. 車況檢查實車照片
-            </div>
-            <div class="overflow-x-auto bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-800 text-slate-400">
-                            <th class="py-2 pr-4">Alfa Romeo 車型</th>
-                            <th class="py-2 px-2 text-purple-400 bg-purple-950/20">5年15萬km (新車加購)<br>成本 / 售價</th>
-                            <th class="py-2 px-2 text-amber-400 bg-amber-950/10">5年15萬km (保固內加購)<br>成本 / 售價</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-900 text-slate-300">
-                        <tr><td class="py-2.5 font-bold font-sans text-purple-300">Junior</td><td class="px-2">$25,845 / $39,900</td><td class="px-2">$32,306 / $46,900</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans text-purple-300">Giulia</td><td class="px-2">$34,460 / $57,000</td><td class="px-2">$43,075 / $68,400</td></tr>
-                        <tr><td class="py-2.5 font-bold font-sans text-purple-300">Stelvio</td><td class="px-2">$38,376 / $60,700</td><td class="px-2">$47,970 / $74,500</td></tr>
-                    </tbody>
-                </table>
-                <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] space-y-1 text-slate-400">
-                    <span class="text-purple-400 font-bold block">🌟 Giulia / Stelvio 專屬 7年20萬公里價格</span>
-                    <p>• Giulia ｜ 新車加購: $60,306 ｜ 保固內加購: $112,900</p>
-                    <p>• Stelvio ｜ 新車加購: $67,157 ｜ 保固內加購: $125,500</p>
-                    <div class="text-rose-500 font-bold mt-1 text-xs">⚠️ 禁售防呆：Giulia QV 車型不適用本延長保固專案。</div>
-                </div>
-            </div>
-            <button class="mt-4 bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg float-right" onclick="closeModal('m-alfa')">關閉視窗</button>
+  <div id="doc-208series" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-208series')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">📄 Peugeot 208 系列延長保固售價通報</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://drive.google.com/file/d/1sEqgGGHCsA6q_XdZjShfqeX1rvY7aNef/view?usp=sharing" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-208series')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-slate-100 rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-208series" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="m-208" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'm-208')">
-        <div class="bg-slate-900 border border-slate-800 max-w-2xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[85vh] modal-content shadow-2xl">
-            <h3 class="text-lg font-bold text-blue-400 mb-3">四、Peugeot 208 車型延長保固價格與規範</h3>
-            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-4 text-xs font-mono">
-                <div class="border-b border-slate-800 pb-3">
-                    <span class="text-amber-400 font-bold block text-sm mb-1">🚗 5 年 15 萬公里延長保固價格：</span>
-                    <p class="text-slate-200 mt-2">● 新車加購價：<span class="text-emerald-400 font-bold text-sm">34,000 元</span></p>
-                    <p class="text-slate-200 mt-1">● 一般購買價（保固期內）：<span class="text-amber-400 font-bold text-sm">40,000 元</span></p>
-                </div>
-                <div class="space-y-2 text-slate-300 font-sans leading-relaxed">
-                    <span class="text-blue-400 font-bold block">⏱️ 銷售時機與資格範例：</span>
-                    <p>新車交車前、或新車保固（3 年/10 萬公里）到期日前 90 天以上均可購買。</p>
-                    <p class="text-rose-400 font-bold bg-rose-950/40 p-2.5 rounded-lg border border-rose-900/50 mt-2">
-                        🚨 範例與限制：新車保固期間共 36 個月，可購買延長保固期間為 0~33 個月；第 34、35、36 個月則不能購買。
-                    </p>
-                </div>
-            </div>
-            <button class="mt-4 bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg float-right" onclick="closeModal('m-208')">關閉視窗</button>
+  <div id="doc-actual-case" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-actual-case')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-emerald-800 truncate">✅ 實際核准案例過程總檔</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://drive.google.com/file/d/1T-n3JxBJk7t-CkSjCF-lzlzt--5oDUhI/view?usp=sharing" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">📥 開啟／下載原檔</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-actual-case')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-slate-100 rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-actual-case" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="doc-114062" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-114062')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-sky-400 font-mono flex-1 truncate">📄 技服通字第 114062 號</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://drive.google.com/file/d/1ViUSssN_TXl2h_oYAK5kZ3Wqh_ryR8QY/view?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-114062')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden h-[70vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-114062" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
+  <div id="doc-operation-guide" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-operation-guide')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">🖥️ AutoDMS 延長保固操作頁面教學</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://drive.google.com/file/d/1MTBv-50MFDqz3sTE4sVe5XL3Fryur3CU/view?usp=sharing" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">📥 開啟／下載原檔</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-operation-guide')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-slate-100 rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-operation-guide" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="doc-202605014" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-202605014')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-sky-400 font-mono flex-1 truncate">📄 第 202605014 號 通報</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://drive.google.com/file/d/1mW2K3VmQUG_XfhLdD5T715iRqu6MW2Rb/view?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-202605014')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden h-[70vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-202605014" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
+  <div id="doc-contract" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-contract')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">📝 延長保固契約書</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://docs.google.com/document/d/1W9ZHXWRr3r7aMucIpWGEN2gHkvbev1QR/edit?usp=sharing" target="_blank" class="bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <a href="https://docs.google.com/document/d/1W9ZHXWRr3r7aMucIpWGEN2gHkvbev1QR/export?format=doc" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">📥 下載 Word</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-contract')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-contract" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="doc-208series" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-208series')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-sky-400 font-mono flex-1 truncate">📄 208 系列延長保固售價通報</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://drive.google.com/file/d/1sEqgGGHCsA6q_XdZjShfqeX1rvY7aNef/view?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開啟新連結</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-208series')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden h-[70vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-208series" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
+  <div id="doc-inspect" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-inspect')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">📋 延長保固車況檢視表（45 項）</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://docs.google.com/document/d/1UO0JTODsR4PrB2K_RTgVSNv28-R_ejTr/edit?usp=sharing" target="_blank" class="bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <a href="https://docs.google.com/document/d/1UO0JTODsR4PrB2K_RTgVSNv28-R_ejTr/export?format=doc" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">📥 下載 Word</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-inspect')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-inspect" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="doc-actual-case" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-actual-case')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-emerald-400 font-mono flex-1 truncate">📄 實際核准案例過程總檔</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://drive.google.com/file/d/1T-n3JxBJk7t-CkSjCF-lzlzt--5oDUhI/view?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <a href="https://drive.google.com/file/d/1T-n3JxBJk7t-CkSjCF-lzlzt--5oDUhI/view?usp=sharing" target="_blank" class="download-btn-neon text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">📥 下載/列印原檔</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-actual-case')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden h-[72vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-actual-case" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
+  <div id="doc-photos" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-photos')">
+    <div class="modal-box bg-white border border-slate-200 max-w-4xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-slate-900 truncate">📷 延長保固-車況檢查表（照片黏貼表）</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://docs.google.com/document/d/13sxt_YB5OYegpN9YL4QKbt2IqXGwjlAo/edit?usp=sharing" target="_blank" class="bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <a href="https://docs.google.com/document/d/13sxt_YB5OYegpN9YL4QKbt2IqXGwjlAo/export?format=doc" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">📥 下載 Word</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-photos')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-photos" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="doc-operation-guide" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-operation-guide')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-sky-400 font-mono flex-1 truncate">📄 延長保固操作頁面教學總檔</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://drive.google.com/file/d/1MTBv-50MFDqz3sTE4sVe5XL3Fryur3CU/view?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <a href="https://drive.google.com/file/d/1MTBv-50MFDqz3sTE4sVe5XL3Fryur3CU/view?usp=sharing" target="_blank" class="download-btn-neon text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">📥 下載原檔</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-operation-guide')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden h-[72vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-operation-guide" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
+  <div id="doc-sheets" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-sheets')">
+    <div class="modal-box bg-white border border-slate-200 max-w-6xl w-full rounded-2xl p-4 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 gap-2">
+        <h3 class="text-sm font-bold text-emerald-800 truncate">📊 延長保固車輛購買清單總表</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://docs.google.com/spreadsheets/d/1zkTnjVIlLt0e_jPNZf-2v4JsPIU9Jm1e/edit?usp=sharing" target="_blank" class="bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">↗ 開啟新連結</a>
+          <a href="https://docs.google.com/spreadsheets/d/1zkTnjVIlLt0e_jPNZf-2v4JsPIU9Jm1e/export?format=xlsx" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">📥 下載 Excel (.xlsx)</a>
+          <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('doc-sheets')">關閉</button>
         </div>
+      </div>
+      <div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden h-[72vh]"><iframe id="if-sheets" src="about:blank" class="w-full h-full border-none"></iframe></div>
     </div>
+  </div>
 
-    <div id="doc-contract" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-contract')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-blue-400 font-mono flex-1 truncate">📄 延長保固契約書</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://docs.google.com/document/d/1W9ZHXWRr3r7aMucIpWGEN2gHkvbev1QR/edit?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <a href="https://docs.google.com/document/d/1W9ZHXWRr3r7aMucIpWGEN2gHkvbev1QR/export?format=doc" target="_blank" class="download-btn-neon text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">📥 下載 Word 檔</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-contract')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-white rounded-xl border border-slate-800 overflow-hidden h-[72vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-contract" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
-        </div>
+  <!-- ================= 6 步驟圖解彈窗群 ================= -->
+  <div id="step-b13" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b13')">
+    <div class="modal-box bg-white max-w-3xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900">01. 資格審查 ＋ 實車 45 項檢查與拍照</h3>
+        <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('step-b13')">關閉</button>
+      </div>
+      <div class="text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+        <p>• 確認車齡在 <b>0～33 個月</b>內、里程未超過 <b>10 萬公里</b>，並確認 Service Box 保固起始日（DDG）與行照領牌日一致。</p>
+        <p>• 技師頂高車輛完成 45 項檢視、DIAGBOX 全車診斷無故障碼、排除任何非原廠改裝，並拍齊 12 張實車照片＋2 張系統／行照截圖。</p>
+      </div>
+      <img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B13.png" class="w-full rounded-xl border border-slate-200" loading="lazy" />
     </div>
+  </div>
 
-    <div id="doc-inspect" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-inspect')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-blue-400 font-mono flex-1 truncate">📄 延長保固車況檢視表</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://docs.google.com/document/d/1UO0JTODsR4PrB2K_RTgVSNv28-R_ejTr/edit?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <a href="https://docs.google.com/document/d/1UO0JTODsR4PrB2K_RTgVSNv28-R_ejTr/export?format=doc" target="_blank" class="download-btn-neon text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">📥 下載原檔</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-inspect')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-white rounded-xl border border-slate-800 overflow-hidden h-[72vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-inspect" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
-        </div>
+  <div id="step-b02" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b02')">
+    <div class="modal-box bg-white max-w-3xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900">02. 向車主說明條款與親簽契約書</h3>
+        <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('step-b02')">關閉</button>
+      </div>
+      <div class="text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+        <p>• SA 當面說明延長保固涵蓋範圍、年限與里程（先到為準）以及排除項目（改裝、外力破壞、消耗品）。</p>
+        <p>• 請車主於「延長保固契約書」正本親筆簽名，正本由廠內留存歸檔，掃描檔上傳 DMS 附件。</p>
+      </div>
+      <img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B02.jpg" class="w-full rounded-xl border border-slate-200" loading="lazy" />
     </div>
+  </div>
 
-    <div id="doc-photos" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-photos')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-blue-400 font-mono flex-1 truncate">📄 車況檢查表照片黏貼表</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://docs.google.com/document/d/13sxt_YB5OYegpN9YL4QKbt2IqXGwjlAo/edit?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <a href="https://docs.google.com/document/d/13sxt_YB5OYegpN9YL4QKbt2IqXGwjlAo/export?format=doc" target="_blank" class="download-btn-neon text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">📥 下載原檔</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-photos')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-white rounded-xl border border-slate-800 overflow-hidden h-[72vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-photos" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
-        </div>
+  <div id="step-b11" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b11')">
+    <div class="modal-box bg-white max-w-3xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900">03. AutoDMS 建單並上傳 3 大必備附件</h3>
+        <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('step-b11')">關閉</button>
+      </div>
+      <div class="text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+        <p>• 進入 AutoDMS：<b>會員 → 合約管理 → 合約權益商品銷售</b> → 點 <b>+新增</b> 輸入車牌，系統自動帶入符合商品後存檔。</p>
+        <p>• 點選「筆」圖示修改 → 點下方<b>「合約附件」（必填）</b>上傳：<b>1. 延長保固契約書、2. 延長保固車況檢視表、3. 延長保固-車況檢查表(照片)</b>。</p>
+      </div>
+      <img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B11.png" class="w-full rounded-xl border border-slate-200" loading="lazy" />
     </div>
+  </div>
 
-    <div id="doc-sheets" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'doc-sheets')">
-        <div class="bg-slate-900 border border-slate-800 max-w-7xl w-full rounded-2xl p-4 relative modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-3 space-x-2">
-                <h3 class="text-sm font-bold text-emerald-400 font-mono flex-1 truncate">📊 車輛購買清單總表</h3>
-                <div class="flex items-center space-x-1.5 flex-shrink-0">
-                    <a href="https://docs.google.com/spreadsheets/d/1zkTnjVIlLt0e_jPNZf-2v4JsPIU9Jm1e/edit?usp=sharing" target="_blank" class="open-new-btn text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">↗ 開氣新連結</a>
-                    <a href="https://docs.google.com/spreadsheets/d/1zkTnjVIlLt0e_jPNZf-2v4JsPIU9Jm1e/export?format=xlsx" target="_blank" class="download-btn-neon text-white font-sans font-bold text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">📥 下載 Excel 檔 (.xlsx)</a>
-                    <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-2.5 py-1.5 rounded-lg" onclick="closeModal('doc-sheets')">關閉</button>
-                </div>
-            </div>
-            <div class="w-full bg-white rounded-xl border border-slate-800 overflow-hidden h-[72vh]">
-                <div class="scrollable-iframe-container">
-                    <iframe id="if-sheets" src="about:blank" class="w-full h-full border-none"></iframe>
-                </div>
-            </div>
-        </div>
+  <div id="step-b12" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b12')">
+    <div class="modal-box bg-white max-w-3xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900">04. 結帳收款與開立統一發票</h3>
+        <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('step-b12')">關閉</button>
+      </div>
+      <div class="text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+        <p>• 確認附件上傳完成後，點右下角<b>「結帳」</b>，系統將跳窗再次確認合約編號、種類、入帳日期與含稅金額。</p>
+        <p>• 收足費用並開立統一發票，將發票與工單歸檔以利月底對帳。</p>
+      </div>
+      <img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B12.png" class="w-full rounded-xl border border-slate-200" loading="lazy" />
     </div>
+  </div>
 
-    <div id="step-b11" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b11')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[90vh] modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
-                <div>
-                    <span class="text-[11px] font-mono tracking-widest text-sky-400 block font-bold">OPERATIONAL GUIDELINE // REF: B11</span>
-                    <h3 class="text-xl font-bold text-white mt-0.5">01. DMS系統送件申請</h3>
-                </div>
-                <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg" onclick="closeModal('step-b11')">關閉</button>
-            </div>
-            <div class="text-slate-300 space-y-4 text-sm leading-relaxed bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <p>啟動延長保固流程的第一步。請第一線同仁登入 DMS 系統「會員中心」，進入「合約權益商品銷售」專區。</p>
-                <p>此階段必須將車主資訊與購買合約完整建檔，並同步於後台附件欄位上傳<span class="text-sky-400 font-bold">「延長保固契約書」</span>、<span class="text-sky-400 font-bold">「延長保固車況檢視表」</span>以及<span class="text-sky-400 font-bold">「車況檢查照片」</span>共三份核心文件，做為總代理審查的必備依據。</p>
-            </div>
-            <div class="p-1 bg-slate-950 rounded-xl border border-slate-800 mt-4"><img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B11.png" class="w-full h-auto rounded-lg block" loading="lazy"></div>
-        </div>
+  <div id="step-b14" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b14')">
+    <div class="modal-box bg-white max-w-3xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900">05. 點選「送審」提交總代理核准</h3>
+        <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('step-b14')">關閉</button>
+      </div>
+      <div class="text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+        <p>• 結帳完成後務必點選右下角<b>「送審」</b>，送出後申請進度會顯示「申請中」。</p>
+        <p>• 總代理核准後，於車輛資訊／車籍資料查詢右上方的<b>「加值保固」</b>即可點開查驗合約內容與到期日（若照片模糊或缺件會全單退回）。</p>
+      </div>
+      <img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B15.png" class="w-full rounded-xl border border-slate-200" loading="lazy" />
     </div>
+  </div>
 
-    <div id="step-b13" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b13')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[90vh] modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
-                <div>
-                    <span class="text-[11px] font-mono tracking-widest text-blue-500 block font-bold">TECHNICAL VERIFICATION // REF: B13</span>
-                    <h3 class="text-xl font-bold text-white mt-0.5">02. 實車車輛檢查</h3>
-                </div>
-                <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg" onclick="closeModal('step-b13')">關閉</button>
-            </div>
-            <div class="text-slate-300 space-y-4 text-sm leading-relaxed bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <p class="text-amber-400 font-bold">🚨 延保防呆機制的實體根基：</p>
-                <p>進廠加購延保之車輛必須開入頂高機位置，由技師依照「車況檢查表」項目執行嚴格的實車檢驗。</p>
-                <p>查驗核心包含：確認過去所有保養紀錄皆在原廠施作、檢視全車電路系統與機件結構是否完整，並<u><span class="text-rose-400 font-bold">嚴格排除任何非原廠改裝配件</span></u>。查驗完成後必須現場拍攝清晰的實車外觀與重要總成照片作為查核佐證。</p>
-            </div>
-            <div class="p-1 bg-slate-950 rounded-xl border border-slate-800 mt-4"><img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B13.png" class="w-full h-auto rounded-lg block" loading="lazy"></div>
-        </div>
+  <div id="step-monthly6" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-monthly6')">
+    <div class="modal-box bg-white max-w-3xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b border-slate-200">
+        <h3 class="text-lg font-extrabold text-slate-900">06. 每月 25 號前｜內湖廠清單 Email 回傳</h3>
+        <button class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-lg" onclick="closeModal('step-monthly6')">關閉</button>
+      </div>
+      <div class="text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+        <p>• 每月 <b>25 號前</b>彙整當月完工結帳之「延長保固車輛購買清單」Excel（購買日期須與工單相符），寄給總代理窗口 <b>Jack Wu (jack.wu@pgu.com.tw)</b> 並副本售後總監與內湖廠長。</p>
+      </div>
+      <img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B14.png" class="w-full rounded-xl border border-slate-200" loading="lazy" />
     </div>
+  </div>
 
-    <div id="step-b02" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b02')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[90vh] modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
-                <div>
-                    <span class="text-[11px] font-mono tracking-widest text-cyan-400 block font-bold">CLIENT ENGAGEMENT // REF: B02</span>
-                    <h3 class="text-xl font-bold text-white mt-0.5">03. 向車主說明與合約確認</h3>
-                </div>
-                <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg" onclick="closeModal('step-b02')">關閉</button>
-            </div>
-            <div class="text-slate-300 space-y-4 text-sm leading-relaxed bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <p class="text-cyan-400 font-bold">⚖️ 履行法律責任與信任建立：</p>
-                <p>這是建立車主信任感並履行法律責任的關鍵溝通節點。服務專員（SA）應當面引導車主閱讀，並詳細解說本次加購的延長保固範疇、權益期限、以及相關不保事項（改裝、外力破壞等排除條款）。</p>
-                <p>經車主充分理解並確認無誤後，引導車主於「延長保固契約書」正本上親筆簽名具結。<u><span class="text-amber-400 font-bold">契約書正本由廠內妥善留存歸檔</span></u>，並將清晰掃描件上傳 DMS 系統附件備查。</p>
-            </div>
-            <div class="p-1 bg-slate-950 rounded-xl border border-slate-800 mt-4"><img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B02.jpg" class="w-full h-auto rounded-lg block" loading="lazy"></div>
-        </div>
-    </div>
+  <script>
+    // 1. 顯示今日真實基準日（修正舊版寫死 2026-06-27 的問題）
+    const nowDate = new Date();
+    const todayLabel = `${nowDate.getFullYear()}/${String(nowDate.getMonth() + 1).padStart(2, '0')}/${String(nowDate.getDate()).padStart(2, '0')}`;
+    document.getElementById('today-badge').textContent = `今日試算基準：${todayLabel}`;
 
-    <div id="step-b12" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b12')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[90vh] modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
-                <div>
-                    <span class="text-[11px] font-mono tracking-widest text-sky-400 block font-bold">FINANCIAL SETTLEMENT // REF: B12</span>
-                    <h3 class="text-xl font-bold text-white mt-0.5">04. 結帳與開立發票</h3>
-                </div>
-                <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg" onclick="closeModal('step-b12')">關閉</button>
-            </div>
-            <div class="text-slate-300 space-y-4 text-sm leading-relaxed bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <p>銷售流程的財務終點。請會計 or 收銀同仁嚴格按照全車系延長保固管制之標準含稅費率進行結帳，並當場開立合法統一發票。</p>
-                <p>發票品項必須清晰登載延長保固對應之合約金額，確認向車主收取足額費用後，將發票聯與工單合併歸入檔案，以備每月 25 號清單總表回傳時與總代理進行請款核對。</p>
-            </div>
-            <div class="p-1 bg-slate-950 rounded-xl border border-slate-800 mt-4"><img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B12.png" class="w-full h-auto rounded-lg block" loading="lazy"></div>
-        </div>
-    </div>
+    // 2. 內湖廠專屬一鍵寄信（只保留內湖廠，收件 Jack Wu，副本 售後總監 + 內湖廠長）
+    function executeNeihuMail() {
+      const to = "jack.wu@pgu.com.tw";
+      const cc = "chris_wu@starunited.tw,huohan@starunited.tw";
+      const subject = encodeURIComponent("【尚鵬內湖廠】每月25號延長保固車輛購買清單總表回傳");
+      const body = encodeURIComponent(
+        "Dear Jack\n" +
+        "這是本月尚鵬內湖廠的延長保固車輛購買清單，\n" +
+        "請查收附件。\n\n" +
+        "本信已副本通報：【售後總監】【內湖廠長】"
+      );
+      window.location.href = `mailto:${to}?cc=${cc}&subject=${subject}&body=${body}`;
+    }
 
-    <div id="step-b14" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-b14')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[90vh] modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
-                <div>
-                    <span class="text-[11px] font-mono tracking-widest text-purple-400 block font-bold">SUBMISSION OVERVIEW // REF: B15</span>
-                    <h3 class="text-xl font-bold text-white mt-0.5">05. 提供送審文件給總代理</h3>
-                </div>
-                <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg" onclick="closeModal('step-b14')">關閉</button>
-            </div>
-            <div class="text-slate-300 space-y-4 text-sm leading-relaxed bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <p class="text-purple-400 font-bold">為簡化前線與後台對帳流程，全車系送件規範已全面同步：</p>
-                <ul class="list-disc list-inside space-y-2">
-                    <li><span class="text-purple-400 font-bold">Alfa Romeo 車系</span> 與 <span class="text-purple-400 font-bold">Peugeot / Citroën / Jeep 車系</span>：原則上這兩種品牌在接待收單時，<u><span class="text-white font-bold">皆必須將三張應備附件（契約書、車況檢視表、車況檢查表照片）直接線上上傳送至 DMS 系統內</span></u>做為總代理審查之依據。</li>
-                </ul>
-                <p class="text-rose-500 font-bold">🚨 審查退件防呆：若上傳之附件有模糊 or 缺件，將全單退回服務廠，需修正後重新送審。</p>
-            </div>
-            <div class="p-1 bg-slate-950 rounded-xl border border-slate-800 mt-4"><img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B15.png" class="w-full h-auto rounded-lg block" loading="lazy"></div>
-        </div>
-    </div>
+    // 3. 價格總表分頁切換
+    function switchPriceTab(tabId, btn) {
+      ['psa', 'alfa', 'p208'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabId);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-white', 'text-slate-700');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('bg-white', 'text-slate-700');
+    }
 
-    <div id="step-monthly6" class="modal fixed inset-0 z-50 opacity-0 pointer-events-none flex items-center justify-center p-4 modal-backdrop" onclick="checkClose(event, 'step-monthly6')">
-        <div class="bg-slate-900 border border-slate-800 max-w-4xl w-full rounded-2xl p-6 relative overflow-y-auto max-h-[90vh] modal-content shadow-2xl">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
-                <div>
-                    <span class="text-[11px] font-mono tracking-widest text-emerald-400 block font-bold">MONTHLY REGULATION // REF: B14</span>
-                    <h3 class="text-xl font-bold text-white mt-0.5">06. 每月25號定期清單回傳</h3>
-                </div>
-                <button class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-4 py-2 rounded-lg" onclick="closeModal('step-monthly6')">關閉</button>
-            </div>
-            <div class="text-slate-300 space-y-4 text-sm leading-relaxed bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <p>服務廠必須於<span class="text-amber-500 font-bold">每月 25 號前</span>，確實填報彙整當月份所有完工結帳之<u><span class="text-white font-bold">【延長保固車輛購買清單總表】</span></u>明細 Excel 檔。</p>
-                <p>核對無誤後，請將該清單總表以 E-mail 方式正式提供給總代理窗口 Jack Wu。總代理售後服務部將以此總表與服務廠進行核對，並於次月份據此向各服務廠進行請款與對帳程序。</p>
-            </div>
-            <div class="p-1 bg-slate-950 rounded-xl border border-slate-800 mt-4"><img src="https://raw.githubusercontent.com/xdespair0217/whiteboard/main/B14.png" class="w-full h-auto rounded-lg block" loading="lazy"></div>
-        </div>
-    </div>
+    // 4. 45項檢視表展開收合
+    function toggleChecklistDrawer() {
+      const el = document.getElementById('checklist-detail');
+      const btn = document.getElementById('chk-toggle-btn');
+      const hidden = el.classList.toggle('hidden');
+      btn.textContent = hidden ? '展開詳細項目 ▾' : '收合詳細項目 ▴';
+    }
 
-    <script>
-        const configEmail = {
-            toRecipient: "jack.wu@pgu.com.tw",
-            fixedCc: "george@starunited.tw",
-            factories: {
-                neihu: "huohan@starunited.tw",
-                beitou: "matt_chen@starunited.tw",
-                banqiao: "alex_chen@starunited.tw",
-                songjiang: "shihcheng@starunited.tw"
-            },
-            names: {
-                neihu: "內湖廠長",
-                beitou: "北投廠長",
-                banqiao: "板橋廠長",
-                songjiang: "松江廠長"
-            }
-        };
+    // 5. 全車系正確含稅價資料庫（已校對技服通字第114062號、第202605014號、208專案）
+    const PRICE_DB = {
+      p208:      { name: 'Peugeot 208',             plan: '5年 / 15萬公里', newCost: 20360, newPrice: 34000, usedCost: 24750, usedPrice: 40000 },
+      p2008:     { name: 'Peugeot 2008',            plan: '5年 / 15萬公里', newCost: 21580, newPrice: 35700, usedCost: 26095, usedPrice: 41900 },
+      p3008:     { name: 'Peugeot 3008',            plan: '5年 / 15萬公里', newCost: 23365, newPrice: 38700, usedCost: 27250, usedPrice: 45500 },
+      p408:      { name: 'Peugeot 408',             plan: '5年 / 15萬公里', newCost: 23365, newPrice: 38700, usedCost: 27250, usedPrice: 45500 },
+      p5008:     { name: 'Peugeot 5008',            plan: '5年 / 15萬公里', newCost: 25675, newPrice: 41600, usedCost: 29980, usedPrice: 48900 },
+      berlingo:  { name: 'BERLINGO VAN / COMBI',    plan: '5年 / 15萬公里', newCost: 28500, newPrice: 41600, usedCost: 34700, usedPrice: 48900 },
+      c4:        { name: 'Citroën C4 & C4-e',       plan: '5年 / 15萬公里', newCost: 21580, newPrice: 35700, usedCost: 25255, usedPrice: 41900 },
+      c5a:       { name: 'Citroën C5 AIRCROSS',     plan: '5年 / 15萬公里', newCost: 23250, newPrice: 38200, usedCost: 27040, usedPrice: 44900 },
+      wrangler5: { name: 'Jeep Wrangler',           plan: '5年 / 15萬公里', newCost: 31900, newPrice: 50900, usedCost: 39800, usedPrice: 62900 },
+      wrangler7: { name: 'Jeep Wrangler',           plan: '7年 / 20萬公里', newCost: 55800, newPrice: 84900, usedCost: 69800, usedPrice: 105900 },
+      junior:    { name: 'Alfa Romeo Junior',       plan: '5年 / 15萬公里', newCost: 25845, newPrice: 39900, usedCost: 32306, usedPrice: 46900 },
+      giulia5:   { name: 'Alfa Romeo Giulia',       plan: '5年 / 15萬公里', newCost: 34460, newPrice: 57000, usedCost: 43075, usedPrice: 68400 },
+      giulia7:   { name: 'Alfa Romeo Giulia',       plan: '7年 / 20萬公里', newCost: 60306, newPrice: 91500, usedCost: 75381, usedPrice: 112900 },
+      stelvio5:  { name: 'Alfa Romeo Stelvio',      plan: '5年 / 15萬公里', newCost: 38376, newPrice: 60700, usedCost: 47970, usedPrice: 74500 },
+      stelvio7:  { name: 'Alfa Romeo Stelvio',      plan: '7年 / 20萬公里', newCost: 67157, newPrice: 99900, usedCost: 83946, usedPrice: 125500 },
+      giulia_qv: { name: 'Alfa Romeo Giulia QV',    blocked: true }
+    };
 
-        let selectedFactories = new Set();
+    function runCalculator() {
+      const dateStr = document.getElementById('calc-date').value;
+      const mileVal = Number(document.getElementById('calc-mile').value || 0);
+      const modelKey = document.getElementById('calc-model').value;
+      const timing = document.getElementById('calc-timing').value;
+      const resDiv = document.getElementById('calc-result');
+      const item = PRICE_DB[modelKey];
 
-        function toggleFactory(factoryKey) {
-            const btn = document.getElementById(`btn-${factoryKey}`);
-            if (!btn) return;
-            
-            if (selectedFactories.has(factoryKey)) {
-                selectedFactories.delete(factoryKey);
-                btn.classList.remove('active');
-            } else {
-                selectedFactories.add(factoryKey);
-                btn.classList.add('active');
-            }
+      if (item.blocked) {
+        resDiv.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm font-bold">🚫 禁售防呆：${item.name} 依第 202605014 號通報明確排除，不適用延長保固方案！</div>`;
+        resDiv.classList.remove('hidden');
+        return;
+      }
+
+      const price = timing === 'new' ? item.newPrice : item.usedPrice;
+      const cost = timing === 'new' ? item.newCost : item.usedCost;
+      const timingLabel = timing === 'new' ? '新車加購（交車前）' : '保固期內加購（0~33個月）';
+
+      let statusHtml = '';
+      if (timing === 'new') {
+        statusHtml = `<div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">✅ 新車交車前符合加購資格</div>`;
+      } else {
+        if (!dateStr) {
+          alert('選擇「保固期內加購」時，請先點選領牌 / 交車日期！');
+          return;
         }
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const start = new Date(y, m - 1, d);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
-        function executeMailLaunch() {
-            const primaryRecipient = configEmail.toRecipient;
-            let ccList = [configEmail.fixedCc];
-            let dynamicTokens = "【售後總監】"; // 總監一定有
-            
-            selectedFactories.forEach(key => {
-                if (configEmail.factories[key]) {
-                    ccList.push(configEmail.factories[key]);
-                }
-                if (configEmail.names[key]) {
-                    dynamicTokens += `【${configEmail.names[key]}】`;
-                }
-            });
+        if (start > today) {
+          statusHtml = `<div class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-800 bg-blue-100 px-3 py-1 rounded-full">ℹ️ 領牌日在今日之後（尚未交車，請改選「新車加購」更優惠！）</div>`;
+        } else {
+          // 計算精準截止日：起始日 + 33 個月
+          const deadline = new Date(y, m - 1 + 33, d);
+          const diffDays = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+          const monthsElapsed = (today.getFullYear() - start.getFullYear()) * 12 + (today.getMonth() - start.getMonth()) + (today.getDate() >= start.getDate() ? 0 : -1);
+          const dlStr = `${deadline.getFullYear()}/${String(deadline.getMonth() + 1).padStart(2, '0')}/${String(deadline.getDate()).padStart(2, '0')}`;
 
-            const ccRecipients = ccList.join(",");
-            
-            // 優化後的主旨
-            const emailSubject = encodeURIComponent("【星聯/尚鵬】每月25號延長保固車輛購買清單總表回傳");
-            
-            // 優化後的內文（結尾帶上您要求的動態通報文字）
-            const emailBody = encodeURIComponent(
-                "Dear Jack\n" +
-                "這是本月星聯/尚鵬的延長保固清單，\n" +
-                "請查收附件。\n\n" +
-                "本信已動態副本通報：" + dynamicTokens
-            );
-            
-            window.location.href = `mailto:${primaryRecipient}?cc=${ccRecipients}&subject=${emailSubject}&body=${emailBody}`;
+          if (mileVal >= 100000) {
+            statusHtml = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm font-bold">❌ 里程超標無法加購：目前里程 ${mileVal.toLocaleString()} km 已達或超過原廠 100,000 km 上限。</div>`;
+          } else if (diffDays < 0) {
+            statusHtml = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm font-bold">❌ 已逾加購期限（已滿 ${monthsElapsed} 個月）：33 個月截止日為 ${dlStr}，進入第 34～36 個月系統鎖死不可加購。</div>`;
+          } else if (diffDays <= 45) {
+            statusHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold">⚠️ 符合資格但即將截止！（車齡約 ${monthsElapsed} 個月，剩餘 ${diffDays} 天，截止日：${dlStr}）請儘速完成實車檢查與 DMS 送審！</div>`;
+          } else {
+            statusHtml = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-bold">✅ 符合加購資格！（車齡約 ${monthsElapsed} 個月，距離 33 個月截止日 ${dlStr} 尚餘 ${diffDays} 天）</div>`;
+          }
         }
+      }
 
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) {
-                modal.classList.remove('opacity-0', 'pointer-events-none');
-                modal.classList.add('opacity-100', 'active');
-                if (!id.startsWith('doc-')) {
-                    document.body.style.overflow = 'hidden';
-                }
-            }
-        }
+      resDiv.innerHTML = `
+        <div class="space-y-3">
+          ${statusHtml}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500">方案與車型</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${item.name}</div>
+              <div class="text-xs text-blue-700 font-semibold">${item.plan} · ${timingLabel}</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+              <div class="text-xs text-blue-700 font-semibold">客戶含稅售價</div>
+              <div class="text-2xl font-extrabold font-mono text-blue-900 mt-0.5">$${price.toLocaleString()}</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs text-slate-500">經銷商成本 / 銷售獎金</div>
+              <div class="text-sm font-bold font-mono text-slate-800 mt-1">成本：${cost ? '$' + cost.toLocaleString() : '依通報'}</div>
+              <div class="text-xs font-bold text-emerald-700 mt-0.5">第一線銷售獎金：$3,500 / 台（內含）</div>
+            </div>
+          </div>
+        </div>
+      `;
+      resDiv.classList.remove('hidden');
+    }
 
-        function openIframeModal(modalId, iframeId, realUrl) {
-            const iframe = document.getElementById(iframeId);
-            if (iframe && iframe.src === "about:blank") {
-                iframe.src = realUrl;
-            }
-            openModal(modalId);
-        }
-
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) {
-                modal.classList.add('opacity-0', 'pointer-events-none');
-                modal.classList.remove('opacity-100', 'active');
-                document.body.style.overflow = 'auto';
-            }
-        }
-        
-        function checkClose(event, modalId) {
-            if (event.target.id === modalId) {
-                closeModal(modalId);
-            }
-        }
-
-        // 🎯 精準跨月審查演算法（100% 同步總代理防呆機制）
-        function calculateWarrantyEligibility() {
-            const inputVal = document.getElementById('delivery-date-input').value.trim();
-            const resultDiv = document.getElementById('calculator-result');
-            
-            if (!inputVal) {
-                alert('請輸入領牌/交車日期');
-                return;
-            }
-            
-            // 支援 yyyy/mm/dd 或 yyyy-mm-dd
-            const normalizedDateStr = inputVal.replace(/\//g, '-');
-            const deliveryDate = new Date(normalizedDateStr);
-            
-            if (isNaN(deliveryDate.getTime())) {
-                alert('日期格式錯誤，請使用 2023/10/24 形式輸入。');
-                return;
-            }
-            
-            // 公告基準當前時間（2026/06/27）
-            const today = new Date('2026-06-27');
-            
-            if (today < deliveryDate) {
-                alert('輸入的日期晚於系統當前時間，請重新檢查。');
-                return;
-            }
-            
-            // 1. 理性解構：計算客觀跨月總月差
-            const diffYears = today.getFullYear() - deliveryDate.getFullYear();
-            let monthDiff = (diffYears * 12) + (today.getMonth() - deliveryDate.getMonth());
-            
-            // 計算精確「足月數」：若今日天數未達領牌當天，則月數減 1
-            let exactFullMonths = monthDiff;
-            if (today.getDate() < deliveryDate.getDate()) {
-                exactFullMonths--;
-            }
-
-            // 精確界定：車輛目前正處於領牌後的「第幾個月」
-            // 範例：滿 33 個月又 1 天，代表已經跨入「第 34 個月」，系統即刻封鎖
-            const currentVehicleMonth = exactFullMonths + 1;
-            
-            // 2. 輔助數據：計算相對總天數
-            const timeDiff = today.getTime() - deliveryDate.getTime();
-            const totalDayDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
-            
-            let statusHTML = '';
-            
-            // 嚴格審查防呆：進入第 34 個月（currentVehicleMonth >= 34）或足月滿 33 個月即硬性封鎖
-            if (currentVehicleMonth >= 34 || exactFullMonths >= 33) {
-                // 超過時限（進入鎖死期 34、35、36 個月）
-                statusHTML = `
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-rose-950/40 border border-rose-500/40 rounded-xl gap-4">
-                        <div class="font-sans text-xs space-y-1">
-                            <div class="text-rose-400 font-extrabold text-sm flex items-center gap-1.5">
-                                <span>🔴 核實結果：拒絕受理 (系統已硬性鎖死)</span>
-                                <span class="bg-rose-500/20 text-rose-400 font-mono text-[10px] px-2 py-0.5 rounded border border-rose-500/30">進入第 ${currentVehicleMonth} 個月</span>
-                            </div>
-                            <p class="text-slate-300">該車目前車齡已進入<span class="text-rose-400 font-bold text-sm">第 ${currentVehicleMonth} 個月</span> (已領牌相對總天數為 <span class="text-white font-bold font-mono">${totalDayDiff}</span> 天)。</p>
-                            <p class="text-slate-400 text-[11px]">※ 依總代理法規：車齡達 33 個月又 1 天起即視為進入第 34 個月，前台加購權限自動關閉。</p>
-                        </div>
-                        <div class="text-right whitespace-nowrap bg-rose-900/30 border border-rose-800/60 px-4 py-2 rounded-xl text-xs">
-                            <span class="text-slate-400 block text-[10px]">狀態管制</span>
-                            <span class="text-rose-400 font-sans font-bold text-sm">不符資格</span>
-                        </div>
-                    </div>
-                `;
-            } else {
-                // 符合資格（車齡尚在第 1 ~ 33 個月黃金期內）
-                // 計算距離「滿 33 個月當天（即第 34 個月第一天）」還剩下多少天
-                const targetLockDate = new Date(deliveryDate);
-                targetLockDate.setMonth(targetLockDate.getMonth() + 33);
-                
-                const remainingTime = targetLockDate.getTime() - today.getTime();
-                const remainingDays = Math.ceil(remainingTime / (1000 * 3600 * 24));
-                
-                statusHTML = `
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-emerald-950/40 border border-emerald-500/40 rounded-xl gap-4">
-                        <div class="font-sans text-xs space-y-1">
-                            <div class="text-emerald-400 font-extrabold text-sm flex items-center gap-1.5">
-                                <span>🟢 核實結果：准予受理購買</span>
-                                <span class="bg-emerald-500/20 text-emerald-400 font-mono text-[10px] px-2 py-0.5 rounded border border-emerald-500/30">車齡第 ${currentVehicleMonth} 個月</span>
-                            </div>
-                            <p class="text-slate-300">該車目前車齡處於<span class="text-emerald-400 font-bold text-sm">第 ${currentVehicleMonth} 個月</span> (已領牌相對總天數為 <span class="text-white font-bold font-mono">${totalDayDiff}</span> 天)。</p>
-                        </div>
-                        <div class="text-right whitespace-nowrap bg-emerald-900/30 border border-emerald-800/60 px-4 py-2 rounded-xl text-xs">
-                            <span class="text-slate-400 block text-[10px]">距系統鎖死尚餘</span>
-                            <span class="text-emerald-400 font-mono font-bold text-base">${remainingDays > 0 ? remainingDays : 0}</span> <span class="text-slate-300">天</span>
-                        </div>
-                    </div>
-                `;
-            }
-            
-            resultDiv.innerHTML = statusHTML;
-            resultDiv.classList.remove('hidden');
-        }
-    </script>
-
+    // 6. Modal 控制
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    function openIframeModal(modalId, iframeId, url) {
+      const f = document.getElementById(iframeId);
+      if (f && f.src === 'about:blank') f.src = url;
+      openModal(modalId);
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    }
+    function checkClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal.active').forEach(m => closeModal(m.id));
+      }
+    });
+  </script>
 </body>
 </html>
